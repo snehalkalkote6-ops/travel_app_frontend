@@ -102,7 +102,10 @@ export async function handleMockRequest(
       fixture = planClarifyFixture as PlanResponse;
     } else if (text.includes('error')) {
       fixture = planErrorFixture as PlanResponse;
-    } else if (text.includes('no_route') || text.includes('noroute')) {
+    } else if (
+      (text.includes('no_route') || text.includes('noroute')) &&
+      !(req.form?.constraints?.max_cost_inr && req.form.constraints.max_cost_inr >= 120)
+    ) {
       fixture = planNoRouteFixture as PlanResponse;
     } else if (text.includes('unknown')) {
       fixture = planUnknownCodesFixture as PlanResponse;

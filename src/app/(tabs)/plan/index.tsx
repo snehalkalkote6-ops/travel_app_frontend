@@ -4,8 +4,8 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
@@ -13,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, listBookings, planTrip } from '@/api';
 import { ConstraintChips, type ConstraintValues } from '@/components/ConstraintChips';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
@@ -59,7 +60,11 @@ export default function PlanScreen() {
   const setLoadingStage = usePlanStore((s) => s.setLoadingStage);
   const setErrorMessage = usePlanStore((s) => s.setErrorMessage);
   const setLastResponse = usePlanStore((s) => s.setLastResponse);
+  const lastResponse = usePlanStore((s) => s.lastResponse);
 
+  const [isOffline, setIsOffline] = useState(() =>
+    Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.onLine === false : false
+  );
   const [userLocation, setUserLocation] = useState<LatLon>({ ...DEFAULT_CITY_LOCATION });
   const [weightsOpen, setWeightsOpen] = useState(false);
   const [formValidation, setFormValidation] = useState<string | null>(null);
@@ -85,6 +90,18 @@ export default function PlanScreen() {
   const pendingFeedbackBooking = bookingsQuery.data?.bookings.find(
     (b) => b.status === 'completed' && !b.has_feedback
   );
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const goOnline = () => setIsOffline(false);
+    const goOffline = () => setIsOffline(true);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -272,6 +289,32 @@ export default function PlanScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={[styles.scroll, { padding: theme.spacing.lg }]}>
         <View style={styles.inner}>
+          {isOffline ? (
+            <View
+              testID="plan-offline-banner"
+              style={[
+                styles.banner,
+                {
+                  backgroundColor: theme.colors.warningBg,
+                  borderColor: theme.colors.warningBorder,
+                  borderRadius: theme.radii.md,
+                  padding: theme.spacing.md,
+                },
+              ]}
+            >
+              <Text style={[theme.typography.label, { color: theme.colors.warningText, flex: 1 }]}>
+                {t('errors.offline')}
+              </Text>
+              {lastResponse ? (
+                <Pressable accessibilityRole="button" onPress={() => router.push('/results')}>
+                  <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                    {t('errors.viewCachedResults')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
           {pendingFeedbackBooking ? (
             <Pressable
               testID="plan-rate-last-ride-banner"
@@ -721,6 +764,7 @@ export default function PlanScreen() {
               <Pressable
                 testID="plan-send-button"
                 accessibilityRole="button"
+                disabled={isOffline}
                 onPress={() => void handleSend(false)}
                 style={[
                   styles.sendBtn,
@@ -728,6 +772,7 @@ export default function PlanScreen() {
                     backgroundColor: theme.colors.primary,
                     borderRadius: theme.radii.md,
                     paddingVertical: theme.spacing.md,
+                    opacity: isOffline ? 0.5 : 1,
                   },
                 ]}
               >

@@ -75,6 +75,28 @@ describe('apiRequest client behaviour', () => {
     );
   });
 
+  it('calls onAuthFailure and throws 401 when silent refresh fails', async () => {
+    const onAuthFailure = jest.fn();
+    configureApiAuth({
+      getAccessToken: () => 'expired_token',
+      refreshAccessToken: async () => null,
+      onAuthFailure,
+    });
+
+    global.fetch = jest.fn().mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      headers: new Headers(),
+      text: async () => '',
+    } as unknown as Response) as unknown as typeof fetch;
+
+    await expect(apiRequest('/v1/me/preferences')).rejects.toMatchObject({
+      status: 401,
+      code: 'UNAUTHORIZED',
+    });
+    expect(onAuthFailure).toHaveBeenCalledTimes(1);
+  });
+
   it('throws RATE_LIMITED ApiError on 429', async () => {
     configureApiAuth({
       getAccessToken: () => 'token_123',

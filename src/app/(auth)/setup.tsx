@@ -3,13 +3,13 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { updatePreferences } from '@/api';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { PermissionDialogs } from '@/components/PermissionDialogs';

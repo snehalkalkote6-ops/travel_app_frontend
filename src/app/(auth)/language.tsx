@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';

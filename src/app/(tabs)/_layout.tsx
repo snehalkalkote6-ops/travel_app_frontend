@@ -1,11 +1,17 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSessionStore } from '@/store/session';
 import { useAppTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const theme = useAppTheme();
+  const authFailed = useSessionStore((s) => s.authFailed);
+
+  if (authFailed) {
+    return <Redirect href="/login" />;
+  }
 
   return (
     <Tabs

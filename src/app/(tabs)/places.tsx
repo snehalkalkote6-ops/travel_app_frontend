@@ -5,13 +5,13 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { suggestPlaces } from '@/api';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { MapView, type MapCoordinate } from '@/components/MapView';

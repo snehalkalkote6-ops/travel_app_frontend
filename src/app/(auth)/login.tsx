@@ -5,12 +5,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, requestOtp, verifyOtp } from '@/api';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { useSessionStore } from '@/store/session';

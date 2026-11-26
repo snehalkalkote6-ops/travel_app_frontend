@@ -313,6 +313,8 @@
   "errors": {
     "rateLimited": "Please wait a moment and try again.",
     "outsideCities": "We cover Pune, Mumbai and Nashik",
+    "offline": "No internet connection. Showing cached data.",
+    "viewCachedResults": "View last results",
     "generic": "Something went wrong. Please retry."
   },
   "models": {

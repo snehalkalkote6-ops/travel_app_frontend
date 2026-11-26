@@ -36,9 +36,11 @@ export interface SessionState {
   refreshToken: string | null;
   isHydrated: boolean;
   hasCompletedOnboarding: boolean;
+  authFailed: boolean;
   hydrate: () => Promise<void>;
   setTokens: (accessToken: string, refreshToken: string) => Promise<void>;
   clearSession: () => Promise<void>;
+  markAuthFailed: () => Promise<void>;
   setOnboardingComplete: (done: boolean) => Promise<void>;
 }
 
@@ -47,6 +49,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   refreshToken: null,
   isHydrated: false,
   hasCompletedOnboarding: false,
+  authFailed: false,
 
   hydrate: async () => {
     const [accessToken, refreshToken, onboardingFlag] = await Promise.all([
@@ -58,6 +61,7 @@ export const useSessionStore = create<SessionState>((set) => ({
       accessToken,
       refreshToken,
       hasCompletedOnboarding: onboardingFlag === 'true',
+      authFailed: false,
       isHydrated: true,
     });
   },
@@ -67,7 +71,7 @@ export const useSessionStore = create<SessionState>((set) => ({
       writeSecret(ACCESS_TOKEN_KEY, accessToken),
       writeSecret(REFRESH_TOKEN_KEY, refreshToken),
     ]);
-    set({ accessToken, refreshToken });
+    set({ accessToken, refreshToken, authFailed: false });
   },
 
   clearSession: async () => {
@@ -77,6 +81,11 @@ export const useSessionStore = create<SessionState>((set) => ({
       storage.removeItem(ONBOARDING_COMPLETE_KEY),
     ]);
     set({ accessToken: null, refreshToken: null, hasCompletedOnboarding: false });
+  },
+
+  markAuthFailed: async () => {
+    await Promise.all([deleteSecret(ACCESS_TOKEN_KEY), deleteSecret(REFRESH_TOKEN_KEY)]);
+    set({ accessToken: null, refreshToken: null, authFailed: true });
   },
 
   setOnboardingComplete: async (done) => {
@@ -100,6 +109,6 @@ configureApiAuth({
     }
   },
   onAuthFailure: async () => {
-    await useSessionStore.getState().clearSession();
+    await useSessionStore.getState().markAuthFailed();
   },
 });

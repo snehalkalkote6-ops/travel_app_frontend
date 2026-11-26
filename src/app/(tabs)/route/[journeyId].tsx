@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { CrowdBadge } from '@/components/CrowdBadge';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { EstimateTag } from '@/components/EstimateTag';
@@ -14,6 +15,7 @@ import { useAppTheme } from '@/theme';
 import type { LastMileSegment } from '@/types';
 import { formatDistance, formatInr, formatProbabilityPct } from '@/utils/format';
 import { classifyModelVersion } from '@/utils/model_labels';
+import { formatIstTime } from '@/utils/time';
 
 function renderAccessibilityLabel(
   value: string | undefined,
@@ -31,8 +33,10 @@ export default function RouteDetailScreen() {
   const { journeyId } = useLocalSearchParams<{ journeyId?: string }>();
 
   const language = usePrefsStore((s) => s.language);
+  const config = usePrefsStore((s) => s.config);
   const lastResponse = usePlanStore((s) => s.lastResponse);
   const [compareOpen, setCompareOpen] = useState(false);
+  const showPOnTime = config?.feature_flags.show_p_on_time ?? true;
 
   const recommendation = lastResponse?.recommendations.find(
     (r) => r.journey.journey_id === journeyId
@@ -164,6 +168,26 @@ export default function RouteDetailScreen() {
             </View>
 
             <SafetyChip score={metrics.safety_score} factors={metrics.safety_factors} />
+
+            <View style={styles.rowInline}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                {t('results.walkDistance', { metres: Math.round(metrics.walk_m) })}
+              </Text>
+              {showPOnTime ? (
+                <View style={styles.rowInline}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
+                    {t('results.onTime', { pct: formatProbabilityPct(metrics.p_on_time) })}
+                  </Text>
+                  <EstimateTag />
+                </View>
+              ) : lastResponse.latest_safe_departure ? (
+                <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
+                  {t('results.leaveBy', {
+                    time: formatIstTime(lastResponse.latest_safe_departure, language),
+                  })}
+                </Text>
+              ) : null}
+            </View>
 
             <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
               {t('routeDetail.accessibilityLabel')}:{' '}
