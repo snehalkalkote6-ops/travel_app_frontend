@@ -8,7 +8,9 @@ import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { EstimateTag } from '@/components/EstimateTag';
 import { LegTimeline } from '@/components/LegTimeline';
 import { MapView, type MapCoordinate } from '@/components/MapView';
+import { NextBusSheet } from '@/components/NextBusSheet';
 import { SafetyChip } from '@/components/SafetyChip';
+import { WhatIfSheet } from '@/components/WhatIfSheet';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
@@ -36,6 +38,8 @@ export default function RouteDetailScreen() {
   const config = usePrefsStore((s) => s.config);
   const lastResponse = usePlanStore((s) => s.lastResponse);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [nextBusOpen, setNextBusOpen] = useState(false);
+  const [whatIfOpen, setWhatIfOpen] = useState(false);
   const showPOnTime = config?.feature_flags.show_p_on_time ?? true;
 
   const recommendation = lastResponse?.recommendations.find(
@@ -276,6 +280,46 @@ export default function RouteDetailScreen() {
           </View>
 
           <View style={styles.actionsRow}>
+            {lastResponse.next_bus_advice ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setNextBusOpen(true)}
+                style={[
+                  styles.secondaryBtn,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                    borderRadius: theme.radii.md,
+                  },
+                ]}
+              >
+                <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                  {t('results.nextBusView')}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {lastResponse.what_if.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setWhatIfOpen(true)}
+                style={[
+                  styles.secondaryBtn,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                    borderRadius: theme.radii.md,
+                  },
+                ]}
+              >
+                <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                  {t('results.tabWhatIf')}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <View style={styles.actionsRow}>
             <Pressable
               testID="route-compare-variants"
               accessibilityRole="button"
@@ -384,6 +428,8 @@ export default function RouteDetailScreen() {
           </View>
         </View>
       </Modal>
+      <NextBusSheet visible={nextBusOpen} onClose={() => setNextBusOpen(false)} />
+      <WhatIfSheet visible={whatIfOpen} onClose={() => setWhatIfOpen(false)} />
     </SafeAreaView>
   );
 }

@@ -8,12 +8,12 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [x] **S02** — Language selection (`/language`)
 - [x] **S03** — Login (`/login`)
 - [x] **S04** — Preferences setup (`/setup`)
-- [ ] **S05** — Home / Plan (`/plan`) *(Form tab, constraints, geofence, stage loader & feedback banner done; Chat/Voice tabs stubbed)*
+- [x] **S05** — Home / Plan (`/plan`)
 - [x] **S06** — Place picker (`/places`)
 - [x] **S07** — Results (`/results`)
 - [x] **S08** — Route detail (`/route/[journeyId]`)
-- [ ] **S09** — Next-bus advisor (`/nextbus`)
-- [ ] **S10** — What-if simulator (`/whatif`)
+- [x] **S09** — Next-bus advisor (`/nextbus`)
+- [x] **S10** — What-if simulator (`/whatif`)
 - [ ] **S11** — Booking review and demo payment (`/booking/[journeyId]`)
 - [ ] **S12** — Ticket (`/ticket/[bookingId]`)
 - [ ] **S13** — Active trip and alerts (`/trip/[bookingId]`)
@@ -30,12 +30,12 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [x] `EstimateTag` (Section 10)
 - [x] `WeightsSheet` (Sections 3 & 10)
 - [x] `ConstraintChips` (Sections 3 & 10)
-- [ ] `ClarifyBubble` (Sections 3 & 10)
+- [x] `ClarifyBubble` (Sections 3 & 10)
 - [x] `WarningsBanner` (Sections 3 & 10)
 - [x] `EmptyOrErrorState` (Section 3)
 - [x] `PermissionDialogs` (Section 3)
 - [ ] `MapView` (Section 10)
-- [ ] `VoiceButton` (Section 10)
+- [x] `VoiceButton` (Section 10)
 - [ ] `QrTicket` (Section 10)
 
 ## Section 14 Checklist
@@ -47,7 +47,7 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [x] Every estimate carries a visible Estimate tag
 - [ ] Demo ticket watermark cannot be hidden
 - [x] Feedback tap works in two taps and reaches /v1/feedback
-- [ ] Voice record, upload and playback work
+- [x] Voice record, upload and playback work
 - [ ] Full example runs end to end on stub models
 - [ ] Open items O1 to O7 agreed and closed
 
@@ -71,4 +71,5 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - Phase 3 Form Plan, Places & Early Feedback choices: Kept `S05` unchecked until Chat and Voice tabs are implemented in Phase 4, while completing Form mode, `ConstraintChips`, `S06`, and two-tap `S14` feedback. Extracted pure payload builders (`src/utils/planRequest.ts` and `src/utils/feedbackPayload.ts`) and city bounding-box geofence (`src/utils/cities.ts`) for unit and Ajv schema testing. Added a completed unrated booking (`b_pun_003`) to `mocks/fixtures/bookings_list.json` so the S05 "Rate your last ride" banner appears against mock data. Added direct From/To address text inputs on S05 Form, expanded `places_suggest.json` to 15 Pune/Mumbai/Nashik stops, added `"Use <typed address>"` in S06, and used `router.navigate('/plan')` so S06 returns reliably to S05 inside `(tabs)`.
 - Phase 4 Results & Route Detail choices: Implemented `EstimateTag`, `CrowdBadge` (icon + text + Estimate tag), `SafetyChip` (always Estimate tag + optional `safety_factors`), `WarningsBanner` (generic banner + `console.debug` for unknown codes), `LegTimeline`, `JourneyCard`, `S07`, and `S08`. Changing weights in `WeightsSheet` on S07 dispatches a fresh `POST /v1/plan` with `ui_overrides.weights` instead of re-ranking locally. `S08` degrades gracefully when optional O3 fields (`stop_name`, `lat`, `lon`, `route_short_name`, `polyline`) are absent, and `Compare variants` compares walk-last-mile vs auto-last-mile recommendations in the current response.
 - Phases 0–4 Audit fixes: Wired `authFailed` redirect to `/login` (`S03`) in `(tabs)/_layout.tsx` when silent 401 refresh fails; added web offline detection in `S05` disabling `Send` and linking to cached results; updated `mocks/handlers.ts` so `Raise budget` >= 120 resolves `plan_no_route` to `plan_ok`; added `walk_m` and `p_on_time`/`Leave by` metrics to `S08`; replaced deprecated RN `SafeAreaView` with `react-native-safe-area-context`. Live Chrome browser walkthrough remains `NOT TESTED` (Chrome DevTools remote debugging unavailable on host).
+- Phase 5 Chat, Voice, Clarify, S09 & S10 choices: Added optional `parsed_constraints` to `contracts/agents/plan.json` (regenerated `src/types/plan.ts`) so Chat/Voice responses populate `ConstraintChips` directly on S05. Implemented `buildTextPlanRequest` and `buildVoicePlanRequest` omitting `ui_overrides.weights` unless `slidersModified` is true (per Section 7). Added a mock sample voice button in `USE_MOCK` mode alongside `VoiceButton` (WAV 16 kHz mono via `expo-av`) so desktop browsers without a mic can still exercise `/v1/voice/upload` -> `/v1/plan` -> transcript echo. Implemented `NextBusSheet` and `WhatIfSheet` as reusable panels rendered both on `/nextbus` & `/whatif` and as bottom sheets over `S07` & `S08`.
 

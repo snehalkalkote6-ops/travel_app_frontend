@@ -69,6 +69,12 @@ export interface PlanResponse {
   latency_ms: number;
   clarification_question?: string | null;
   error_message?: string | null;
+  parsed_constraints?: {
+    max_cost_inr?: number;
+    arrive_by?: string;
+    max_walk_m?: number;
+    depart_after?: string;
+  } | null;
 }
 export interface Recommendation {
   rank: number;

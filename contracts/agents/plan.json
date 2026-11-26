@@ -317,7 +317,17 @@
         },
         "latency_ms": { "type": "number", "minimum": 0 },
         "clarification_question": { "type": ["string", "null"] },
-        "error_message": { "type": ["string", "null"] }
+        "error_message": { "type": ["string", "null"] },
+        "parsed_constraints": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "max_cost_inr": { "type": "number", "minimum": 0 },
+            "arrive_by": { "type": "string" },
+            "max_walk_m": { "type": "integer", "minimum": 0 },
+            "depart_after": { "type": "string" }
+          }
+        }
       }
     }
   }

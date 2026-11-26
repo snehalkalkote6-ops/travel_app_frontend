@@ -31,6 +31,8 @@ export interface PlanState {
   slidersModified: boolean;
   selectedJourneyId: string | null;
   lastResponse: PlanResponse | null;
+  clarifyQuestion: string | null;
+  transcriptEcho: string | null;
   loadingStage: PlanLoadingStage;
   errorMessage: string | null;
   hydrate: () => Promise<void>;
@@ -42,6 +44,8 @@ export interface PlanState {
   addRecentPlace: (place: PlaceRef) => Promise<void>;
   setSlidersModified: (modified: boolean) => void;
   setSelectedJourneyId: (journeyId: string | null) => void;
+  setClarifyQuestion: (question: string | null) => void;
+  setTranscriptEcho: (transcript: string | null) => void;
   setLoadingStage: (stage: PlanLoadingStage) => void;
   setErrorMessage: (message: string | null) => void;
   setLastResponse: (response: PlanResponse) => Promise<void>;
@@ -57,6 +61,8 @@ export const usePlanStore = create<PlanState>((set, get) => ({
   slidersModified: false,
   selectedJourneyId: null,
   lastResponse: null,
+  clarifyQuestion: null,
+  transcriptEcho: null,
   loadingStage: 'idle',
   errorMessage: null,
 
@@ -91,12 +97,33 @@ export const usePlanStore = create<PlanState>((set, get) => ({
 
   setSlidersModified: (slidersModified) => set({ slidersModified }),
   setSelectedJourneyId: (selectedJourneyId) => set({ selectedJourneyId }),
+  setClarifyQuestion: (clarifyQuestion) => set({ clarifyQuestion }),
+  setTranscriptEcho: (transcriptEcho) => set({ transcriptEcho }),
   setLoadingStage: (loadingStage) => set({ loadingStage }),
   setErrorMessage: (errorMessage) => set({ errorMessage }),
 
   setLastResponse: async (lastResponse) => {
     const firstJourneyId = lastResponse.recommendations[0]?.journey.journey_id ?? null;
-    set({ lastResponse, selectedJourneyId: firstJourneyId, errorMessage: null });
+    const parsed = lastResponse.parsed_constraints;
+    set((state) => ({
+      lastResponse,
+      selectedJourneyId: firstJourneyId,
+      errorMessage: null,
+      clarifyQuestion:
+        lastResponse.status === 'clarify' ? lastResponse.clarification_question ?? null : null,
+      transcriptEcho: lastResponse.transcript ?? state.transcriptEcho,
+      ...(parsed
+        ? {
+            constraints: {
+              ...state.constraints,
+              ...(parsed.max_cost_inr !== undefined ? { max_cost_inr: parsed.max_cost_inr } : {}),
+              ...(parsed.arrive_by ? { arrive_by: parsed.arrive_by } : {}),
+              ...(parsed.max_walk_m !== undefined ? { max_walk_m: parsed.max_walk_m } : {}),
+              ...(parsed.depart_after ? { depart_after: parsed.depart_after } : {}),
+            },
+          }
+        : {}),
+    }));
     await storage.setJson(LAST_PLAN_KEY, lastResponse);
   },
 }));

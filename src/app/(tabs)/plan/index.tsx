@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { Audio } from 'expo-av';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -14,16 +16,23 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ApiError, listBookings, planTrip } from '@/api';
+import { ApiError, listBookings, planTrip, uploadVoiceAudio } from '@/api';
+import { ClarifyBubble } from '@/components/ClarifyBubble';
 import { ConstraintChips, type ConstraintValues } from '@/components/ConstraintChips';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { VoiceButton } from '@/components/VoiceButton';
 import { WeightsSheet } from '@/components/WeightsSheet';
+import { env } from '@/config/env';
 import { usePlanStore, type PlanInputMode, type PlanLoadingStage } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
-import type { LatLon, PlaceRef } from '@/types';
+import type { LatLon, PlaceRef, PlanRequest } from '@/types';
 import { DEFAULT_CITY_LOCATION, isInsideSupportedCities } from '@/utils/cities';
-import { buildFormPlanRequest } from '@/utils/planRequest';
+import {
+  buildFormPlanRequest,
+  buildTextPlanRequest,
+  buildVoicePlanRequest,
+} from '@/utils/planRequest';
 import { isAfterSunsetIst } from '@/utils/time';
 
 const STAGE_ORDER: Array<Exclude<PlanLoadingStage, 'idle'>> = [
@@ -41,6 +50,7 @@ export default function PlanScreen() {
   const weights = usePrefsStore((s) => s.weights);
   const defaultMaxWalkM = usePrefsStore((s) => s.maxWalkM);
   const nightMode = usePrefsStore((s) => s.nightMode);
+  const config = usePrefsStore((s) => s.config);
   const setWeights = usePrefsStore((s) => s.setWeights);
   const setNightMode = usePrefsStore((s) => s.setNightMode);
 
@@ -49,6 +59,10 @@ export default function PlanScreen() {
   const origin = usePlanStore((s) => s.origin);
   const destination = usePlanStore((s) => s.destination);
   const constraints = usePlanStore((s) => s.constraints);
+  const slidersModified = usePlanStore((s) => s.slidersModified);
+  const lastResponse = usePlanStore((s) => s.lastResponse);
+  const clarifyQuestion = usePlanStore((s) => s.clarifyQuestion);
+  const transcriptEcho = usePlanStore((s) => s.transcriptEcho);
   const loadingStage = usePlanStore((s) => s.loadingStage);
   const errorMessage = usePlanStore((s) => s.errorMessage);
   const startNewRequestId = usePlanStore((s) => s.startNewRequestId);
@@ -57,17 +71,24 @@ export default function PlanScreen() {
   const setDestination = usePlanStore((s) => s.setDestination);
   const setConstraints = usePlanStore((s) => s.setConstraints);
   const setSlidersModified = usePlanStore((s) => s.setSlidersModified);
+  const setClarifyQuestion = usePlanStore((s) => s.setClarifyQuestion);
+  const setTranscriptEcho = usePlanStore((s) => s.setTranscriptEcho);
   const setLoadingStage = usePlanStore((s) => s.setLoadingStage);
   const setErrorMessage = usePlanStore((s) => s.setErrorMessage);
   const setLastResponse = usePlanStore((s) => s.setLastResponse);
-  const lastResponse = usePlanStore((s) => s.lastResponse);
 
   const [isOffline, setIsOffline] = useState(() =>
     Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.onLine === false : false
   );
+  const [micDenied, setMicDenied] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [userLocation, setUserLocation] = useState<LatLon>({ ...DEFAULT_CITY_LOCATION });
   const [weightsOpen, setWeightsOpen] = useState(false);
   const [formValidation, setFormValidation] = useState<string | null>(null);
+  const [chatText, setChatText] = useState('');
+  const [transcriptDraft, setTranscriptDraft] = useState(transcriptEcho ?? '');
+  const [lastFailedPayload, setLastFailedPayload] = useState<PlanRequest | null>(null);
+
   const [originDraft, setOriginDraft] = useState(origin?.name ?? '');
   const [destinationDraft, setDestinationDraft] = useState(destination?.name ?? '');
   const [departDraft, setDepartDraft] = useState(constraints.depart_after ?? '');
@@ -80,6 +101,8 @@ export default function PlanScreen() {
   );
 
   const afterSunset = isAfterSunsetIst();
+  const voiceFeatureEnabled = config?.feature_flags.voice_enabled ?? true;
+  const voiceDisabled = micDenied || !voiceFeatureEnabled;
 
   const bookingsQuery = useQuery({
     queryKey: ['bookings'],
@@ -105,7 +128,7 @@ export default function PlanScreen() {
 
   useEffect(() => {
     let active = true;
-    async function detectLocation() {
+    async function detectLocationAndMic() {
       try {
         const perm = await Location.getForegroundPermissionsAsync();
         if (perm.status === 'granted') {
@@ -120,8 +143,17 @@ export default function PlanScreen() {
       } catch {
         // Keep Pune fallback coordinates
       }
+
+      try {
+        const mic = await Audio.getPermissionsAsync();
+        if (active && mic.status === 'denied') {
+          setMicDenied(true);
+        }
+      } catch {
+        // Keep mic enabled on web fallback
+      }
     }
-    void detectLocation();
+    void detectLocationAndMic();
     return () => {
       active = false;
     };
@@ -134,6 +166,10 @@ export default function PlanScreen() {
   useEffect(() => {
     setDestinationDraft(destination?.name ?? '');
   }, [destination]);
+
+  useEffect(() => {
+    setTranscriptDraft(transcriptEcho ?? '');
+  }, [transcriptEcho]);
 
   useEffect(() => {
     setDepartDraft(constraints.depart_after ?? '');
@@ -201,9 +237,48 @@ export default function PlanScreen() {
     return next;
   };
 
-  const handleSend = async (isRetry = false) => {
+  const executePlanRequest = async (payload: PlanRequest) => {
+    setLastFailedPayload(payload);
+    setLoadingStage('understanding');
+    try {
+      const response = await planTrip(payload);
+      if (response.status === 'error') {
+        setErrorMessage(response.error_message ?? t('errors.generic'));
+        return;
+      }
+
+      await setLastResponse(response);
+      if (response.status === 'clarify') {
+        setClarifyQuestion(response.clarification_question ?? null);
+        if (response.transcript) {
+          setTranscriptEcho(response.transcript);
+        }
+        setChatText('');
+        return;
+      }
+
+      setClarifyQuestion(null);
+      setLastFailedPayload(null);
+      router.push('/results');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 429) {
+        setErrorMessage(t('errors.rateLimited'));
+      } else {
+        setErrorMessage(err instanceof Error ? err.message : t('errors.generic'));
+      }
+    } finally {
+      setLoadingStage('idle');
+    }
+  };
+
+  const handleSendForm = async (isRetry = false) => {
     setFormValidation(null);
     setErrorMessage(null);
+
+    if (isRetry && lastFailedPayload) {
+      await executePlanRequest(lastFailedPayload);
+      return;
+    }
 
     if (!effectiveDestination) {
       setFormValidation(t('plan.missingDestination'));
@@ -232,23 +307,69 @@ export default function PlanScreen() {
       nightMode,
     });
 
+    await executePlanRequest(payload);
+  };
+
+  const handleSendChat = async (textOverride?: string) => {
+    setFormValidation(null);
+    setErrorMessage(null);
+
+    const text = (textOverride ?? chatText).trim();
+    if (!text) {
+      setFormValidation(t('plan.missingText'));
+      return;
+    }
+
+    if (!isInsideSupportedCities(effectiveOrigin.lat, effectiveOrigin.lon)) {
+      setFormValidation(t('errors.outsideCities'));
+      return;
+    }
+
+    // Reuse same request_id when answering a clarification question
+    const activeRequestId = clarifyQuestion ? requestId : startNewRequestId();
+    const payload = buildTextPlanRequest({
+      requestId: activeRequestId,
+      text,
+      languageHint: language,
+      userLocation,
+      weights,
+      includeSliderWeights: slidersModified,
+      nightMode,
+    });
+
+    await executePlanRequest(payload);
+  };
+
+  const handleVoiceUploadAndPlan = async (formData: FormData) => {
+    setFormValidation(null);
+    setErrorMessage(null);
+
+    if (!isInsideSupportedCities(effectiveOrigin.lat, effectiveOrigin.lon)) {
+      setFormValidation(t('errors.outsideCities'));
+      return;
+    }
+
+    const activeRequestId = startNewRequestId();
     setLoadingStage('understanding');
     try {
-      const response = await planTrip(payload);
-      if (response.status === 'error') {
-        setErrorMessage(response.error_message ?? t('errors.generic'));
-        return;
-      }
-      await setLastResponse(response);
-      router.push('/results');
+      const uploadRes = await uploadVoiceAudio(formData);
+      const payload = buildVoicePlanRequest({
+        requestId: activeRequestId,
+        audioUrl: uploadRes.audio_url,
+        languageHint: language,
+        userLocation,
+        weights,
+        includeSliderWeights: slidersModified,
+        nightMode,
+      });
+      await executePlanRequest(payload);
     } catch (err) {
+      setLoadingStage('idle');
       if (err instanceof ApiError && err.status === 429) {
         setErrorMessage(t('errors.rateLimited'));
       } else {
         setErrorMessage(err instanceof Error ? err.message : t('errors.generic'));
       }
-    } finally {
-      setLoadingStage('idle');
     }
   };
 
@@ -269,7 +390,13 @@ export default function PlanScreen() {
         title={t('screens.S05')}
         message={errorMessage}
         actionLabel={t('common.retry')}
-        onAction={() => void handleSend(true)}
+        onAction={() => {
+          if (lastFailedPayload) {
+            void executePlanRequest(lastFailedPayload);
+          } else {
+            void handleSendForm(true);
+          }
+        }}
         secondaryLabel={t('plan.useSliders')}
         onSecondaryAction={() => {
           setErrorMessage(null);
@@ -279,10 +406,16 @@ export default function PlanScreen() {
     );
   }
 
-  const tabs: Array<{ key: PlanInputMode; label: string }> = [
+  const tabs: Array<{ key: PlanInputMode; label: string; disabled?: boolean }> = [
     { key: 'chat', label: t('plan.tabChat') },
-    { key: 'voice', label: t('plan.tabVoice') },
+    { key: 'voice', label: t('plan.tabVoice'), disabled: voiceDisabled },
     { key: 'form', label: t('plan.tabForm') },
+  ];
+
+  const examplePrompts = [
+    { key: 'en', text: t('plan.examplePromptEn') },
+    { key: 'hi', text: t('plan.examplePromptHi') },
+    { key: 'mr', text: t('plan.examplePromptMr') },
   ];
 
   return (
@@ -416,12 +549,14 @@ export default function PlanScreen() {
                   key={tab.key}
                   testID={`plan-tab-${tab.key}`}
                   accessibilityRole="tab"
+                  accessibilityState={{ selected: active, disabled: Boolean(tab.disabled) }}
                   onPress={() => setInputMode(tab.key)}
                   style={[
                     styles.tabItem,
                     {
                       backgroundColor: active ? theme.colors.surface : 'transparent',
                       borderRadius: theme.radii.sm,
+                      opacity: tab.disabled ? 0.5 : 1,
                     },
                   ]}
                 >
@@ -438,16 +573,226 @@ export default function PlanScreen() {
             })}
           </View>
 
-          {inputMode !== 'form' ? (
-            <EmptyOrErrorState
-              variant="empty"
-              title={t('plan.comingNextTitle', {
-                tab: inputMode === 'chat' ? t('plan.tabChat') : t('plan.tabVoice'),
-              })}
-              message={t('plan.comingNextBody')}
-              actionLabel={t('plan.tabForm')}
-              onAction={() => setInputMode('form')}
-            />
+          {inputMode === 'chat' ? (
+            <View style={{ gap: theme.spacing.md }}>
+              {clarifyQuestion ? <ClarifyBubble question={clarifyQuestion} /> : null}
+
+              <TextInput
+                testID="plan-chat-input"
+                value={chatText}
+                onChangeText={setChatText}
+                multiline
+                placeholder={t('plan.chatPlaceholder')}
+                placeholderTextColor={theme.colors.textMuted}
+                style={[
+                  styles.chatBox,
+                  theme.typography.body,
+                  {
+                    color: theme.colors.text,
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                    borderRadius: theme.radii.md,
+                    padding: theme.spacing.md,
+                  },
+                ]}
+              />
+
+              <View style={{ gap: theme.spacing.xs }}>
+                <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  {t('plan.examplePromptsTitle')}
+                </Text>
+                {examplePrompts.map((p) => (
+                  <Pressable
+                    key={p.key}
+                    testID={`plan-example-${p.key}`}
+                    accessibilityRole="button"
+                    onPress={() => setChatText(p.text)}
+                    style={[
+                      styles.exampleChip,
+                      {
+                        backgroundColor: theme.colors.surface,
+                        borderColor: theme.colors.border,
+                        borderRadius: theme.radii.md,
+                        padding: theme.spacing.sm,
+                      },
+                    ]}
+                  >
+                    <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
+                      {p.text}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <ConstraintChips constraints={constraints} onChange={setConstraints} />
+
+              <View style={styles.controlsRow}>
+                <Pressable
+                  testID="plan-weights-button"
+                  accessibilityRole="button"
+                  onPress={() => setWeightsOpen(true)}
+                  style={[
+                    styles.secondaryBtn,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: theme.colors.border,
+                      borderRadius: theme.radii.md,
+                      paddingVertical: theme.spacing.sm,
+                      paddingHorizontal: theme.spacing.md,
+                    },
+                  ]}
+                >
+                  <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                    {t('plan.weightsButton')}
+                  </Text>
+                </Pressable>
+
+                {afterSunset ? (
+                  <View style={styles.nightRow}>
+                    <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                      {t('plan.nightToggle')}
+                    </Text>
+                    <Switch
+                      testID="plan-night-switch"
+                      value={nightMode === 'on'}
+                      onValueChange={(val) => setNightMode(val ? 'on' : 'off')}
+                    />
+                  </View>
+                ) : null}
+              </View>
+
+              {formValidation ? (
+                <Text style={[theme.typography.caption, { color: theme.colors.danger }]}>
+                  {formValidation}
+                </Text>
+              ) : null}
+
+              <Pressable
+                testID="plan-chat-send"
+                accessibilityRole="button"
+                disabled={isOffline}
+                onPress={() => void handleSendChat()}
+                style={[
+                  styles.sendBtn,
+                  {
+                    backgroundColor: theme.colors.primary,
+                    borderRadius: theme.radii.md,
+                    paddingVertical: theme.spacing.md,
+                    opacity: isOffline ? 0.5 : 1,
+                  },
+                ]}
+              >
+                <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
+                  {t('plan.sendButton')}
+                </Text>
+              </Pressable>
+            </View>
+          ) : inputMode === 'voice' ? (
+            <View style={{ gap: theme.spacing.md }}>
+              {voiceDisabled ? (
+                <EmptyOrErrorState
+                  testID="voice-mic-denied-card"
+                  variant="error"
+                  title={t('plan.voiceMicDeniedTitle')}
+                  message={t('plan.voiceMicDeniedBody')}
+                  actionLabel={t('plan.openSettings')}
+                  onAction={() => void Linking.openSettings()}
+                />
+              ) : (
+                <>
+                  {clarifyQuestion ? <ClarifyBubble question={clarifyQuestion} /> : null}
+
+                  <VoiceButton
+                    disabled={isOffline || voiceDisabled}
+                    onRecordingStateChange={setIsRecording}
+                    onRecorded={(formData) => void handleVoiceUploadAndPlan(formData)}
+                    onError={(msg) => setFormValidation(msg)}
+                  />
+
+                  {isRecording ? (
+                    <Text
+                      testID="voice-recording-state"
+                      style={[theme.typography.label, { color: theme.colors.danger, textAlign: 'center' }]}
+                    >
+                      {t('plan.voiceReleaseToSend')}
+                    </Text>
+                  ) : null}
+
+                  {env.USE_MOCK ? (
+                    <Pressable
+                      testID="plan-voice-sample-btn"
+                      accessibilityRole="button"
+                      disabled={isOffline}
+                      onPress={() => void handleVoiceUploadAndPlan(new FormData())}
+                      style={[
+                        styles.secondaryBtn,
+                        {
+                          backgroundColor: theme.colors.surface,
+                          borderColor: theme.colors.border,
+                          borderRadius: theme.radii.md,
+                          paddingVertical: theme.spacing.sm,
+                          alignItems: 'center',
+                        },
+                      ]}
+                    >
+                      <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                        {t('plan.voiceSampleFallback')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+
+                  {transcriptEcho ? (
+                    <View style={{ gap: theme.spacing.sm }}>
+                      <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                        {t('plan.transcriptEchoLabel')}
+                      </Text>
+                      <TextInput
+                        testID="plan-transcript-echo"
+                        value={transcriptDraft}
+                        onChangeText={setTranscriptDraft}
+                        style={[
+                          styles.input,
+                          theme.typography.body,
+                          {
+                            color: theme.colors.text,
+                            backgroundColor: theme.colors.surface,
+                            borderColor: theme.colors.primary,
+                            borderRadius: theme.radii.md,
+                            padding: theme.spacing.md,
+                          },
+                        ]}
+                      />
+                      <Pressable
+                        testID="plan-transcript-resend"
+                        accessibilityRole="button"
+                        disabled={isOffline}
+                        onPress={() => void handleSendChat(transcriptDraft)}
+                        style={[
+                          styles.sendBtn,
+                          {
+                            backgroundColor: theme.colors.primary,
+                            borderRadius: theme.radii.md,
+                            paddingVertical: theme.spacing.md,
+                          },
+                        ]}
+                      >
+                        <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
+                          {t('plan.resendTranscript')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </>
+              )}
+
+              <ConstraintChips constraints={constraints} onChange={setConstraints} />
+
+              {formValidation ? (
+                <Text style={[theme.typography.caption, { color: theme.colors.danger }]}>
+                  {formValidation}
+                </Text>
+              ) : null}
+            </View>
           ) : (
             <View style={{ gap: theme.spacing.md }}>
               <View style={styles.fieldGroup}>
@@ -710,12 +1055,7 @@ export default function PlanScreen() {
                 />
               </View>
 
-              <ConstraintChips
-                constraints={constraints}
-                onChange={(next) => {
-                  setConstraints(next);
-                }}
-              />
+              <ConstraintChips constraints={constraints} onChange={setConstraints} />
 
               <View style={styles.controlsRow}>
                 <Pressable
@@ -765,7 +1105,7 @@ export default function PlanScreen() {
                 testID="plan-send-button"
                 accessibilityRole="button"
                 disabled={isOffline}
-                onPress={() => void handleSend(false)}
+                onPress={() => void handleSendForm(false)}
                 style={[
                   styles.sendBtn,
                   {
@@ -833,6 +1173,14 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     alignItems: 'center',
+  },
+  chatBox: {
+    borderWidth: 1,
+    minHeight: 88,
+    textAlignVertical: 'top',
+  },
+  exampleChip: {
+    borderWidth: 1,
   },
   fieldGroup: {
     gap: 6,

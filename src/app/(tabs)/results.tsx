@@ -6,9 +6,12 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, planTrip } from '@/api';
 import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { EstimateTag } from '@/components/EstimateTag';
 import { JourneyCard } from '@/components/JourneyCard';
+import { NextBusSheet } from '@/components/NextBusSheet';
 import { WarningsBanner } from '@/components/WarningsBanner';
 import { WeightsSheet } from '@/components/WeightsSheet';
+import { WhatIfSheet } from '@/components/WhatIfSheet';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
@@ -49,6 +52,8 @@ export default function ResultsScreen() {
 
   const [activeTab, setActiveTab] = useState<ResultsTab>('ranked');
   const [weightsOpen, setWeightsOpen] = useState(false);
+  const [nextBusOpen, setNextBusOpen] = useState(false);
+  const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [isReplanning, setIsReplanning] = useState(false);
   const [replanError, setReplanError] = useState<string | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -383,7 +388,7 @@ export default function ResultsScreen() {
         <Pressable
           testID="results-next-bus-strip"
           accessibilityRole="button"
-          onPress={() => router.push('/nextbus')}
+          onPress={() => setNextBusOpen(true)}
           style={[
             styles.nextBusStrip,
             {
@@ -394,11 +399,17 @@ export default function ResultsScreen() {
             },
           ]}
         >
-          <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-            {lastResponse.next_bus_advice.decision === 'wait'
-              ? t('results.nextBusWait', { min: lastResponse.next_bus_advice.wait_min ?? 0 })
-              : t('results.nextBusTakeNow')}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+            <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+              {lastResponse.next_bus_advice.decision === 'wait'
+                ? t('results.nextBusWait', { min: lastResponse.next_bus_advice.wait_min ?? 0 })
+                : t('results.nextBusTakeNow')}
+            </Text>
+            {lastResponse.warnings.includes('live_bus_missing') ||
+            lastResponse.next_bus_advice.reason_code === 'estimate_from_schedule' ? (
+              <EstimateTag testID="results-nextbus-schedule-tag" variant="schedule_based" />
+            ) : null}
+          </View>
           <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
             {t('results.nextBusView')} →
           </Text>
@@ -520,7 +531,7 @@ export default function ResultsScreen() {
           <Pressable
             testID="results-tab-whatif"
             accessibilityRole="tab"
-            onPress={() => router.push('/whatif')}
+            onPress={() => setWhatIfOpen(true)}
             style={styles.subTabBtn}
           >
             <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
@@ -540,6 +551,9 @@ export default function ResultsScreen() {
         }}
         onClose={() => setWeightsOpen(false)}
       />
+
+      <NextBusSheet visible={nextBusOpen} onClose={() => setNextBusOpen(false)} />
+      <WhatIfSheet visible={whatIfOpen} onClose={() => setWhatIfOpen(false)} />
     </SafeAreaView>
   );
 }

@@ -98,7 +98,22 @@ export async function handleMockRequest(
     const text = (req.text ?? req.form?.destination?.name ?? '').toLowerCase();
     let fixture: PlanResponse = planOkFixture as PlanResponse;
 
-    if (text.includes('clarify')) {
+    if (req.input_type === 'voice') {
+      fixture = {
+        ...(planOkFixture as PlanResponse),
+        transcript:
+          req.language_hint === 'mr'
+            ? 'मला दगडूशेठपासून कॉलेजला 9 पर्यंत 100 रुपयांत जायचे आहे'
+            : req.language_hint === 'hi'
+              ? 'मुझे सुबह 9 बजे तक 100 रुपये के अंदर कॉलेज जाना है'
+              : 'Take me to college by 9 AM under Rs 100',
+        parsed_constraints: {
+          max_cost_inr: 100,
+          arrive_by: '09:00',
+          max_walk_m: 500,
+        },
+      };
+    } else if (text.includes('clarify')) {
       fixture = planClarifyFixture as PlanResponse;
     } else if (text.includes('error')) {
       fixture = planErrorFixture as PlanResponse;
@@ -109,6 +124,15 @@ export async function handleMockRequest(
       fixture = planNoRouteFixture as PlanResponse;
     } else if (text.includes('unknown')) {
       fixture = planUnknownCodesFixture as PlanResponse;
+    } else if (req.input_type === 'text') {
+      fixture = {
+        ...(planOkFixture as PlanResponse),
+        parsed_constraints: {
+          max_cost_inr: 100,
+          arrive_by: '09:00',
+          max_walk_m: 500,
+        },
+      };
     }
 
     return {
