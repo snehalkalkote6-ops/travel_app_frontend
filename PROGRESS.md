@@ -4,12 +4,12 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 
 ## Screens (S01 to S16)
 
-- [ ] **S01** — Splash and onboarding (`/onboarding`)
-- [ ] **S02** — Language selection (`/language`)
-- [ ] **S03** — Login (`/login`)
-- [ ] **S04** — Preferences setup (`/setup`)
-- [ ] **S05** — Home / Plan (`/plan`)
-- [ ] **S06** — Place picker (`/places`)
+- [x] **S01** — Splash and onboarding (`/onboarding`)
+- [x] **S02** — Language selection (`/language`)
+- [x] **S03** — Login (`/login`)
+- [x] **S04** — Preferences setup (`/setup`)
+- [ ] **S05** — Home / Plan (`/plan`) *(Form tab, constraints, geofence, stage loader & feedback banner done; Chat/Voice tabs stubbed)*
+- [x] **S06** — Place picker (`/places`)
 - [ ] **S07** — Results (`/results`)
 - [ ] **S08** — Route detail (`/route/[journeyId]`)
 - [ ] **S09** — Next-bus advisor (`/nextbus`)
@@ -17,7 +17,7 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [ ] **S11** — Booking review and demo payment (`/booking/[journeyId]`)
 - [ ] **S12** — Ticket (`/ticket/[bookingId]`)
 - [ ] **S13** — Active trip and alerts (`/trip/[bookingId]`)
-- [ ] **S14** — Crowd feedback tap and rating (`/feedback/[bookingId]`)
+- [x] **S14** — Crowd feedback tap and rating (`/feedback/[bookingId]`)
 - [ ] **S15** — Trip history (`/trips`)
 - [ ] **S16** — Profile and settings (`/profile`)
 
@@ -28,25 +28,25 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [ ] `CrowdBadge` (Section 10)
 - [ ] `SafetyChip` (Section 10)
 - [ ] `EstimateTag` (Section 10)
-- [ ] `WeightsSheet` (Sections 3 & 10)
-- [ ] `ConstraintChips` (Sections 3 & 10)
+- [x] `WeightsSheet` (Sections 3 & 10)
+- [x] `ConstraintChips` (Sections 3 & 10)
 - [ ] `ClarifyBubble` (Sections 3 & 10)
 - [ ] `WarningsBanner` (Sections 3 & 10)
-- [ ] `EmptyOrErrorState` (Section 3)
-- [ ] `PermissionDialogs` (Section 3)
+- [x] `EmptyOrErrorState` (Section 3)
+- [x] `PermissionDialogs` (Section 3)
 - [ ] `MapView` (Section 10)
 - [ ] `VoiceButton` (Section 10)
 - [ ] `QrTicket` (Section 10)
 
 ## Section 14 Checklist
 
-- [ ] App created, mock server and generated types working
+- [x] App created, mock server and generated types working
 - [ ] All 16 screens built with loading, empty and error states
 - [ ] Three languages complete, Devanagari fonts checked
-- [ ] Sliders normalise to 1 and presets work
+- [x] Sliders normalise to 1 and presets work
 - [ ] Every estimate carries a visible Estimate tag
 - [ ] Demo ticket watermark cannot be hidden
-- [ ] Feedback tap works in two taps and reaches /v1/feedback
+- [x] Feedback tap works in two taps and reaches /v1/feedback
 - [ ] Voice record, upload and playback work
 - [ ] Full example runs end to end on stub models
 - [ ] Open items O1 to O7 agreed and closed
@@ -64,4 +64,9 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 ## Decisions
 
 - Planning setup: Created `docs/PLAN.md`, `PROGRESS.md`, and `.agent/rules/project-rules.md` strictly from `docs/FRONTEND_GUIDE.md` before writing any app code. All implementation items remain unchecked until built and verified.
+- Phase 1 mock layer (`USE_MOCK` adapter instead of MSW): Used a `USE_MOCK` adapter in `src/api/client.ts` calling `mocks/handlers.ts` (serving `mocks/fixtures/*.json`) instead of MSW, because MSW's Service Worker only works on web origins and `msw/native` requires extra React Native/Metro polyfills incompatible with zero-config Expo Go. Switching to the real backend only requires changing `USE_MOCK=false` and `API_BASE_URL` in `.env`.
+- Phase 1 Expo Go adapters: Implemented `src/utils/storage.ts` over AsyncStorage / `localStorage` (swappable with MMKV later) and `src/components/MapView.tsx` as a web/Expo Go fallback placeholder (swappable with native MapLibre later).
+- Phase 1 tooling choices: Configured `app.json` `web.output: "single"` for frontend-only SPA web serving, used `i18next@^27.2.9` + `react-i18next@^18.0.3` for `typescript@~6.0.3` compatibility in Expo SDK 58, and placed placeholder JSON schemas in `contracts/agents/*.json` until backend schemas arrive.
+- Phase 2 Flow A & shared slider/permission choices: Extracted `WeightsSlidersPanel` inside `src/components/WeightsSheet.tsx` so S04 and `WeightsSheet` share the exact same 6-slider/4-preset logic (`adjustWeight`, `normaliseWeights`, `WEIGHT_PRESETS` from `src/utils/weights.ts`) plus accessible `-`/`+` step buttons alongside `@react-native-community/slider`. Persisted `auth.onboarding_complete` via `src/utils/storage.ts` so `(auth)` is skipped after S04 completes, and wrapped `Notifications` / `Notification` checks in `PermissionDialogs` for web compatibility. Added `jest.setup.ts` for AsyncStorage mocking in component tests.
+- Phase 3 Form Plan, Places & Early Feedback choices: Kept `S05` unchecked until Chat and Voice tabs are implemented in Phase 4, while completing Form mode, `ConstraintChips`, `S06`, and two-tap `S14` feedback. Extracted pure payload builders (`src/utils/planRequest.ts` and `src/utils/feedbackPayload.ts`) and city bounding-box geofence (`src/utils/cities.ts`) for unit and Ajv schema testing. Added a completed unrated booking (`b_pun_003`) to `mocks/fixtures/bookings_list.json` so the S05 "Rate your last ride" banner appears against mock data. Added direct From/To address text inputs on S05 Form, expanded `places_suggest.json` to 15 Pune/Mumbai/Nashik stops, added `"Use <typed address>"` in S06, and used `router.navigate('/plan')` so S06 returns reliably to S05 inside `(tabs)`.
 

@@ -1,0 +1,12 @@
+{
+  "booking_id": "b_pun_001",
+  "status": "confirmed",
+  "is_demo": true,
+  "ticket": {
+    "qr_payload": "DEMO:b_pun_001:PUN:route_125:2026-11-26T08:05:00+05:30",
+    "valid_from": "2026-11-26T08:00:00+05:30",
+    "valid_to": "2026-11-26T10:00:00+05:30"
+  },
+  "total_cost_inr": 45
+}
+

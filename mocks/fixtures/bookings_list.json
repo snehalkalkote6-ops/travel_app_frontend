@@ -1,0 +1,49 @@
+{
+  "bookings": [
+    {
+      "booking_id": "b_pun_001",
+      "status": "upcoming",
+      "is_demo": true,
+      "passengers": 1,
+      "route_summary": "स्वारगेट (Swargate) → COEP (Bus 125 + Auto)",
+      "depart_time": "2026-11-26T08:05:00+05:30",
+      "total_cost_inr": 45,
+      "has_feedback": false,
+      "ticket": {
+        "qr_payload": "DEMO:b_pun_001:PUN:route_125:2026-11-26T08:05:00+05:30",
+        "valid_from": "2026-11-26T08:00:00+05:30",
+        "valid_to": "2026-11-26T10:00:00+05:30"
+      }
+    },
+    {
+      "booking_id": "b_pun_003",
+      "status": "completed",
+      "is_demo": true,
+      "passengers": 1,
+      "route_summary": "शिवाजीनगर (Shivajinagar) → स्वारगेट (Bus 125)",
+      "depart_time": "2026-11-26T07:10:00+05:30",
+      "total_cost_inr": 20,
+      "has_feedback": false,
+      "ticket": {
+        "qr_payload": "DEMO:b_pun_003:PUN:route_125:2026-11-26T07:10:00+05:30",
+        "valid_from": "2026-11-26T07:00:00+05:30",
+        "valid_to": "2026-11-26T09:00:00+05:30"
+      }
+    },
+    {
+      "booking_id": "b_nsk_002",
+      "status": "completed",
+      "is_demo": true,
+      "passengers": 1,
+      "route_summary": "पंचवटी (Panchavati) → CBS Nashik",
+      "depart_time": "2026-11-25T17:30:00+05:30",
+      "total_cost_inr": 20,
+      "has_feedback": true,
+      "ticket": {
+        "qr_payload": "DEMO:b_nsk_002:NSK:route_10:2026-11-25T17:30:00+05:30",
+        "valid_from": "2026-11-25T17:15:00+05:30",
+        "valid_to": "2026-11-25T19:15:00+05:30"
+      }
+    }
+  ]
+}

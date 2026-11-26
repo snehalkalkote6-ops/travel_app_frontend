@@ -1,0 +1,34 @@
+{
+  "booking_id": "b_pun_001",
+  "status": "upcoming",
+  "is_demo": true,
+  "passengers": 1,
+  "route_summary": "स्वारगेट (Swargate) → COEP (Bus 125 + Auto)",
+  "depart_time": "2026-11-26T08:05:00+05:30",
+  "total_cost_inr": 45,
+  "has_feedback": false,
+  "ticket": {
+    "qr_payload": "DEMO:b_pun_001:PUN:route_125:2026-11-26T08:05:00+05:30",
+    "valid_from": "2026-11-26T08:00:00+05:30",
+    "valid_to": "2026-11-26T10:00:00+05:30"
+  },
+  "legs": [
+    {
+      "mode": "walk",
+      "stop_id": "PUN:stop_swargate_01",
+      "stop_name": "स्वारगेट (Swargate)",
+      "depart_time": "2026-11-26T08:05:00+05:30",
+      "arrive_time": "2026-11-26T08:11:00+05:30"
+    },
+    {
+      "mode": "bus",
+      "route_id": "PUN:route_125",
+      "route_short_name": "125",
+      "stop_id": "PUN:stop_swargate_01",
+      "stop_name": "स्वारगेट (Swargate)",
+      "depart_time": "2026-11-26T08:15:00+05:30",
+      "arrive_time": "2026-11-26T08:43:00+05:30"
+    }
+  ]
+}
+

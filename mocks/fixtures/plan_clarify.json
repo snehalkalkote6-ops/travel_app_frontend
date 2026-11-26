@@ -1,0 +1,17 @@
+{
+  "request_id": "r_demo0002",
+  "language": "mr",
+  "status": "clarify",
+  "recommendations": [],
+  "removed": [],
+  "next_bus_advice": null,
+  "what_if": [],
+  "latest_safe_departure": null,
+  "explanation_text": "",
+  "audio_url": null,
+  "transcript": "मला दगडूशेठला जायचे आहे",
+  "warnings": [],
+  "latency_ms": 640,
+  "clarification_question": "तुम्हाला दगडूशेठ हलवाई गणपती (पुणे) ला कधी पोहोचायचे आहे?"
+}
+

@@ -1,0 +1,325 @@
+{
+  "request_id": "r_demo0001",
+  "language": "en",
+  "status": "ok",
+  "recommendations": [
+    {
+      "rank": 1,
+      "score": 0.89,
+      "journey": {
+        "journey_id": "j_001",
+        "legs": [
+          {
+            "mode": "walk",
+            "duration_min": 6,
+            "distance_m": 420,
+            "depart_time": "2026-11-26T08:05:00+05:30",
+            "arrive_time": "2026-11-26T08:11:00+05:30",
+            "to_stop_id": "PUN:stop_swargate_01",
+            "to_stop_name": "स्वारगेट (Swargate)"
+          },
+          {
+            "mode": "bus",
+            "duration_min": 28,
+            "distance_m": 5400,
+            "depart_time": "2026-11-26T08:15:00+05:30",
+            "arrive_time": "2026-11-26T08:43:00+05:30",
+            "from_stop_id": "PUN:stop_swargate_01",
+            "from_stop_name": "स्वारगेट (Swargate)",
+            "to_stop_id": "PUN:stop_shivajinagar_02",
+            "to_stop_name": "शिवाजीनगर (Shivajinagar)",
+            "route_id": "PUN:route_125",
+            "route_short_name": "125",
+            "stops_count": 9,
+            "lat": 18.5308,
+            "lon": 73.8475,
+            "cost_inr": 20,
+            "crowd_level": "Medium"
+          },
+          {
+            "mode": "auto",
+            "duration_min": 8,
+            "distance_m": 1300,
+            "depart_time": "2026-11-26T08:45:00+05:30",
+            "arrive_time": "2026-11-26T08:53:00+05:30",
+            "from_stop_id": "PUN:stop_shivajinagar_02",
+            "to_stop_id": "PUN:place_coep",
+            "to_stop_name": "COEP Technological University",
+            "cost_inr": 25
+          }
+        ],
+        "first_mile": {
+          "mode": "walk",
+          "distance_m": 420,
+          "wait_min": 0,
+          "is_estimate": false
+        },
+        "last_mile": {
+          "mode": "auto",
+          "distance_m": 1300,
+          "wait_min": 2,
+          "auto_availability_prob": 0.85,
+          "cost_inr": 25,
+          "is_estimate": true
+        }
+      },
+      "metrics": {
+        "time_min_p50": 46,
+        "time_min_p90": 58,
+        "total_cost_inr": 45,
+        "cost_is_estimate": true,
+        "cost_breakdown": {
+          "transit_inr": 20,
+          "first_mile_inr": 0,
+          "last_mile_inr": 25
+        },
+        "crowd_level": "Medium",
+        "crowd_score": 0.52,
+        "seat_chance": 0.64,
+        "walk_m": 420,
+        "safety_score": 0.86,
+        "safety_factors": ["well_lit_corridor", "busy_stop"],
+        "p_on_time": 0.88,
+        "accessibility": "step_free",
+        "model_versions": {
+          "crowd": "lgbm-v1",
+          "delay": "buffer-v1",
+          "eta": "osm-weights-v1",
+          "safety": "rules-v1",
+          "fare": "rto-rules-v1"
+        }
+      },
+      "reasons": ["cheapest", "low_walk", "step_free", "88pct_on_time"]
+    },
+    {
+      "rank": 2,
+      "score": 0.84,
+      "journey": {
+        "journey_id": "j_002",
+        "legs": [
+          {
+            "mode": "walk",
+            "duration_min": 5,
+            "distance_m": 380,
+            "depart_time": "2026-11-26T08:05:00+05:30",
+            "arrive_time": "2026-11-26T08:10:00+05:30",
+            "to_stop_id": "PUN:stop_mandai_01",
+            "to_stop_name": "मंडी / दगडूशेठ (Dagdusheth)"
+          },
+          {
+            "mode": "metro",
+            "duration_min": 14,
+            "distance_m": 4800,
+            "depart_time": "2026-11-26T08:13:00+05:30",
+            "arrive_time": "2026-11-26T08:27:00+05:30",
+            "from_stop_id": "PUN:stop_mandai_01",
+            "from_stop_name": "मंडी (Mandai)",
+            "to_stop_id": "PUN:stop_civil_court_01",
+            "to_stop_name": "सिव्हिल कोर्ट (Civil Court)",
+            "route_id": "PUN:metro_purple",
+            "route_short_name": "Purple Line",
+            "stops_count": 3,
+            "cost_inr": 20,
+            "crowd_level": "Low"
+          },
+          {
+            "mode": "walk",
+            "duration_min": 7,
+            "distance_m": 510,
+            "depart_time": "2026-11-26T08:27:00+05:30",
+            "arrive_time": "2026-11-26T08:34:00+05:30"
+          }
+        ],
+        "first_mile": {
+          "mode": "walk",
+          "distance_m": 380,
+          "wait_min": 0,
+          "is_estimate": false
+        },
+        "last_mile": {
+          "mode": "walk",
+          "distance_m": 510,
+          "wait_min": 0,
+          "is_estimate": false
+        }
+      },
+      "metrics": {
+        "time_min_p50": 29,
+        "time_min_p90": 34,
+        "total_cost_inr": 20,
+        "cost_is_estimate": false,
+        "cost_breakdown": {
+          "transit_inr": 20,
+          "first_mile_inr": 0,
+          "last_mile_inr": 0
+        },
+        "crowd_level": "Low",
+        "crowd_score": 0.25,
+        "seat_chance": 0.85,
+        "walk_m": 890,
+        "safety_score": 0.92,
+        "safety_factors": ["metro_cctv", "pedestrian_footpath"],
+        "p_on_time": 0.94,
+        "accessibility": "step_free",
+        "model_versions": {
+          "crowd": "rules-v1",
+          "delay": "passthrough-v1",
+          "eta": "osm-weights-v1",
+          "safety": "rules-v1",
+          "fare": "rto-rules-v1"
+        }
+      },
+      "reasons": ["fastest", "safest", "least_crowded", "94pct_on_time"]
+    },
+    {
+      "rank": 3,
+      "score": 0.72,
+      "journey": {
+        "journey_id": "j_003",
+        "legs": [
+          {
+            "mode": "auto",
+            "duration_min": 24,
+            "distance_m": 6700,
+            "depart_time": "2026-11-26T08:08:00+05:30",
+            "arrive_time": "2026-11-26T08:32:00+05:30",
+            "from_stop_id": "PUN:stop_swargate_01",
+            "to_stop_id": "PUN:place_coep",
+            "cost_inr": 95
+          }
+        ],
+        "first_mile": {
+          "mode": "auto",
+          "distance_m": 6700,
+          "wait_min": 4,
+          "auto_availability_prob": 0.78,
+          "cost_inr": 95,
+          "is_estimate": true
+        },
+        "last_mile": null
+      },
+      "metrics": {
+        "time_min_p50": 28,
+        "time_min_p90": 42,
+        "total_cost_inr": 95,
+        "cost_is_estimate": true,
+        "cost_breakdown": {
+          "transit_inr": 0,
+          "first_mile_inr": 95,
+          "last_mile_inr": 0
+        },
+        "crowd_level": "Low",
+        "crowd_score": 0.1,
+        "seat_chance": 1.0,
+        "walk_m": 50,
+        "safety_score": 0.81,
+        "p_on_time": 0.82,
+        "accessibility": "partial",
+        "model_versions": {
+          "crowd": "passthrough-v1",
+          "delay": "buffer-v1",
+          "eta": "lgbm-v1",
+          "safety": "rules-v1",
+          "fare": "rto-rules-v1"
+        }
+      },
+      "reasons": ["low_walk", "82pct_on_time"]
+    }
+  ],
+  "removed": [
+    {
+      "journey_id": "j_091",
+      "summary": "Direct Cab",
+      "reason": "over_budget"
+    },
+    {
+      "journey_id": "j_092",
+      "summary": "Bus 24 via Deccan",
+      "reason": "too_late"
+    }
+  ],
+  "next_bus_advice": {
+    "decision": "wait",
+    "wait_min": 8,
+    "reason_code": "lower_crowd_higher_on_time",
+    "p_on_time_if_wait": 0.91,
+    "buses": [
+      {
+        "route_id": "PUN:route_125",
+        "route_short_name": "125",
+        "stop_id": "PUN:stop_swargate_01",
+        "stop_name": "स्वारगेट (Swargate)",
+        "arrives_in_min": 2,
+        "crowd_level": "High",
+        "seat_chance": 0.12
+      },
+      {
+        "route_id": "PUN:route_125",
+        "route_short_name": "125",
+        "stop_id": "PUN:stop_swargate_01",
+        "stop_name": "स्वारगेट (Swargate)",
+        "arrives_in_min": 10,
+        "crowd_level": "Medium",
+        "seat_chance": 0.64
+      },
+      {
+        "route_id": "PUN:route_125",
+        "route_short_name": "125",
+        "stop_id": "PUN:stop_swargate_01",
+        "stop_name": "स्वारगेट (Swargate)",
+        "arrives_in_min": 19,
+        "crowd_level": "Low",
+        "seat_chance": 0.84
+      },
+      {
+        "route_id": "PUN:route_125A",
+        "route_short_name": "125A",
+        "stop_id": "PUN:stop_swargate_01",
+        "stop_name": "स्वारगेट (Swargate)",
+        "arrives_in_min": 28,
+        "crowd_level": "Low",
+        "seat_chance": 0.89
+      }
+    ]
+  },
+  "what_if": [
+    {
+      "scenario": "leave_now",
+      "depart_time": "2026-11-26T08:05:00+05:30",
+      "time_min": 46,
+      "cost_inr": 45,
+      "crowd_level": "Medium",
+      "p_on_time": 0.88
+    },
+    {
+      "scenario": "leave_plus_20",
+      "depart_time": "2026-11-26T08:25:00+05:30",
+      "time_min": 52,
+      "cost_inr": 45,
+      "crowd_level": "High",
+      "p_on_time": 0.79
+    },
+    {
+      "scenario": "peak",
+      "depart_time": "2026-11-26T09:00:00+05:30",
+      "time_min": 61,
+      "cost_inr": 50,
+      "crowd_level": "High",
+      "p_on_time": 0.68
+    },
+    {
+      "scenario": "after_peak",
+      "depart_time": "2026-11-26T10:30:00+05:30",
+      "time_min": 38,
+      "cost_inr": 45,
+      "crowd_level": "Low",
+      "p_on_time": 0.93
+    }
+  ],
+  "latest_safe_departure": "2026-11-26T08:10:00+05:30",
+  "explanation_text": "Bus 125 from Swargate to Shivajinagar plus auto reaches COEP by 8:53 AM within your Rs 100 budget and low walking limit.",
+  "audio_url": null,
+  "warnings": ["crowd_is_estimate"],
+  "latency_ms": 1420
+}
+

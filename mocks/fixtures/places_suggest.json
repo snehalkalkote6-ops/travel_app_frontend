@@ -1,0 +1,109 @@
+{
+  "suggestions": [
+    {
+      "place_id": "PUN:place_dagdusheth",
+      "name": "दगडूशेठ हलवाई गणपती (Dagdusheth)",
+      "city": "pune",
+      "lat": 18.5165,
+      "lon": 73.8561
+    },
+    {
+      "place_id": "PUN:place_shivajinagar",
+      "name": "शिवाजीनगर (Shivajinagar)",
+      "city": "pune",
+      "lat": 18.5308,
+      "lon": 73.8475
+    },
+    {
+      "place_id": "PUN:place_swargate",
+      "name": "स्वारगेट (Swargate)",
+      "city": "pune",
+      "lat": 18.5018,
+      "lon": 73.8636
+    },
+    {
+      "place_id": "PUN:place_pune_station",
+      "name": "पुणे स्टेशन (Pune Station)",
+      "city": "pune",
+      "lat": 18.5289,
+      "lon": 73.8744
+    },
+    {
+      "place_id": "PUN:place_coep",
+      "name": "COEP Technological University",
+      "city": "pune",
+      "lat": 18.5293,
+      "lon": 73.8565
+    },
+    {
+      "place_id": "PUN:place_deccan",
+      "name": "डेक्कन जिमखाना (Deccan Gymkhana)",
+      "city": "pune",
+      "lat": 18.5158,
+      "lon": 73.8414
+    },
+    {
+      "place_id": "PUN:place_kothrud",
+      "name": "कोथरूड (Kothrud Stand)",
+      "city": "pune",
+      "lat": 18.5074,
+      "lon": 73.8077
+    },
+    {
+      "place_id": "PUN:place_hinjewadi",
+      "name": "हिंजवडी फेज 1 (Hinjewadi Phase 1)",
+      "city": "pune",
+      "lat": 18.5913,
+      "lon": 73.7389
+    },
+    {
+      "place_id": "MUM:place_dadar",
+      "name": "दादर स्टेशन (Dadar Station)",
+      "city": "mumbai",
+      "lat": 19.0178,
+      "lon": 72.8478
+    },
+    {
+      "place_id": "MUM:place_csmt",
+      "name": "छत्रपती शिवाजी महाराज टर्मिनस (CSMT)",
+      "city": "mumbai",
+      "lat": 18.9398,
+      "lon": 72.8355
+    },
+    {
+      "place_id": "MUM:place_bandra",
+      "name": "वांद्रे (Bandra Station)",
+      "city": "mumbai",
+      "lat": 19.0544,
+      "lon": 72.8402
+    },
+    {
+      "place_id": "MUM:place_andheri",
+      "name": "अंधेरी (Andheri Station)",
+      "city": "mumbai",
+      "lat": 19.1197,
+      "lon": 72.8464
+    },
+    {
+      "place_id": "NSK:place_panchavati",
+      "name": "पंचवटी (Panchavati)",
+      "city": "nashik",
+      "lat": 20.0063,
+      "lon": 73.7924
+    },
+    {
+      "place_id": "NSK:place_cbs",
+      "name": "सीबीएस नाशिक (CBS Nashik)",
+      "city": "nashik",
+      "lat": 19.9975,
+      "lon": 73.7898
+    },
+    {
+      "place_id": "NSK:place_nashik_road",
+      "name": "नाशिक रोड (Nashik Road Station)",
+      "city": "nashik",
+      "lat": 19.9471,
+      "lon": 73.8421
+    }
+  ]
+}

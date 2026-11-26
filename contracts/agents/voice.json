@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VoiceUploadResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["audio_url"],
+  "properties": {
+    "audio_url": { "type": "string" },
+    "duration_sec": { "type": "number", "minimum": 0 }
+  }
+}
+
