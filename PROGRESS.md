@@ -10,8 +10,8 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [x] **S04** — Preferences setup (`/setup`)
 - [ ] **S05** — Home / Plan (`/plan`) *(Form tab, constraints, geofence, stage loader & feedback banner done; Chat/Voice tabs stubbed)*
 - [x] **S06** — Place picker (`/places`)
-- [ ] **S07** — Results (`/results`)
-- [ ] **S08** — Route detail (`/route/[journeyId]`)
+- [x] **S07** — Results (`/results`)
+- [x] **S08** — Route detail (`/route/[journeyId]`)
 - [ ] **S09** — Next-bus advisor (`/nextbus`)
 - [ ] **S10** — What-if simulator (`/whatif`)
 - [ ] **S11** — Booking review and demo payment (`/booking/[journeyId]`)
@@ -23,15 +23,15 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 
 ## Shared Components (Sections 3 & 10)
 
-- [ ] `JourneyCard` (Section 10)
-- [ ] `LegTimeline` (Section 10)
-- [ ] `CrowdBadge` (Section 10)
-- [ ] `SafetyChip` (Section 10)
-- [ ] `EstimateTag` (Section 10)
+- [x] `JourneyCard` (Section 10)
+- [x] `LegTimeline` (Section 10)
+- [x] `CrowdBadge` (Section 10)
+- [x] `SafetyChip` (Section 10)
+- [x] `EstimateTag` (Section 10)
 - [x] `WeightsSheet` (Sections 3 & 10)
 - [x] `ConstraintChips` (Sections 3 & 10)
 - [ ] `ClarifyBubble` (Sections 3 & 10)
-- [ ] `WarningsBanner` (Sections 3 & 10)
+- [x] `WarningsBanner` (Sections 3 & 10)
 - [x] `EmptyOrErrorState` (Section 3)
 - [x] `PermissionDialogs` (Section 3)
 - [ ] `MapView` (Section 10)
@@ -44,7 +44,7 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [ ] All 16 screens built with loading, empty and error states
 - [ ] Three languages complete, Devanagari fonts checked
 - [x] Sliders normalise to 1 and presets work
-- [ ] Every estimate carries a visible Estimate tag
+- [x] Every estimate carries a visible Estimate tag
 - [ ] Demo ticket watermark cannot be hidden
 - [x] Feedback tap works in two taps and reaches /v1/feedback
 - [ ] Voice record, upload and playback work
@@ -69,4 +69,5 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - Phase 1 tooling choices: Configured `app.json` `web.output: "single"` for frontend-only SPA web serving, used `i18next@^27.2.9` + `react-i18next@^18.0.3` for `typescript@~6.0.3` compatibility in Expo SDK 58, and placed placeholder JSON schemas in `contracts/agents/*.json` until backend schemas arrive.
 - Phase 2 Flow A & shared slider/permission choices: Extracted `WeightsSlidersPanel` inside `src/components/WeightsSheet.tsx` so S04 and `WeightsSheet` share the exact same 6-slider/4-preset logic (`adjustWeight`, `normaliseWeights`, `WEIGHT_PRESETS` from `src/utils/weights.ts`) plus accessible `-`/`+` step buttons alongside `@react-native-community/slider`. Persisted `auth.onboarding_complete` via `src/utils/storage.ts` so `(auth)` is skipped after S04 completes, and wrapped `Notifications` / `Notification` checks in `PermissionDialogs` for web compatibility. Added `jest.setup.ts` for AsyncStorage mocking in component tests.
 - Phase 3 Form Plan, Places & Early Feedback choices: Kept `S05` unchecked until Chat and Voice tabs are implemented in Phase 4, while completing Form mode, `ConstraintChips`, `S06`, and two-tap `S14` feedback. Extracted pure payload builders (`src/utils/planRequest.ts` and `src/utils/feedbackPayload.ts`) and city bounding-box geofence (`src/utils/cities.ts`) for unit and Ajv schema testing. Added a completed unrated booking (`b_pun_003`) to `mocks/fixtures/bookings_list.json` so the S05 "Rate your last ride" banner appears against mock data. Added direct From/To address text inputs on S05 Form, expanded `places_suggest.json` to 15 Pune/Mumbai/Nashik stops, added `"Use <typed address>"` in S06, and used `router.navigate('/plan')` so S06 returns reliably to S05 inside `(tabs)`.
+- Phase 4 Results & Route Detail choices: Implemented `EstimateTag`, `CrowdBadge` (icon + text + Estimate tag), `SafetyChip` (always Estimate tag + optional `safety_factors`), `WarningsBanner` (generic banner + `console.debug` for unknown codes), `LegTimeline`, `JourneyCard`, `S07`, and `S08`. Changing weights in `WeightsSheet` on S07 dispatches a fresh `POST /v1/plan` with `ui_overrides.weights` instead of re-ranking locally. `S08` degrades gracefully when optional O3 fields (`stop_name`, `lat`, `lon`, `route_short_name`, `polyline`) are absent, and `Compare variants` compares walk-last-mile vs auto-last-mile recommendations in the current response.
 

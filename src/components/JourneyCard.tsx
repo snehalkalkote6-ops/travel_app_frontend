@@ -1,18 +1,247 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import type { Recommendation } from '@/types';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAppTheme } from '@/theme';
+import type { Language, Recommendation } from '@/types';
+import { formatInr, formatProbabilityPct, mapReasonCode } from '@/utils/format';
+import { formatDurationMin, formatIstTime } from '@/utils/time';
+import { CrowdBadge } from './CrowdBadge';
+import { EstimateTag } from './EstimateTag';
+import { SafetyChip } from './SafetyChip';
 
 export interface JourneyCardProps {
   recommendation: Recommendation;
+  warnings?: string[];
+  showPOnTime?: boolean;
+  latestSafeDeparture?: string | null;
+  language?: Language;
+  onPress?: () => void;
 }
 
-export function JourneyCard({ recommendation }: JourneyCardProps) {
+export function JourneyCard({
+  recommendation,
+  warnings = [],
+  showPOnTime = true,
+  latestSafeDeparture = null,
+  language = 'en',
+  onPress,
+}: JourneyCardProps) {
+  const { t } = useTranslation();
+  const theme = useAppTheme();
+
+  const { rank, score, journey, metrics, reasons } = recommendation;
+
+  const crowdIsEstimate = warnings.includes('crowd_is_estimate');
+  const delayIsEstimate = warnings.includes('delay_is_estimate');
+  const fareIsEstimate = metrics.cost_is_estimate || warnings.includes('fare_is_estimate');
+  const trafficUnavailable = warnings.includes('traffic_unavailable');
+
+  const translatedReasons = reasons
+    .map((code) => ({ code, label: mapReasonCode(code, t) }))
+    .filter((item) => item.label.length > 0);
+
   return (
-    <View>
-      <Text>
-        #{recommendation.rank} — {recommendation.metrics.time_min_p50} min
-      </Text>
-    </View>
+    <Pressable
+      testID={`journey-card-${journey.journey_id}`}
+      accessibilityRole={onPress ? 'button' : undefined}
+      onPress={onPress}
+      style={[
+        styles.card,
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radii.lg,
+          padding: theme.spacing.lg,
+        },
+      ]}
+    >
+      {/* Rank, score, time p50, cost */}
+      <View style={styles.topRow}>
+        <View style={styles.rankScore}>
+          <View
+            style={[
+              styles.rankPill,
+              { backgroundColor: theme.colors.primary, borderRadius: theme.radii.pill },
+            ]}
+          >
+            <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
+              #{rank}
+            </Text>
+          </View>
+          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+            {t('results.scoreLabel', { score: score.toFixed(2) })}
+          </Text>
+        </View>
+
+        <View style={styles.timeCostRow}>
+          <View style={styles.inlineEstimate}>
+            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+              {formatDurationMin(metrics.time_min_p50)}
+            </Text>
+            {delayIsEstimate ? <EstimateTag testID="time-estimate-tag" /> : null}
+          </View>
+
+          <View style={styles.inlineEstimate}>
+            <Text
+              testID={`journey-cost-${journey.journey_id}`}
+              style={[theme.typography.heading, { color: theme.colors.primary }]}
+            >
+              {formatInr(metrics.total_cost_inr, metrics.cost_is_estimate, language)}
+            </Text>
+            {fareIsEstimate ? <EstimateTag testID="fare-estimate-tag" /> : null}
+          </View>
+        </View>
+      </View>
+
+      {/* Mode strip with durations */}
+      <View style={styles.modeStrip}>
+        {journey.legs.map((leg, idx) => {
+          const modeName = t(`modes.${leg.mode}`, { defaultValue: leg.mode });
+          const routeLabel = leg.route_short_name ? ` ${leg.route_short_name}` : '';
+          const roadEtaEstimate =
+            trafficUnavailable && (leg.mode === 'auto' || leg.mode === 'cab');
+          return (
+            <View
+              key={`${leg.mode}-${idx}`}
+              style={[
+                styles.modeChip,
+                {
+                  backgroundColor: theme.colors.surfaceElevated,
+                  borderColor: theme.colors.border,
+                  borderRadius: theme.radii.sm,
+                },
+              ]}
+            >
+              <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
+                {modeName}
+                {routeLabel} · {formatDurationMin(leg.duration_min)}
+              </Text>
+              {roadEtaEstimate ? <EstimateTag /> : null}
+            </View>
+          );
+        })}
+      </View>
+
+      {/* Metrics row: crowd, seat chance, walk, safety, on-time or leave-by */}
+      <View style={styles.metricsWrap}>
+        <CrowdBadge level={metrics.crowd_level} isEstimate={crowdIsEstimate} />
+
+        <View style={styles.inlineEstimate}>
+          <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
+            {t('results.seatChance', { pct: formatProbabilityPct(metrics.seat_chance) })}
+          </Text>
+          <EstimateTag testID="seat-estimate-tag" />
+        </View>
+
+        <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          {t('results.walkDistance', { metres: Math.round(metrics.walk_m) })}
+        </Text>
+
+        <SafetyChip score={metrics.safety_score} factors={metrics.safety_factors} />
+
+        {showPOnTime ? (
+          <View style={styles.inlineEstimate} testID="on-time-metric">
+            <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
+              {t('results.onTime', { pct: formatProbabilityPct(metrics.p_on_time) })}
+            </Text>
+            <EstimateTag testID="ontime-estimate-tag" />
+          </View>
+        ) : latestSafeDeparture ? (
+          <Text
+            testID="leave-by-fallback"
+            style={[theme.typography.caption, { color: theme.colors.primary }]}
+          >
+            {t('results.leaveBy', { time: formatIstTime(latestSafeDeparture, language) })}
+          </Text>
+        ) : null}
+      </View>
+
+      {/* Reason chips */}
+      {translatedReasons.length > 0 ? (
+        <View style={styles.reasonsWrap}>
+          {translatedReasons.map((r) => (
+            <View
+              key={r.code}
+              style={[
+                styles.reasonChip,
+                {
+                  backgroundColor: theme.colors.surfaceElevated,
+                  borderColor: theme.colors.primary,
+                  borderRadius: theme.radii.pill,
+                },
+              ]}
+            >
+              <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
+                {r.label}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 
+const styles = StyleSheet.create({
+  card: {
+    borderWidth: 1,
+    gap: 10,
+  },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  rankScore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  rankPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  timeCostRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  inlineEstimate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 4,
+  },
+  modeStrip: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  modeChip: {
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metricsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+  },
+  reasonsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  reasonChip: {
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+});

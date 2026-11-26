@@ -1,9 +1,437 @@
-import { useLocalSearchParams } from 'expo-router';
-import React from 'react';
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CrowdBadge } from '@/components/CrowdBadge';
+import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { EstimateTag } from '@/components/EstimateTag';
+import { LegTimeline } from '@/components/LegTimeline';
+import { MapView, type MapCoordinate } from '@/components/MapView';
+import { SafetyChip } from '@/components/SafetyChip';
+import { usePlanStore } from '@/store/plan';
+import { usePrefsStore } from '@/store/prefs';
+import { useAppTheme } from '@/theme';
+import type { LastMileSegment } from '@/types';
+import { formatDistance, formatInr, formatProbabilityPct } from '@/utils/format';
+import { classifyModelVersion } from '@/utils/model_labels';
 
-export default function RouteDetailScreen() {
-  const { journeyId } = useLocalSearchParams<{ journeyId?: string }>();
-  return <PlaceholderScreen screenId="S08" routePath={`/route/${journeyId ?? '[journeyId]'}`} />;
+function renderAccessibilityLabel(
+  value: string | undefined,
+  t: (key: string) => string
+): string {
+  if (!value || value === 'unknown') return t('common.unknown');
+  if (value === 'step_free') return t('routeDetail.accessibilityStepFree');
+  if (value === 'partial') return t('routeDetail.accessibilityPartial');
+  return value;
 }
 
+export default function RouteDetailScreen() {
+  const { t } = useTranslation();
+  const theme = useAppTheme();
+  const { journeyId } = useLocalSearchParams<{ journeyId?: string }>();
+
+  const language = usePrefsStore((s) => s.language);
+  const lastResponse = usePlanStore((s) => s.lastResponse);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const recommendation = lastResponse?.recommendations.find(
+    (r) => r.journey.journey_id === journeyId
+  );
+
+  if (!lastResponse || !recommendation) {
+    return (
+      <EmptyOrErrorState
+        variant="empty"
+        title={t('routeDetail.notFoundTitle')}
+        message={t('routeDetail.notFoundMessage')}
+        actionLabel={t('routeDetail.backToResults')}
+        onAction={() => router.navigate('/results')}
+      />
+    );
+  }
+
+  const { journey, metrics } = recommendation;
+  const warnings = lastResponse.warnings;
+  const delayIsEstimate = warnings.includes('delay_is_estimate');
+  const crowdIsEstimate = warnings.includes('crowd_is_estimate');
+  const fareIsEstimate = metrics.cost_is_estimate || warnings.includes('fare_is_estimate');
+
+  // Optional display fields (open item O3): degrade gracefully when missing
+  const markers: MapCoordinate[] = journey.legs
+    .filter((leg) => typeof leg.lat === 'number' && typeof leg.lon === 'number')
+    .map((leg) => ({
+      lat: leg.lat as number,
+      lon: leg.lon as number,
+      label: leg.stop_name ?? leg.to_stop_name ?? leg.from_stop_name,
+    }));
+  const firstPolyline = journey.legs.find((leg) => Boolean(leg.polyline))?.polyline;
+
+  const lastMileSegments: Array<{ title: string; segment: LastMileSegment }> = [];
+  if (journey.first_mile) {
+    lastMileSegments.push({ title: t('routeDetail.firstMileLabel'), segment: journey.first_mile });
+  }
+  if (journey.last_mile) {
+    lastMileSegments.push({ title: t('routeDetail.lastMileLabel'), segment: journey.last_mile });
+  }
+
+  const walkVariant = lastResponse.recommendations.find(
+    (r) => r.journey.last_mile?.mode === 'walk'
+  );
+  const autoVariant = lastResponse.recommendations.find(
+    (r) => r.journey.last_mile?.mode === 'auto'
+  );
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+      <ScrollView contentContainerStyle={[styles.scroll, { padding: theme.spacing.lg }]}>
+        <View style={styles.inner}>
+          <MapView
+            center={markers[0]}
+            markers={markers}
+            polyline={firstPolyline}
+          />
+
+          <View style={styles.section}>
+            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+              {t('routeDetail.timelineTitle')}
+            </Text>
+            <LegTimeline legs={journey.legs} language={language} warnings={warnings} />
+          </View>
+
+          {/* Metrics section */}
+          <View
+            style={[
+              styles.card,
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radii.lg,
+                padding: theme.spacing.lg,
+              },
+            ]}
+          >
+            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+              {t('routeDetail.metricsTitle')}
+            </Text>
+
+            <View style={styles.rowInline}>
+              <Text style={[theme.typography.body, { color: theme.colors.text }]}>
+                {t('routeDetail.timeRange', {
+                  p50: Math.round(metrics.time_min_p50),
+                  p90: Math.round(metrics.time_min_p90),
+                })}
+              </Text>
+              {delayIsEstimate ? <EstimateTag /> : null}
+            </View>
+
+            <View style={styles.rowInline}>
+              <Text style={[theme.typography.body, { color: theme.colors.text }]}>
+                {t('routeDetail.costTotal')}:{' '}
+                {formatInr(metrics.total_cost_inr, metrics.cost_is_estimate, language)}
+              </Text>
+              {fareIsEstimate ? <EstimateTag /> : null}
+            </View>
+
+            {metrics.cost_breakdown ? (
+              <View style={styles.breakdownRow}>
+                {metrics.cost_breakdown.transit_inr !== undefined ? (
+                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    {t('routeDetail.costTransit')}:{' '}
+                    {formatInr(metrics.cost_breakdown.transit_inr, false, language)}
+                  </Text>
+                ) : null}
+                {metrics.cost_breakdown.first_mile_inr !== undefined ? (
+                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    {t('routeDetail.costFirstMile')}:{' '}
+                    {formatInr(metrics.cost_breakdown.first_mile_inr, false, language)}
+                  </Text>
+                ) : null}
+                {metrics.cost_breakdown.last_mile_inr !== undefined ? (
+                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    {t('routeDetail.costLastMile')}:{' '}
+                    {formatInr(metrics.cost_breakdown.last_mile_inr, false, language)}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
+
+            <View style={styles.rowInline}>
+              <CrowdBadge level={metrics.crowd_level} isEstimate={crowdIsEstimate} />
+              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                {t('results.seatChance', { pct: formatProbabilityPct(metrics.seat_chance) })}
+              </Text>
+              <EstimateTag />
+            </View>
+
+            <SafetyChip score={metrics.safety_score} factors={metrics.safety_factors} />
+
+            <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              {t('routeDetail.accessibilityLabel')}:{' '}
+              {renderAccessibilityLabel(metrics.accessibility, t)}
+            </Text>
+          </View>
+
+          {/* Last-mile card */}
+          {lastMileSegments.length > 0 ? (
+            <View
+              testID="route-last-mile-card"
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                  borderRadius: theme.radii.lg,
+                  padding: theme.spacing.lg,
+                },
+              ]}
+            >
+              <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+                {t('routeDetail.lastMileTitle')}
+              </Text>
+              {lastMileSegments.map(({ title, segment }) => (
+                <View key={title} style={{ gap: 4 }}>
+                  <View style={styles.rowInline}>
+                    <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                      {title}: {t(`modes.${segment.mode}`, { defaultValue: segment.mode })}
+                    </Text>
+                    {segment.is_estimate ? <EstimateTag /> : null}
+                  </View>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    {formatDistance(segment.distance_m)} ·{' '}
+                    {t('routeDetail.waitTime', { min: Math.round(segment.wait_min) })}
+                    {segment.auto_availability_prob !== undefined
+                      ? ` · ${t('routeDetail.autoAvail', {
+                          pct: formatProbabilityPct(segment.auto_availability_prob),
+                        })}`
+                      : ''}
+                    {segment.cost_inr !== undefined
+                      ? ` · ${formatInr(segment.cost_inr, segment.is_estimate, language)}`
+                      : ''}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {/* How we estimated this */}
+          <View
+            testID="route-how-estimated-card"
+            style={[
+              styles.card,
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radii.lg,
+                padding: theme.spacing.lg,
+              },
+            ]}
+          >
+            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+              {t('routeDetail.howEstimatedTitle')}
+            </Text>
+            {Object.entries(metrics.model_versions).map(([modelKey, version]) => {
+              if (!version) return null;
+              const kind = classifyModelVersion(version);
+              const label =
+                kind === 'rule_based'
+                  ? t('models.ruleBased')
+                  : kind === 'learned'
+                    ? t('models.learned')
+                    : version;
+              return (
+                <View key={modelKey} style={styles.modelRow}>
+                  <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                    {modelKey}
+                  </Text>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    {label}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+
+          <View style={styles.actionsRow}>
+            <Pressable
+              testID="route-compare-variants"
+              accessibilityRole="button"
+              onPress={() => setCompareOpen(true)}
+              style={[
+                styles.secondaryBtn,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                  borderRadius: theme.radii.md,
+                },
+              ]}
+            >
+              <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                {t('routeDetail.compareButton')}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              testID="route-book-button"
+              accessibilityRole="button"
+              onPress={() => router.push(`/booking/${journey.journey_id}`)}
+              style={[
+                styles.primaryBtn,
+                { backgroundColor: theme.colors.primary, borderRadius: theme.radii.md },
+              ]}
+            >
+              <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
+                {t('routeDetail.bookButton')}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
+
+      <Modal
+        visible={compareOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCompareOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radii.lg,
+                padding: theme.spacing.xl,
+              },
+            ]}
+          >
+            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+              {t('routeDetail.compareTitle')}
+            </Text>
+
+            <View style={{ gap: theme.spacing.sm, marginTop: theme.spacing.md }}>
+              <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                {t('routeDetail.compareWalkHeader')}
+              </Text>
+              <Text style={[theme.typography.body, { color: theme.colors.text }]}>
+                {walkVariant
+                  ? `${Math.round(walkVariant.metrics.time_min_p50)} min · ${formatInr(
+                      walkVariant.metrics.total_cost_inr,
+                      walkVariant.metrics.cost_is_estimate,
+                      language
+                    )} · ${t('results.walkDistance', {
+                      metres: Math.round(walkVariant.metrics.walk_m),
+                    })}`
+                  : t('routeDetail.compareNone')}
+              </Text>
+
+              <Text style={[theme.typography.label, { color: theme.colors.primary, marginTop: 8 }]}>
+                {t('routeDetail.compareAutoHeader')}
+              </Text>
+              <Text style={[theme.typography.body, { color: theme.colors.text }]}>
+                {autoVariant
+                  ? `${Math.round(autoVariant.metrics.time_min_p50)} min · ${formatInr(
+                      autoVariant.metrics.total_cost_inr,
+                      autoVariant.metrics.cost_is_estimate,
+                      language
+                    )} · ${t('results.walkDistance', {
+                      metres: Math.round(autoVariant.metrics.walk_m),
+                    })}`
+                  : t('routeDetail.compareNone')}
+              </Text>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setCompareOpen(false)}
+              style={[
+                styles.closeBtn,
+                {
+                  backgroundColor: theme.colors.primary,
+                  borderRadius: theme.radii.md,
+                  marginTop: theme.spacing.lg,
+                },
+              ]}
+            >
+              <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
+                {t('routeDetail.close')}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+  },
+  scroll: {
+    flexGrow: 1,
+  },
+  inner: {
+    maxWidth: 600,
+    width: '100%',
+    alignSelf: 'center',
+    gap: 16,
+    paddingBottom: 28,
+  },
+  section: {
+    gap: 8,
+  },
+  card: {
+    borderWidth: 1,
+    gap: 10,
+  },
+  rowInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  breakdownRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  modelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  secondaryBtn: {
+    flex: 1,
+    borderWidth: 1,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 420,
+    borderWidth: 1,
+  },
+  closeBtn: {
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+});

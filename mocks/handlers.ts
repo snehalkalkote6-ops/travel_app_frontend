@@ -95,7 +95,7 @@ export async function handleMockRequest(
 
   if (upperMethod === 'POST' && cleanPath === '/v1/plan') {
     const req = (body ?? {}) as Partial<PlanRequest>;
-    const text = (req.text ?? '').toLowerCase();
+    const text = (req.text ?? req.form?.destination?.name ?? '').toLowerCase();
     let fixture: PlanResponse = planOkFixture as PlanResponse;
 
     if (text.includes('clarify')) {
