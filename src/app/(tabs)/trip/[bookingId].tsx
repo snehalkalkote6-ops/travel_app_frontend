@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +13,10 @@ import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { AlertItem, BookingDetail, PlaceRef } from '@/types';
 import { buildFormPlanRequest } from '@/utils/planRequest';
+import {
+  registerForPushNotificationsAsync,
+  scheduleDelayAlertNotification,
+} from '@/utils/pushNotifications';
 import { cacheBookingDetail, getCachedBooking } from '@/utils/ticketCache';
 import { formatIstTime } from '@/utils/time';
 
@@ -73,28 +76,8 @@ export default function ActiveTripScreen() {
         return;
       }
       try {
-        Notifications.setNotificationHandler({
-          handleNotification: async () => ({
-            shouldShowAlert: true,
-            shouldPlaySound: true,
-            shouldSetBadge: false,
-            shouldShowBanner: true,
-            shouldShowList: true,
-          }),
-        });
-        if (Platform.OS === 'android') {
-          await Notifications.setNotificationChannelAsync('trip-alerts', {
-            name: 'Trip alerts',
-            importance: Notifications.AndroidImportance.DEFAULT,
-          });
-        }
-        const existing = await Notifications.getPermissionsAsync();
-        let status = existing.status;
-        if (status !== 'granted') {
-          const requested = await Notifications.requestPermissionsAsync();
-          status = requested.status;
-        }
-        if (mounted) setNotifReady(status === 'granted');
+        const registration = await registerForPushNotificationsAsync();
+        if (mounted) setNotifReady(registration.status === 'granted');
       } catch {
         if (mounted) setNotifReady(false);
       }
@@ -135,14 +118,7 @@ export default function ActiveTripScreen() {
     for (const alert of alerts) {
       if (notifiedAlertIdsRef.current.has(alert.alert_id)) continue;
       notifiedAlertIdsRef.current.add(alert.alert_id);
-      void Notifications.scheduleNotificationAsync({
-        content: {
-          title: alert.type.toUpperCase(),
-          body: alert.message,
-          data: { bookingId: resolvedBookingId, alertId: alert.alert_id },
-        },
-        trigger: null,
-      }).catch(() => {});
+      void scheduleDelayAlertNotification(alert, resolvedBookingId).catch(() => {});
     }
   }, [alertsQuery.data, notificationsEnabled, notifReady, resolvedBookingId]);
 

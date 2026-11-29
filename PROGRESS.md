@@ -34,22 +34,22 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - [x] `WarningsBanner` (Sections 3 & 10)
 - [x] `EmptyOrErrorState` (Section 3)
 - [x] `PermissionDialogs` (Section 3)
-- [ ] `MapView` (Section 10)
+- [ ] `MapView` (Section 10) — *Expo Go/Web fallback adapter with Pune, Mumbai, Nashik default centres works; native `@maplibre/maplibre-react-native` swap deferred to custom dev build*
 - [x] `VoiceButton` (Section 10)
 - [x] `QrTicket` (Section 10)
 
 ## Section 14 Checklist
 
-- [x] App created, mock server and generated types working
-- [x] All 16 screens built with loading, empty and error states
-- [x] Three languages complete, Devanagari fonts checked
-- [x] Sliders normalise to 1 and presets work
-- [x] Every estimate carries a visible Estimate tag
-- [x] Demo ticket watermark cannot be hidden
-- [x] Feedback tap works in two taps and reaches /v1/feedback
-- [x] Voice record, upload and playback work
-- [x] Full example runs end to end on stub models
-- [ ] Open items O1 to O7 agreed and closed
+- [x] App created, mock server and generated types working — *Verified via `npm run gen:types`, `tsc --noEmit`, and `src/__tests__/fixtures.contract.test.ts`.*
+- [x] All 16 screens built with loading, empty and error states — *All S01–S16 routes implemented, unit/component tested, and verified HTTP 200 on Expo Web.*
+- [x] Three languages complete, Devanagari fonts checked — *`en.json`, `hi.json`, `mr.json` complete with `NotoSansDevanagari` typography & Marathi card/ticket tests; manual physical-device visual check still recommended.*
+- [x] Sliders normalise to 1 and presets work — *Verified in `weights.test.ts` and `WeightsSheet.test.tsx`.*
+- [x] Every estimate carries a visible Estimate tag — *Verified in `JourneyCard.test.tsx` and `ResultsFixtures.test.tsx`.*
+- [x] Demo ticket watermark cannot be hidden — *Unconditional diagonal watermark baked into `QrTicket`, verified in `Phase6Flows.test.tsx`.*
+- [x] Feedback tap works in two taps and reaches /v1/feedback — *Verified in `feedbackPayload.test.ts` and two-tap S14 tests.*
+- [ ] Voice record, upload and playback work — *Tested in Jest with mocked `expo-av` + `USE_MOCK=true` (`Phase5States.test.tsx`); not yet tested on physical device mic/speaker against a live upload server.*
+- [ ] Full example runs end to end on stub models — *Tested against local `USE_MOCK=true` fixtures in Jest (`Phase5States`/`Phase6Flows`/`Phase7Final`) and scripted in `e2e/section4-full-example.yaml`; not yet run against the real backend with stub models or Maestro on a device.*
+- [ ] Open items O1 to O7 agreed and closed — *Frontend assumptions documented in `README.md` Handover; awaiting backend team sign-off.*
 
 ## Open Items (O1 to O7)
 
@@ -73,4 +73,5 @@ Single source of truth: [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md). Build 
 - Phases 0–4 Audit fixes: Wired `authFailed` redirect to `/login` (`S03`) in `(tabs)/_layout.tsx` when silent 401 refresh fails; added web offline detection in `S05` disabling `Send` and linking to cached results; updated `mocks/handlers.ts` so `Raise budget` >= 120 resolves `plan_no_route` to `plan_ok`; added `walk_m` and `p_on_time`/`Leave by` metrics to `S08`; replaced deprecated RN `SafeAreaView` with `react-native-safe-area-context`. Live Chrome browser walkthrough remains `NOT TESTED` (Chrome DevTools remote debugging unavailable on host).
 - Phase 5 Chat, Voice, Clarify, S09 & S10 choices: Added optional `parsed_constraints` to `contracts/agents/plan.json` (regenerated `src/types/plan.ts`) so Chat/Voice responses populate `ConstraintChips` directly on S05. Implemented `buildTextPlanRequest` and `buildVoicePlanRequest` omitting `ui_overrides.weights` unless `slidersModified` is true (per Section 7). Added a mock sample voice button in `USE_MOCK` mode alongside `VoiceButton` (WAV 16 kHz mono via `expo-av`) so desktop browsers without a mic can still exercise `/v1/voice/upload` -> `/v1/plan` -> transcript echo. Implemented `NextBusSheet` and `WhatIfSheet` as reusable panels rendered both on `/nextbus` & `/whatif` and as bottom sheets over `S07` & `S08`.
 - Phase 6 Booking, Ticket, Active Trip, Trips, Profile & i18n choices: Implemented `src/utils/ticketCache.ts` (`tickets.by_id` and `tickets.list` via `src/utils/storage.ts`) so S12 and S15 open offline when `/v1/bookings` is unreachable. Baked an unconditional non-hideable diagonal `"Demo ticket"` watermark directly into `QrTicket` and a permanent red `"Demo only: no real payment"` banner into S11 (never computing fares client-side). Extended `LegTimeline` with `highlightCurrentByTime` for S13, added 30 s `GET /v1/alerts` polling while focused plus `expo-notifications` registration and `"Find another route"` re-planning on `suggested_action: "rebook"`. Kept local-only S16 toggles (`voiceReplies`, `units`, `notificationsEnabled`) under `user.settings.local` so `PUT /v1/me/preferences` continues to match the backend `Preferences` schema, and left `MapView` unchecked for native MapLibre integration in a custom dev build.
+- Phase 7 Final polish & handover choices: Added `ModelTransparencySheet` (`model_versions` in plain language opened from S08), themed `MapView` for night mode, added Pune/Mumbai/Nashik default map centres in `src/utils/cities.ts` & `MapView.tsx`, added screen-reader labels + non-colour symbols on `SafetyChip` / `CrowdBadge` + `React.memo` on `JourneyCard`, implemented FCM push setup in `src/utils/pushNotifications.ts` with `TODO(FCM-KEYS)` notes, added `e2e/section4-full-example.yaml`, wrote backend handover docs in `README.md`, and audited Section 14 checklist items honestly for live-backend/device vs mock coverage.
 

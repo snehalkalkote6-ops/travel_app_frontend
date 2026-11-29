@@ -10,6 +10,7 @@ import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import { formatInr } from '@/utils/format';
+import { scheduleFeedbackReminderNotification } from '@/utils/pushNotifications';
 import { formatDurationMin, formatIstTime } from '@/utils/time';
 import { saveBookingTicket } from '@/utils/ticketCache';
 
@@ -23,6 +24,7 @@ export default function BookingReviewScreen() {
   const { journeyId } = useLocalSearchParams<{ journeyId?: string }>();
 
   const language = usePrefsStore((s) => s.language);
+  const notificationsEnabled = usePrefsStore((s) => s.notificationsEnabled);
   const lastResponse = usePlanStore((s) => s.lastResponse);
   const requestId = usePlanStore((s) => s.requestId);
   const selectedJourneyId = usePlanStore((s) => s.selectedJourneyId);
@@ -94,6 +96,14 @@ export default function BookingReviewScreen() {
         queryClient.invalidateQueries({ queryKey: ['bookings'] }),
         queryClient.invalidateQueries({ queryKey: ['booking', response.booking_id] }),
       ]);
+
+      if (notificationsEnabled) {
+        void scheduleFeedbackReminderNotification({
+          bookingId: response.booking_id,
+          routeSummary,
+          validToIso: response.ticket.valid_to,
+        }).catch(() => {});
+      }
 
       router.replace(`/ticket/${response.booking_id}`);
     } catch (err) {

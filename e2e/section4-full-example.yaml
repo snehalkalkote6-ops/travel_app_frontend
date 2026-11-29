@@ -1,0 +1,118 @@
+appId: com.travelapp.frontend
+---
+# Full Section 4 Example Walkthrough (FRONTEND_GUIDE.md)
+# Swargate -> COEP by 9 AM under Rs 100 ("don't walk much")
+# Run first with USE_MOCK=true, then against the real backend with stub models.
+- launchApp:
+    clearState: true
+
+# 1. S01 Splash & Onboarding
+- assertVisible:
+    id: "onboarding-card-title"
+- tapOn:
+    id: "onboarding-skip"
+
+# 2. S02 Language Selection (English / Hindi / Marathi)
+- tapOn:
+    id: "language-btn-en"
+
+# 3. S03 Login (Demo OTP)
+- assertVisible:
+    id: "demo-login-label"
+- tapOn:
+    id: "login-phone-input"
+- inputText: "9876543210"
+- tapOn:
+    id: "login-send-otp"
+- tapOn:
+    id: "login-otp-input"
+- inputText: "123456"
+- tapOn:
+    id: "login-verify-otp"
+
+# 4. S04 Preferences Setup (Sliders normalise to 100%)
+- assertVisible:
+    id: "weights-total-pct"
+- tapOn:
+    id: "preset-cheapest"
+- tapOn:
+    id: "setup-save"
+
+# 5. S05 Home / Plan: Section 4 query in Form or Chat mode
+- tapOn:
+    id: "plan-tab-chat"
+- tapOn:
+    id: "plan-chat-input"
+- inputText: "Reach COEP by 9 AM under Rs 100, don't walk much"
+- tapOn:
+    id: "plan-chat-send"
+
+# 6. S07 Results: Warnings, Explanation, Next-bus & What-if sheets
+- assertVisible:
+    id: "results-ranked-list"
+- assertVisible:
+    id: "results-explanation-card"
+- assertVisible:
+    id: "journey-card-j_001"
+
+# S09 Next-bus strip -> Sheet
+- tapOn:
+    id: "results-next-bus-strip"
+- assertVisible:
+    id: "nextbus-decision-banner"
+- tapOn:
+    id: "nextbus-take-btn"
+
+# S10 What-if tab -> Sheet
+- tapOn:
+    id: "results-tab-whatif"
+- assertVisible:
+    id: "whatif-detail-card"
+- tapOn:
+    id: "whatif-use-this-time"
+
+# 7. S08 Route Detail + Model transparency sheet
+- tapOn:
+    id: "journey-card-j_001"
+- assertVisible:
+    id: "leg-timeline"
+- tapOn:
+    id: "route-model-transparency-btn"
+- assertVisible:
+    id: "model-transparency-sheet"
+- tapOn:
+    id: "model-transparency-close"
+
+# 8. S11 Demo Booking Review -> S12 QR Ticket
+- tapOn:
+    id: "route-book-button"
+- assertVisible:
+    id: "demo-payment-warning"
+- tapOn:
+    id: "passenger-plus"
+- tapOn:
+    id: "confirm-demo-booking"
+
+# S12 Demo QR Ticket + non-hideable watermark
+- assertVisible:
+    id: "qr-ticket-card"
+- assertVisible:
+    id: "demo-ticket-watermark"
+
+# 9. S13 Active Trip & Alerts
+- tapOn: "Active trip & alerts"
+- assertVisible:
+    id: "alert-card-al_001"
+- assertVisible:
+    id: "rebook-button-al_001"
+
+# 10. S15 Trips History -> S14 Two-tap Crowd Feedback
+- tapOn: "Trips"
+- assertVisible:
+    id: "trip-card-b_pun_003"
+- tapOn:
+    id: "rate-ride-b_pun_003"
+- tapOn:
+    id: "feedback-crowd-0-Seats"
+- tapOn:
+    id: "feedback-board-yes-0"

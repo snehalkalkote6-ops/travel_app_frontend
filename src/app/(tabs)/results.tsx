@@ -597,13 +597,15 @@ const styles = StyleSheet.create({
   },
   langPill: {
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   weightsBtn: {
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   explanationCard: {
     borderWidth: 1,
@@ -612,8 +614,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   audioBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   noRouteActions: {
     borderWidth: 1,
@@ -622,12 +625,14 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     flex: 1,
+    minHeight: 48,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nextBusStrip: {
     borderWidth: 1,
+    minHeight: 48,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -641,10 +646,11 @@ const styles = StyleSheet.create({
   bottomSubTabs: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    paddingVertical: 10,
+    paddingVertical: 6,
   },
   subTabBtn: {
     flex: 1,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -78,7 +78,7 @@ export default function PlanScreen() {
   const setLastResponse = usePlanStore((s) => s.setLastResponse);
 
   const [isOffline, setIsOffline] = useState(() =>
-    Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.onLine === false : false
+    typeof navigator !== 'undefined' ? navigator.onLine === false : false
   );
   const [micDenied, setMicDenied] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -439,7 +439,11 @@ export default function PlanScreen() {
                 {t('errors.offline')}
               </Text>
               {lastResponse ? (
-                <Pressable accessibilityRole="button" onPress={() => router.push('/results')}>
+                <Pressable
+                  testID="plan-view-cached-results"
+                  accessibilityRole="button"
+                  onPress={() => router.push('/results')}
+                >
                   <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                     {t('errors.viewCachedResults')}
                   </Text>

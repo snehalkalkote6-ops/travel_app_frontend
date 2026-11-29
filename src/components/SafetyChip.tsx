@@ -12,9 +12,18 @@ export interface SafetyChipProps {
 export function SafetyChip({ score, factors }: SafetyChipProps) {
   const { t } = useTranslation();
   const theme = useAppTheme();
+  const iconGlyph = score >= 0.75 ? '◆' : score >= 0.5 ? '◇' : '▲';
+  const labelText = t('results.safetyLabel', { score: score.toFixed(2) });
 
   return (
-    <View style={styles.wrapper} testID="safety-chip">
+    <View
+      style={styles.wrapper}
+      testID="safety-chip"
+      accessible
+      accessibilityLabel={`${labelText}, ${t('common.estimate')}${
+        factors && factors.length > 0 ? `, ${factors.map((f) => f.replace(/_/g, ' ')).join(', ')}` : ''
+      }`}
+    >
       <View style={styles.row}>
         <View
           style={[
@@ -26,8 +35,14 @@ export function SafetyChip({ score, factors }: SafetyChipProps) {
             },
           ]}
         >
+          <Text
+            accessibilityElementsHidden
+            style={[theme.typography.caption, { color: theme.colors.text }]}
+          >
+            {iconGlyph}
+          </Text>
           <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
-            {t('results.safetyLabel', { score: score.toFixed(2) })}
+            {labelText}
           </Text>
         </View>
         <EstimateTag testID="safety-estimate-tag" />
@@ -52,6 +67,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 2,

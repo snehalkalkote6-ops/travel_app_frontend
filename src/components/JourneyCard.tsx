@@ -18,7 +18,7 @@ export interface JourneyCardProps {
   onPress?: () => void;
 }
 
-export function JourneyCard({
+function JourneyCardComponent({
   recommendation,
   warnings = [],
   showPOnTime = true,
@@ -40,10 +40,19 @@ export function JourneyCard({
     .map((code) => ({ code, label: mapReasonCode(code, t) }))
     .filter((item) => item.label.length > 0);
 
+  const summaryLabel = `#${rank}, ${formatDurationMin(
+    metrics.time_min_p50,
+    language
+  )}, ${formatInr(metrics.total_cost_inr, fareIsEstimate, language)}, ${t(
+    `crowd.${metrics.crowd_level}`
+  )}, ${t('results.safetyLabel', { score: metrics.safety_score.toFixed(2) })}`;
+
   return (
     <Pressable
       testID={`journey-card-${journey.journey_id}`}
       accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={summaryLabel}
+      accessibilityHint={onPress ? t('results.openRouteHint') : undefined}
       onPress={onPress}
       style={[
         styles.card,
@@ -181,6 +190,8 @@ export function JourneyCard({
     </Pressable>
   );
 }
+
+export const JourneyCard = React.memo(JourneyCardComponent);
 
 const styles = StyleSheet.create({
   card: {

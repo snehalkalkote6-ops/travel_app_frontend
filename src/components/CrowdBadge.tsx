@@ -28,7 +28,14 @@ export function CrowdBadge({ level, isEstimate = false }: CrowdBadgeProps) {
         : theme.colors.crowdHigh;
 
   return (
-    <View style={styles.row} testID={`crowd-badge-${level}`}>
+    <View
+      style={styles.row}
+      testID={`crowd-badge-${level}`}
+      accessible
+      accessibilityLabel={`${t('results.crowdA11y', { level: t(`crowd.${level}`) })}${
+        isEstimate ? `, ${t('common.estimate')}` : ''
+      }`}
+    >
       <View
         style={[
           styles.badge,

@@ -1,32 +1,22 @@
 # End-to-End (Maestro) & Flow Verification Notes
 
-## Flow A: Start (`S01` -> `S02` -> `S03` -> `S04` -> `(tabs)/plan`)
+## Flows
 
-Flow definition: [flow-a-start.yaml](flow-a-start.yaml)
+1. **Flow A: Start (`S01` -> `S02` -> `S03` -> `S04` -> `(tabs)/plan`)** — [flow-a-start.yaml](flow-a-start.yaml)
+2. **Section 4 Full Rs 100 Example (`S01` -> `S05` -> `S07` -> `S09`/`S10` -> `S08` -> `S11` -> `S12` -> `S13` -> `S15` -> `S14`)** — [section4-full-example.yaml](section4-full-example.yaml)
 
-### Preconditions
+## Preconditions
 
-- Run with `USE_MOCK=true` (default in `.env.example`) so `GET /v1/config`, `POST /v1/auth/otp/request`, `POST /v1/auth/otp/verify`, and `PUT /v1/me/preferences` return fixtures from `mocks/fixtures/`.
-- Replace `appId` in `flow-a-start.yaml` with your Expo / EAS bundle identifier when running in a standalone/dev build, or run via Expo Go deep-link.
+- Start with `USE_MOCK=true` (default in `.env.example`) so every endpoint serves fixtures from `mocks/fixtures/`.
+- For real-backend verification with stub models: set `USE_MOCK=false` and `API_BASE_URL` in `.env`, rebuild/restart the dev client, then run `section4-full-example.yaml`.
+- Replace `appId: com.travelapp.frontend` in the YAML files if your EAS / standalone build uses another Android/iOS package identifier.
 
-### What Flow A Verifies
-
-1. **S01 (`/onboarding`)**: `GET /v1/config` runs once; 3 onboarding cards step through via `Next` (or `Skip` jumps straight to `/language`).
-2. **S02 (`/language`)**: Selecting `English`, `हिन्दी`, or `मराठी` switches `i18next` live (with `NotoSansDevanagari` font) and stores the language locally for future `language_hint` payloads.
-3. **S03 (`/login`)**: Shows `"Demo login"` badge, validates 10-digit phone and 6-digit OTP, stores `access_token` + `refresh_token` in `SecureStore` (or `storage` on web), and never sends `user_id`.
-4. **S04 (`/setup`)**:
-   - Six sliders (`time`, `cost`, `safety`, `crowd`, `walk`, `on_time`) always sum to `100%` via `src/utils/weights.ts`.
-   - Four presets (`Cheapest`, `Fastest`, `Most comfortable`, `Safest`) update sliders immediately.
-   - Max walk defaults to `800 m`, Night mode supports `Auto`/`On`/`Off`, and `PermissionDialogs` prompts before requesting Location, Microphone, and Notification permissions.
-   - Saving calls `PUT /v1/me/preferences`, marks onboarding complete, and replaces navigation to the bottom tabs (`Plan`, `Trips`, `Profile`).
-5. **One-time Auth stack**: Re-opening `/` after completing S04 redirects straight to `/plan` instead of `/onboarding`.
-
-### Running on Web / Phone Today
+## Running Commands
 
 - Web: `npx expo start --web`
-- Phone: `npx expo start` and scan the QR code in Expo Go
-- Automated Maestro run (once an Android emulator or iOS simulator build is attached):
+- Phone (Expo Go): `npx expo start` and scan the QR code
+- Maestro (on an attached Android emulator or iOS simulator build):
   ```bash
   maestro test e2e/flow-a-start.yaml
+  maestro test e2e/section4-full-example.yaml
   ```
-

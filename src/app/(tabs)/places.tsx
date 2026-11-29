@@ -19,7 +19,7 @@ import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { LatLon, PlaceRef } from '@/types';
-import { DEFAULT_CITY_LOCATION } from '@/utils/cities';
+import { DEFAULT_CITY_LOCATION, getDefaultCenterForCoords } from '@/utils/cities';
 
 export default function PlacesScreen() {
   const { t } = useTranslation();
@@ -29,9 +29,11 @@ export default function PlacesScreen() {
 
   const language = usePrefsStore((s) => s.language);
   const recentPlaces = usePlanStore((s) => s.recentPlaces);
+  const currentOrigin = usePlanStore((s) => s.origin);
   const setOrigin = usePlanStore((s) => s.setOrigin);
   const setDestination = usePlanStore((s) => s.setDestination);
   const addRecentPlace = usePlanStore((s) => s.addRecentPlace);
+  const mapDefaultCenter = getDefaultCenterForCoords(currentOrigin?.lat, currentOrigin?.lon);
 
   const [queryText, setQueryText] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -226,7 +228,11 @@ export default function PlacesScreen() {
 
           {showMapPicker ? (
             <MapView
-              center={{ ...DEFAULT_CITY_LOCATION, label: 'Pune' }}
+              center={{
+                lat: mapDefaultCenter.lat,
+                lon: mapDefaultCenter.lon,
+                label: mapDefaultCenter.label,
+              }}
               onSelectLocation={handleMapSelect}
             />
           ) : null}

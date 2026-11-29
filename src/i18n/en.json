@@ -212,6 +212,8 @@
     "onTime": "{{pct}} on time",
     "leaveBy": "Leave by {{time}}",
     "safetyLabel": "Safety {{score}}",
+    "crowdA11y": "Crowd level: {{level}}",
+    "openRouteHint": "Opens step-by-step route details",
     "replanning": "Updating routes with your weights…"
   },
   "routeDetail": {
@@ -337,7 +339,33 @@
   },
   "models": {
     "ruleBased": "Rule-based estimate",
-    "learned": "Learned model"
+    "learned": "Learned model",
+    "otherModel": "Estimator",
+    "openTransparency": "Model transparency",
+    "transparencyTitle": "How these estimates work",
+    "transparencyIntro": "Each route metric comes from a separate backend model. As learned models roll out, the label updates automatically.",
+    "ruleBasedDesc": "Calculated from timetables, street rules, buffers, or open map weights when live learned models are not yet enabled.",
+    "learnedDesc": "Predicted using trained machine learning models calibrated on recent transit and ride data.",
+    "otherModelDesc": "Estimated by the backend scoring pipeline.",
+    "versionTag": "Version: {{version}}",
+    "names": {
+      "travel_time": "Travel time",
+      "crowd": "Crowd level",
+      "safety": "Safety score",
+      "delay": "Arrival & delay",
+      "fare": "Fare & auto cost",
+      "ranking": "Route ranking",
+      "last_mile": "First & last mile"
+    }
+  },
+  "map": {
+    "previewLabel": "Map preview",
+    "webFallback": "Web Fallback",
+    "expoGoFallback": "Expo Go Placeholder",
+    "pinSummary": "Pin: {{lat}}, {{lon}}{{label}}",
+    "metaSummary": "Markers: {{markers}} | Polyline: {{polyline}}",
+    "centerCityLabel": "Center map on {{city}}",
+    "confirmPin": "Confirm map pin"
   },
   "nextbus": {
     "emptyTitle": "No next-bus advice",

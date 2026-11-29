@@ -8,6 +8,7 @@ import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
 import { EstimateTag } from '@/components/EstimateTag';
 import { LegTimeline } from '@/components/LegTimeline';
 import { MapView, type MapCoordinate } from '@/components/MapView';
+import { ModelTransparencySheet } from '@/components/ModelTransparencySheet';
 import { NextBusSheet } from '@/components/NextBusSheet';
 import { SafetyChip } from '@/components/SafetyChip';
 import { WhatIfSheet } from '@/components/WhatIfSheet';
@@ -15,6 +16,7 @@ import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { LastMileSegment } from '@/types';
+import { getDefaultCenterForCoords } from '@/utils/cities';
 import { formatDistance, formatInr, formatProbabilityPct } from '@/utils/format';
 import { classifyModelVersion } from '@/utils/model_labels';
 import { formatIstTime } from '@/utils/time';
@@ -37,9 +39,11 @@ export default function RouteDetailScreen() {
   const language = usePrefsStore((s) => s.language);
   const config = usePrefsStore((s) => s.config);
   const lastResponse = usePlanStore((s) => s.lastResponse);
+  const origin = usePlanStore((s) => s.origin);
   const [compareOpen, setCompareOpen] = useState(false);
   const [nextBusOpen, setNextBusOpen] = useState(false);
   const [whatIfOpen, setWhatIfOpen] = useState(false);
+  const [transparencyOpen, setTransparencyOpen] = useState(false);
   const showPOnTime = config?.feature_flags.show_p_on_time ?? true;
 
   const recommendation = lastResponse?.recommendations.find(
@@ -94,7 +98,7 @@ export default function RouteDetailScreen() {
       <ScrollView contentContainerStyle={[styles.scroll, { padding: theme.spacing.lg }]}>
         <View style={styles.inner}>
           <MapView
-            center={markers[0]}
+            center={markers[0] ?? getDefaultCenterForCoords(origin?.lat, origin?.lon)}
             markers={markers}
             polyline={firstPolyline}
           />
@@ -254,9 +258,29 @@ export default function RouteDetailScreen() {
               },
             ]}
           >
-            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-              {t('routeDetail.howEstimatedTitle')}
-            </Text>
+            <View style={styles.modelRow}>
+              <Text style={[theme.typography.heading, { color: theme.colors.text, flex: 1 }]}>
+                {t('routeDetail.howEstimatedTitle')}
+              </Text>
+              <Pressable
+                testID="route-model-transparency-btn"
+                accessibilityRole="button"
+                accessibilityLabel={t('models.openTransparency')}
+                onPress={() => setTransparencyOpen(true)}
+                style={[
+                  styles.transparencyBtn,
+                  {
+                    backgroundColor: theme.colors.surfaceElevated,
+                    borderColor: theme.colors.primary,
+                    borderRadius: theme.radii.sm,
+                  },
+                ]}
+              >
+                <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
+                  {t('models.openTransparency')}
+                </Text>
+              </Pressable>
+            </View>
             {Object.entries(metrics.model_versions).map(([modelKey, version]) => {
               if (!version) return null;
               const kind = classifyModelVersion(version);
@@ -269,7 +293,9 @@ export default function RouteDetailScreen() {
               return (
                 <View key={modelKey} style={styles.modelRow}>
                   <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-                    {modelKey}
+                    {t(`models.names.${modelKey}`, {
+                      defaultValue: modelKey.replace(/_/g, ' '),
+                    })}
                   </Text>
                   <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
                     {label}
@@ -430,6 +456,11 @@ export default function RouteDetailScreen() {
       </Modal>
       <NextBusSheet visible={nextBusOpen} onClose={() => setNextBusOpen(false)} />
       <WhatIfSheet visible={whatIfOpen} onClose={() => setWhatIfOpen(false)} />
+      <ModelTransparencySheet
+        visible={transparencyOpen}
+        modelVersions={metrics.model_versions}
+        onClose={() => setTransparencyOpen(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -470,6 +501,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  transparencyBtn: {
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   actionsRow: {
     flexDirection: 'row',

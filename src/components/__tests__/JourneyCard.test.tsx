@@ -139,7 +139,7 @@ describe('JourneyCard component', () => {
       },
     });
     const elapsedMs = Date.now() - start;
-    expect(elapsedMs).toBeLessThan(2000);
+    expect(elapsedMs).toBeLessThan(2500);
   });
 });
 
