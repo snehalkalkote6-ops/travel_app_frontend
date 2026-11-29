@@ -95,6 +95,7 @@ export default function BookingReviewScreen() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['bookings'] }),
         queryClient.invalidateQueries({ queryKey: ['booking', response.booking_id] }),
+        queryClient.invalidateQueries({ queryKey: ['ticket', response.booking_id] }),
       ]);
 
       if (notificationsEnabled) {

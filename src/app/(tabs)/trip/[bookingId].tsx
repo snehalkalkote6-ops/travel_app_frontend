@@ -90,6 +90,7 @@ export default function ActiveTripScreen() {
 
   const bookingQuery = useQuery<BookingDetail>({
     queryKey: ['booking', resolvedBookingId],
+    networkMode: 'always',
     queryFn: async () => {
       try {
         const detail = await getBooking(resolvedBookingId);

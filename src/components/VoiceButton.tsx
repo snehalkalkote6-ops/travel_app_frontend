@@ -1,8 +1,8 @@
-import { Audio } from 'expo-av';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/theme';
+import { isAudioAvailable, startWavRecording, type SafeAudioRecorder } from '@/utils/audio';
 
 export interface VoiceButtonProps {
   disabled?: boolean;
@@ -13,33 +13,6 @@ export interface VoiceButtonProps {
 }
 
 const WAVE_BARS = [14, 24, 18, 30, 20, 26, 16, 28, 18, 22];
-
-const WAV_16KHZ_MONO_OPTIONS: Audio.RecordingOptions = {
-  isMeteringEnabled: true,
-  android: {
-    extension: '.wav',
-    outputFormat: Audio.AndroidOutputFormat.DEFAULT,
-    audioEncoder: Audio.AndroidAudioEncoder.DEFAULT,
-    sampleRate: 16000,
-    numberOfChannels: 1,
-    bitRate: 256000,
-  },
-  ios: {
-    extension: '.wav',
-    outputFormat: Audio.IOSOutputFormat.LINEARPCM,
-    audioQuality: Audio.IOSAudioQuality.HIGH,
-    sampleRate: 16000,
-    numberOfChannels: 1,
-    bitRate: 256000,
-    linearPCMBitDepth: 16,
-    linearPCMIsBigEndian: false,
-    linearPCMIsFloat: false,
-  },
-  web: {
-    mimeType: 'audio/wav',
-    bitsPerSecond: 256000,
-  },
-};
 
 export function VoiceButton({
   disabled = false,
@@ -53,7 +26,12 @@ export function VoiceButton({
 
   const [isRecording, setIsRecording] = useState(false);
   const [pulsePhase, setPulsePhase] = useState(0);
-  const recordingRef = useRef<Audio.Recording | null>(null);
+  const [audioAvailable, setAudioAvailable] = useState(true);
+  const recorderRef = useRef<SafeAudioRecorder | null>(null);
+
+  useEffect(() => {
+    setAudioAvailable(isAudioAvailable());
+  }, []);
 
   useEffect(() => {
     if (!isRecording) return;
@@ -65,55 +43,53 @@ export function VoiceButton({
 
   useEffect(() => {
     return () => {
-      if (recordingRef.current) {
-        void recordingRef.current.stopAndUnloadAsync();
+      if (recorderRef.current) {
+        void recorderRef.current.dispose();
+        recorderRef.current = null;
       }
     };
   }, []);
 
   const startRecording = async () => {
     if (disabled || isBusy || isRecording) return;
-    try {
-      if (
-        Platform.OS === 'web' &&
-        (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia)
-      ) {
-        onError?.(t('plan.voiceWebUnavailable'));
-        return;
-      }
+    if (!audioAvailable) {
+      onError?.(t('plan.voiceDeviceUnavailable'));
+      return;
+    }
 
-      if (Audio.setAudioModeAsync) {
-        await Audio.setAudioModeAsync({
-          allowsRecordingIOS: true,
-          playsInSilentModeIOS: true,
-        });
-      }
-
-      const recording = new Audio.Recording();
-      await recording.prepareToRecordAsync(WAV_16KHZ_MONO_OPTIONS);
-      await recording.startAsync();
-      recordingRef.current = recording;
-      setIsRecording(true);
-      onRecordingStateChange?.(true);
-    } catch {
+    const result = await startWavRecording();
+    if (!result.ok) {
       setIsRecording(false);
       onRecordingStateChange?.(false);
-      onError?.(
-        Platform.OS === 'web' ? t('plan.voiceWebUnavailable') : t('plan.voiceRecordFailed')
-      );
+      if (result.reason === 'unavailable') {
+        if (Platform.OS !== 'web') {
+          setAudioAvailable(false);
+        }
+        onError?.(
+          Platform.OS === 'web' ? t('plan.voiceWebUnavailable') : t('plan.voiceDeviceUnavailable')
+        );
+      } else {
+        onError?.(
+          Platform.OS === 'web' ? t('plan.voiceWebUnavailable') : t('plan.voiceRecordFailed')
+        );
+      }
+      return;
     }
+
+    recorderRef.current = result.recorder;
+    setIsRecording(true);
+    onRecordingStateChange?.(true);
   };
 
   const stopRecording = async () => {
-    const rec = recordingRef.current;
+    const rec = recorderRef.current;
     if (!rec) return;
-    recordingRef.current = null;
+    recorderRef.current = null;
     setIsRecording(false);
     onRecordingStateChange?.(false);
 
     try {
-      await rec.stopAndUnloadAsync();
-      const uri = rec.getURI();
+      const uri = await rec.stopAndGetUri();
       if (!uri) {
         onError?.(t('plan.voiceRecordFailed'));
         return;
@@ -141,6 +117,8 @@ export function VoiceButton({
     }
   };
 
+  const effectivelyDisabled = disabled || isBusy || !audioAvailable;
+
   return (
     <View style={styles.container}>
       <View testID="voice-waveform" style={styles.waveform}>
@@ -161,10 +139,19 @@ export function VoiceButton({
         })}
       </View>
 
+      {!audioAvailable ? (
+        <Text
+          testID="voice-device-unavailable"
+          style={[theme.typography.caption, { color: theme.colors.textMuted, textAlign: 'center' }]}
+        >
+          {t('plan.voiceDeviceUnavailable')}
+        </Text>
+      ) : null}
+
       <Pressable
         testID="voice-hold-button"
         accessibilityRole="button"
-        disabled={disabled || isBusy}
+        disabled={effectivelyDisabled}
         onPressIn={() => void startRecording()}
         onPressOut={() => {
           if (isRecording) {
@@ -176,7 +163,7 @@ export function VoiceButton({
           {
             backgroundColor: isRecording ? theme.colors.danger : theme.colors.primary,
             borderRadius: theme.radii.lg,
-            opacity: disabled || isBusy ? 0.5 : 1,
+            opacity: effectivelyDisabled ? 0.5 : 1,
           },
         ]}
       >

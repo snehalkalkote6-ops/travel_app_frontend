@@ -35,9 +35,13 @@ const QUICK_PINS: MapCoordinate[] = [
 const CITY_KEYS: SupportedCity[] = ['pune', 'mumbai', 'nashik'];
 
 /**
- * MapView adapter placeholder for Expo Go and Web.
- * Exported interface matches what @maplibre/maplibre-react-native will consume
- * once switched to a custom dev build.
+ * Native / Expo Go fallback for MapView (src/components/MapView.web.tsx serves
+ * the live maplibre-gl map on web).
+ *
+ * TODO(MAPLIBRE-NATIVE): When switching from Expo Go to a custom EAS development build:
+ * 1. Install `@maplibre/maplibre-react-native` and rebuild native dev client (`npx expo prebuild` / `eas build`).
+ * 2. Replace this fallback component's body with `<MapLibreGL.MapView>`, `<MapLibreGL.ShapeSource>`
+ *    for `polyline`, and `<MapLibreGL.PointAnnotation>` for `markers` keeping `MapViewProps` unchanged.
  */
 export function MapView({
   center = DEFAULT_CENTER,

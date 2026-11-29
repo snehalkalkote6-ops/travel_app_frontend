@@ -10,6 +10,7 @@
   "definitions": {
     "FeedbackRequest": {
       "type": "object",
+      "description": "Single-leg POST /v1/feedback body per Section 7. Multi-leg trips send one request per bus leg.",
       "additionalProperties": false,
       "required": ["feedback"],
       "properties": {
@@ -20,7 +21,7 @@
           "properties": {
             "route_id": { "type": "string" },
             "stop_id": { "type": "string" },
-            "time": { "type": "string" },
+            "time": { "type": "string", "description": "ISO 8601 timestamp with +05:30 offset" },
             "crowd": { "type": "string", "enum": ["Empty", "Seats", "Standing", "Packed"] },
             "could_board": { "type": "boolean" }
           }

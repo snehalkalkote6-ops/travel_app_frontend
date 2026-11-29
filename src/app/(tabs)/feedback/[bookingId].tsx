@@ -35,6 +35,8 @@ export default function FeedbackScreen() {
   const [selectedCrowdByLeg, setSelectedCrowdByLeg] = useState<
     Record<number, FeedbackCrowdChoice>
   >({});
+  const [submittedByLeg, setSubmittedByLeg] = useState<Record<number, boolean>>({});
+  const [ratingSent, setRatingSent] = useState(false);
   const [stars, setStars] = useState<number | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -102,24 +104,33 @@ export default function FeedbackScreen() {
   const handleTwoTapSubmit = async (legIndex: number, couldBoard: boolean) => {
     const leg = busLegs[legIndex];
     const crowd = selectedCrowdByLeg[legIndex];
-    if (!leg || !crowd) return;
+    if (!leg || !crowd || submittedByLeg[legIndex]) return;
 
+    const includeRating = !ratingSent && stars !== undefined;
     const payload = buildFeedbackPayload({
       routeId: leg.route_id ?? 'PUN:route_unknown',
       stopId: leg.stop_id ?? 'PUN:stop_unknown',
       time: leg.depart_time,
       crowd,
       couldBoard,
-      bookingId: resolvedBookingId,
-      stars,
+      bookingId: includeRating ? resolvedBookingId : undefined,
+      stars: includeRating ? stars : undefined,
     });
 
     setIsSubmitting(true);
     setSubmitError(null);
     try {
       await submitFeedback(payload);
-      await queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      setSubmitted(true);
+      if (includeRating) {
+        setRatingSent(true);
+      }
+      const nextSubmittedByLeg = { ...submittedByLeg, [legIndex]: true };
+      setSubmittedByLeg(nextSubmittedByLeg);
+      const allLegsSubmitted = busLegs.every((_, idx) => Boolean(nextSubmittedByLeg[idx]));
+      if (allLegsSubmitted) {
+        await queryClient.invalidateQueries({ queryKey: ['bookings'] });
+        setSubmitted(true);
+      }
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : t('errors.generic'));
     } finally {
@@ -178,6 +189,7 @@ export default function FeedbackScreen() {
 
           {busLegs.map((leg, index) => {
             const selectedCrowd = selectedCrowdByLeg[index];
+            const legSubmitted = Boolean(submittedByLeg[index]);
             return (
               <View
                 key={`${leg.route_id ?? 'bus'}-${index}`}
@@ -185,7 +197,7 @@ export default function FeedbackScreen() {
                   styles.legCard,
                   {
                     backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
+                    borderColor: legSubmitted ? theme.colors.success : theme.colors.border,
                     borderRadius: theme.radii.lg,
                     padding: theme.spacing.lg,
                   },
@@ -200,105 +212,116 @@ export default function FeedbackScreen() {
                   {t('feedback.stopLabel', { stop: leg.stop_name ?? leg.stop_id ?? '' })}
                 </Text>
 
-                {/* Tap 1: Choose crowd level */}
-                <View style={styles.crowdGrid}>
-                  {CROWD_BUTTONS.map((btn) => {
-                    const active = selectedCrowd === btn.value;
-                    return (
+                {legSubmitted ? (
+                  <Text
+                    testID={`feedback-leg-submitted-${index}`}
+                    style={[theme.typography.label, { color: theme.colors.success }]}
+                  >
+                    {t('trips.feedbackDone')}
+                  </Text>
+                ) : (
+                  <>
+                    {/* Tap 1: Choose crowd level */}
+                    <View style={styles.crowdGrid}>
+                      {CROWD_BUTTONS.map((btn) => {
+                        const active = selectedCrowd === btn.value;
+                        return (
+                          <Pressable
+                            key={btn.value}
+                            testID={`feedback-crowd-${index}-${btn.value}`}
+                            accessibilityRole="button"
+                            onPress={() =>
+                              setSelectedCrowdByLeg((prev) => ({
+                                ...prev,
+                                [index]: btn.value,
+                              }))
+                            }
+                            style={[
+                              styles.crowdBtn,
+                              {
+                                backgroundColor: active
+                                  ? theme.colors.primary
+                                  : theme.colors.surfaceElevated,
+                                borderColor: active ? theme.colors.primary : theme.colors.border,
+                                borderRadius: theme.radii.md,
+                              },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                theme.typography.heading,
+                                {
+                                  color: active ? theme.colors.primaryText : theme.colors.text,
+                                  textAlign: 'center',
+                                },
+                              ]}
+                            >
+                              {t(btn.labelKey)}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+
+                    {/* Tap 2: Could you board? Yes/No immediately submits */}
+                    <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                      {t('feedback.couldBoardQuestion')}
+                    </Text>
+                    <View style={styles.boardRow}>
                       <Pressable
-                        key={btn.value}
-                        testID={`feedback-crowd-${index}-${btn.value}`}
+                        testID={`feedback-board-yes-${index}`}
                         accessibilityRole="button"
-                        onPress={() =>
-                          setSelectedCrowdByLeg((prev) => ({
-                            ...prev,
-                            [index]: btn.value,
-                          }))
-                        }
+                        disabled={!selectedCrowd}
+                        onPress={() => void handleTwoTapSubmit(index, true)}
                         style={[
-                          styles.crowdBtn,
+                          styles.boardBtn,
                           {
-                            backgroundColor: active
-                              ? theme.colors.primary
+                            backgroundColor: selectedCrowd
+                              ? theme.colors.success
                               : theme.colors.surfaceElevated,
-                            borderColor: active ? theme.colors.primary : theme.colors.border,
                             borderRadius: theme.radii.md,
+                            opacity: selectedCrowd ? 1 : 0.5,
                           },
                         ]}
                       >
                         <Text
                           style={[
                             theme.typography.heading,
-                            {
-                              color: active ? theme.colors.primaryText : theme.colors.text,
-                              textAlign: 'center',
-                            },
+                            { color: selectedCrowd ? '#FFFFFF' : theme.colors.textMuted },
                           ]}
                         >
-                          {t(btn.labelKey)}
+                          {t('common.yes')}
                         </Text>
                       </Pressable>
-                    );
-                  })}
-                </View>
 
-                {/* Tap 2: Could you board? Yes/No immediately submits */}
-                <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-                  {t('feedback.couldBoardQuestion')}
-                </Text>
-                <View style={styles.boardRow}>
-                  <Pressable
-                    testID={`feedback-board-yes-${index}`}
-                    accessibilityRole="button"
-                    disabled={!selectedCrowd}
-                    onPress={() => void handleTwoTapSubmit(index, true)}
-                    style={[
-                      styles.boardBtn,
-                      {
-                        backgroundColor: selectedCrowd
-                          ? theme.colors.success
-                          : theme.colors.surfaceElevated,
-                        borderRadius: theme.radii.md,
-                        opacity: selectedCrowd ? 1 : 0.5,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        theme.typography.heading,
-                        { color: selectedCrowd ? '#FFFFFF' : theme.colors.textMuted },
-                      ]}
-                    >
-                      {t('common.yes')}
-                    </Text>
-                  </Pressable>
-
-                  <Pressable
-                    testID={`feedback-board-no-${index}`}
-                    accessibilityRole="button"
-                    disabled={!selectedCrowd}
-                    onPress={() => void handleTwoTapSubmit(index, false)}
-                    style={[
-                      styles.boardBtn,
-                      {
-                        backgroundColor: selectedCrowd
-                          ? theme.colors.danger
-                          : theme.colors.surfaceElevated,
-                        borderRadius: theme.radii.md,
-                        opacity: selectedCrowd ? 1 : 0.5,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        theme.typography.heading,
-                        { color: selectedCrowd ? '#FFFFFF' : theme.colors.textMuted },
-                      ]}
-                    >
-                      {t('common.no')}
-                    </Text>
-                  </Pressable>
-                </View>
+                      <Pressable
+                        testID={`feedback-board-no-${index}`}
+                        accessibilityRole="button"
+                        disabled={!selectedCrowd}
+                        onPress={() => void handleTwoTapSubmit(index, false)}
+                        style={[
+                          styles.boardBtn,
+                          {
+                            backgroundColor: selectedCrowd
+                              ? theme.colors.danger
+                              : theme.colors.surfaceElevated,
+                            borderRadius: theme.radii.md,
+                            opacity: selectedCrowd ? 1 : 0.5,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            theme.typography.heading,
+                            { color: selectedCrowd ? '#FFFFFF' : theme.colors.textMuted },
+                          ]}
+                        >
+                          {t('common.no')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </>
+                )}
               </View>
             );
           })}

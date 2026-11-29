@@ -25,8 +25,15 @@ export default function TicketScreen() {
   const resolvedBookingId = bookingId ?? 'b_pun_001';
 
   const { data, isLoading, isError, refetch } = useQuery<TicketQueryResult>({
-    queryKey: ['booking', resolvedBookingId],
+    queryKey: ['ticket', resolvedBookingId],
+    networkMode: 'always',
     queryFn: async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const cachedOffline = await getCachedBooking(resolvedBookingId);
+        if (cachedOffline) {
+          return { detail: cachedOffline, fromCache: true };
+        }
+      }
       try {
         const detail = await getBooking(resolvedBookingId);
         await cacheBookingDetail(detail);

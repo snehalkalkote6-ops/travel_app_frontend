@@ -30,6 +30,7 @@ export default function TripsScreen() {
 
   const { data, isLoading, isError, refetch } = useQuery<TripsQueryResult>({
     queryKey: ['bookings'],
+    networkMode: 'always',
     queryFn: async () => {
       try {
         const res = await listBookings();
@@ -87,11 +88,8 @@ export default function TripsScreen() {
   };
 
   const renderBookingCard = (booking: BookingDetail, allowLiveTrip: boolean) => (
-    <Pressable
+    <View
       key={booking.booking_id}
-      testID={`trip-card-${booking.booking_id}`}
-      accessibilityRole="button"
-      onPress={() => router.push(`/ticket/${booking.booking_id}`)}
       style={[
         styles.card,
         {
@@ -102,42 +100,49 @@ export default function TripsScreen() {
         },
       ]}
     >
-      <View style={styles.rowBetween}>
-        <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-          {booking.booking_id}
-        </Text>
-        <View
-          style={[
-            styles.statusBadge,
-            {
-              backgroundColor: theme.colors.surfaceElevated,
-              borderRadius: theme.radii.sm,
-            },
-          ]}
-        >
-          <Text
+      <Pressable
+        testID={`trip-card-${booking.booking_id}`}
+        accessibilityRole="button"
+        onPress={() => router.push(`/ticket/${booking.booking_id}`)}
+        style={styles.cardBodyPressable}
+      >
+        <View style={styles.rowBetween}>
+          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+            {booking.booking_id}
+          </Text>
+          <View
             style={[
-              theme.typography.caption,
-              { color: allowLiveTrip ? theme.colors.primary : theme.colors.textMuted },
+              styles.statusBadge,
+              {
+                backgroundColor: theme.colors.surfaceElevated,
+                borderRadius: theme.radii.sm,
+              },
             ]}
           >
-            {renderStatusLabel(booking.status)}
+            <Text
+              style={[
+                theme.typography.caption,
+                { color: allowLiveTrip ? theme.colors.primary : theme.colors.textMuted },
+              ]}
+            >
+              {renderStatusLabel(booking.status)}
+            </Text>
+          </View>
+        </View>
+
+        <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+          {booking.route_summary}
+        </Text>
+
+        <View style={styles.rowBetween}>
+          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+            {formatIstTime(booking.depart_time, language)}
+          </Text>
+          <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+            {formatInr(booking.total_cost_inr, false, language)}
           </Text>
         </View>
-      </View>
-
-      <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-        {booking.route_summary}
-      </Text>
-
-      <View style={styles.rowBetween}>
-        <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-          {formatIstTime(booking.depart_time, language)}
-        </Text>
-        <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-          {formatInr(booking.total_cost_inr, false, language)}
-        </Text>
-      </View>
+      </Pressable>
 
       <View style={styles.actionsRow}>
         <Pressable
@@ -200,7 +205,7 @@ export default function TripsScreen() {
           </Text>
         )}
       </View>
-    </Pressable>
+    </View>
   );
 
   return (
@@ -271,6 +276,9 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
     gap: 8,
+  },
+  cardBodyPressable: {
+    gap: 6,
   },
   rowBetween: {
     flexDirection: 'row',

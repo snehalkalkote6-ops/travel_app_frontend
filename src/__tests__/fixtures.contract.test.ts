@@ -15,11 +15,13 @@ import bookingDetailFixture from '../../mocks/fixtures/booking_detail.json';
 import bookingsListFixture from '../../mocks/fixtures/bookings_list.json';
 import configFixture from '../../mocks/fixtures/config.json';
 import feedbackOkFixture from '../../mocks/fixtures/feedback_ok.json';
+import feedbackRequestFixture from '../../mocks/fixtures/feedback_request.json';
 import placesSuggestFixture from '../../mocks/fixtures/places_suggest.json';
 import planClarifyFixture from '../../mocks/fixtures/plan_clarify.json';
 import planErrorFixture from '../../mocks/fixtures/plan_error.json';
 import planNoRouteFixture from '../../mocks/fixtures/plan_no_route.json';
 import planOkFixture from '../../mocks/fixtures/plan_ok.json';
+import plan30CardsFixture from '../../mocks/fixtures/plan_30_cards.json';
 import planUnknownCodesFixture from '../../mocks/fixtures/plan_unknown_codes.json';
 import preferencesFixture from '../../mocks/fixtures/preferences.json';
 
@@ -30,6 +32,7 @@ import type {
   BookingDetail,
   BookingsListResponse,
   ConfigResponse,
+  FeedbackRequest,
   FeedbackResponse,
   PlacesSuggestResponse,
   PlanResponse,
@@ -65,6 +68,7 @@ describe('fixture contract compliance', () => {
       authOtpVerifyFixture as NonNullable<AuthContract['otp_verify_response']>;
     const prefs: Preferences = preferencesFixture as Preferences;
     const places: PlacesSuggestResponse = placesSuggestFixture as PlacesSuggestResponse;
+    const fbReq: FeedbackRequest = feedbackRequestFixture as FeedbackRequest;
     const fb: FeedbackResponse = feedbackOkFixture as FeedbackResponse;
 
     validateWithSchema(configSchema, cfg);
@@ -72,6 +76,7 @@ describe('fixture contract compliance', () => {
     validateWithSchema(authSchema, otpVer, '#/properties/otp_verify_response');
     validateWithSchema(preferencesSchema, prefs);
     validateWithSchema(placesSchema, places);
+    validateWithSchema(feedbackSchema, fbReq, '#/definitions/FeedbackRequest');
     validateWithSchema(feedbackSchema, fb, '#/definitions/FeedbackResponse');
   });
 
@@ -82,6 +87,7 @@ describe('fixture contract compliance', () => {
       ['plan_error', planErrorFixture as PlanResponse],
       ['plan_no_route', planNoRouteFixture as PlanResponse],
       ['plan_unknown_codes', planUnknownCodesFixture as PlanResponse],
+      ['plan_30_cards', plan30CardsFixture as PlanResponse],
     ];
 
     for (const [, fixture] of planFixtures) {

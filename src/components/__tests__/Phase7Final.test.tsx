@@ -280,4 +280,25 @@ describe('Phase 7 final pass: transparency, a11y, cities, offline, performance, 
       expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
     });
   });
+
+  test('Push notification helper no-ops cleanly in Expo Go (storeClient)', async () => {
+    const Constants = require('expo-constants').default;
+    const prevEnv = Constants.executionEnvironment;
+    Constants.executionEnvironment = 'storeClient';
+    try {
+      const reg = await registerForPushNotificationsAsync();
+      expect(reg.status).toBe('expo_go_unsupported');
+      expect(reg.fcmDeviceToken).toBeNull();
+      expect(reg.expoPushToken).toBeNull();
+
+      await scheduleDelayAlertNotification(alertsFixture.alerts[0], 'b_pun_001');
+      await scheduleFeedbackReminderNotification({
+        bookingId: 'b_pun_001',
+        routeSummary: 'Swargate → COEP',
+      });
+      expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    } finally {
+      Constants.executionEnvironment = prevEnv;
+    }
+  });
 });

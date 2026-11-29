@@ -1,10 +1,21 @@
-import { Audio } from 'expo-av';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
+import type * as NotificationsTypes from 'expo-notifications';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@/theme';
+import { getMicPermissionStatus, requestMicPermissionStatus } from '@/utils/audio';
+
+function loadNotificationsSafely(): typeof NotificationsTypes | null {
+  if (Platform.OS === 'web') return null;
+  try {
+    // Load lazily inside functions so missing native modules never crash on screen load.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-notifications') as typeof NotificationsTypes;
+  } catch {
+    return null;
+  }
+}
 
 export type PermissionKind = 'location' | 'microphone' | 'notifications';
 export type PermissionStatusValue = 'granted' | 'denied' | 'pending';
@@ -60,13 +71,14 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
         next.location = 'pending';
       }
       try {
-        const mic = await Audio.getPermissionsAsync();
-        next.microphone = mapExpoStatus(mic.status);
+        const mic = await getMicPermissionStatus();
+        next.microphone = mic.available ? mapExpoStatus(mic.status) : 'pending';
       } catch {
         next.microphone = 'pending';
       }
       try {
-        if (Platform.OS !== 'web') {
+        const Notifications = loadNotificationsSafely();
+        if (Notifications?.getPermissionsAsync) {
           const notif = await Notifications.getPermissionsAsync();
           next.notifications = mapExpoStatus(notif.status);
         }
@@ -89,15 +101,20 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
         const res = await Location.requestForegroundPermissionsAsync();
         result = mapExpoStatus(res.status);
       } else if (kind === 'microphone') {
-        const res = await Audio.requestPermissionsAsync();
-        result = mapExpoStatus(res.status);
+        const res = await requestMicPermissionStatus();
+        result = res.available ? mapExpoStatus(res.status) : 'denied';
       } else if (kind === 'notifications') {
         if (Platform.OS === 'web' && typeof Notification !== 'undefined') {
           const perm = await Notification.requestPermission();
           result = perm === 'granted' ? 'granted' : 'denied';
         } else if (Platform.OS !== 'web') {
-          const res = await Notifications.requestPermissionsAsync();
-          result = mapExpoStatus(res.status);
+          const Notifications = loadNotificationsSafely();
+          if (Notifications?.requestPermissionsAsync) {
+            const res = await Notifications.requestPermissionsAsync();
+            result = mapExpoStatus(res.status);
+          } else {
+            result = 'pending';
+          }
         }
       }
     } catch {

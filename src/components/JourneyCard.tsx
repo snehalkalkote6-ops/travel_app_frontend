@@ -16,6 +16,7 @@ export interface JourneyCardProps {
   latestSafeDeparture?: string | null;
   language?: Language;
   onPress?: () => void;
+  onSelect?: (journeyId: string) => void;
 }
 
 function JourneyCardComponent({
@@ -25,6 +26,7 @@ function JourneyCardComponent({
   latestSafeDeparture = null,
   language = 'en',
   onPress,
+  onSelect,
 }: JourneyCardProps) {
   const { t } = useTranslation();
   const theme = useAppTheme();
@@ -47,13 +49,15 @@ function JourneyCardComponent({
     `crowd.${metrics.crowd_level}`
   )}, ${t('results.safetyLabel', { score: metrics.safety_score.toFixed(2) })}`;
 
+  const handlePress = onPress ?? (onSelect ? () => onSelect(journey.journey_id) : undefined);
+
   return (
     <Pressable
       testID={`journey-card-${journey.journey_id}`}
-      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityRole={handlePress ? 'button' : undefined}
       accessibilityLabel={summaryLabel}
-      accessibilityHint={onPress ? t('results.openRouteHint') : undefined}
-      onPress={onPress}
+      accessibilityHint={handlePress ? t('results.openRouteHint') : undefined}
+      onPress={handlePress}
       style={[
         styles.card,
         {
@@ -125,7 +129,9 @@ function JourneyCardComponent({
                 {modeName}
                 {routeLabel} · {formatDurationMin(leg.duration_min)}
               </Text>
-              {roadEtaEstimate ? <EstimateTag /> : null}
+              {roadEtaEstimate ? (
+                <EstimateTag testID={`mode-traffic-estimate-${idx}`} />
+              ) : null}
             </View>
           );
         })}

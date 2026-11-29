@@ -37,7 +37,8 @@
       "expo-font",
       "expo-localization",
       "expo-secure-store",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true

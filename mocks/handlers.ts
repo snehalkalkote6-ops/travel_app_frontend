@@ -169,6 +169,38 @@ export async function handleMockRequest(
   }
 
   if (upperMethod === 'POST' && cleanPath === '/v1/feedback') {
+    const req = body as {
+      feedback?: {
+        route_id?: unknown;
+        stop_id?: unknown;
+        time?: unknown;
+        crowd?: unknown;
+        could_board?: unknown;
+      };
+      rating?: {
+        booking_id?: unknown;
+        stars?: unknown;
+      };
+    } | null;
+
+    const fb = req?.feedback;
+    const validCrowd =
+      fb?.crowd === 'Empty' ||
+      fb?.crowd === 'Seats' ||
+      fb?.crowd === 'Standing' ||
+      fb?.crowd === 'Packed';
+
+    if (
+      !fb ||
+      typeof fb.route_id !== 'string' ||
+      typeof fb.stop_id !== 'string' ||
+      typeof fb.time !== 'string' ||
+      !validCrowd ||
+      typeof fb.could_board !== 'boolean'
+    ) {
+      return { status: 400, body: { detail: 'Invalid feedback payload shape' } };
+    }
+
     return { status: 200, body: feedbackOkFixture as FeedbackResponse };
   }
 

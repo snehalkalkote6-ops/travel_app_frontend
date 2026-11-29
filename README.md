@@ -11,8 +11,13 @@ Frontend-only mobile + web app built with Expo (React Native + TypeScript) and `
 
 ```bash
 npm install
+# macOS / Linux:
 cp .env.example .env
+# Windows (Command Prompt / PowerShell):
+copy .env.example .env
 ```
+
+`npm install` runs the `postinstall` script (`scripts/copy-maplibre-worker.mjs`), which copies the pinned `maplibre-gl` (`6.20.0`) Web Worker into `public/maplibre-gl-worker.mjs` for Expo Web.
 
 ## Generate Types from Contracts
 
@@ -139,7 +144,21 @@ Every authenticated endpoint sends `Authorization: Bearer <access_token>`. On HT
 | `GET /v1/bookings` | S05, S15 | *(Bearer token)* | `{ "bookings": [{ "booking_id": "b_pun_001", "status": "upcoming", "is_demo": true, "passengers": 1, "route_summary": "...", "depart_time": "...", "total_cost_inr": 45, "has_feedback": false, "ticket": { ... } }] }` |
 | `GET /v1/bookings/{booking_id}` | S12, S13, S14 | *(Bearer token)* | `BookingDetail` including `legs: [{ mode, route_id, route_short_name, stop_id, stop_name, depart_time, arrive_time }]` |
 | `GET /v1/alerts?booking_id={id}` | S13 | `?booking_id=b_pun_001` *(polled every 30 s while open)* | `{ "booking_id": "b_pun_001", "alerts": [{ "alert_id": "al_001", "type": "delay", "message": "Bus 125 is delayed by 12 minutes.", "suggested_action": "rebook", "created_at": "2026-11-26T08:06:00+05:30" }] }` |
-| `POST /v1/feedback` | S14 | `{ "booking_id": "b_pun_003", "legs": [{ "route_id": "PUN:route_125", "stop_id": "PUN:stop_swargate_01", "observed_crowd": "Seats", "boarded": true }], "stars": 4 }` | `{ "status": "ok", "feedback_id": "fb_pun_001", "message": "Thank you for your crowd report." }` |
+| `POST /v1/feedback` | S14 | `{ "feedback": { "route_id": "PUN:route_125", "stop_id": "PUN:stop_swargate_01", "time": "2026-11-26T08:15:00+05:30", "crowd": "Seats", "could_board": true }, "rating": { "booking_id": "b_pun_003", "stars": 4 } }` *(multi-leg trips send one request per bus leg; `rating` optional; never sends name/phone)* | `{ "status": "ok", "feedback_id": "fb_pun_001", "message": "Thank you for your crowd report." }` |
+
+### Core App Rules & Demo Values
+
+- **Demo OTP value:** In `USE_MOCK=true` mode, any 6-digit OTP works and the login hint on S03 displays **`123456`** (with `mocks/fixtures/auth_otp_verify.json` returning demo bearer + refresh tokens). When running against the real backend in demo login mode, the backend's `POST /v1/auth/otp/verify` **must accept the fixed OTP `123456`**.
+- **Weights-sum-to-1 rule:** The six preference keys (`time`, `cost`, `safety`, `crowd`, `walk`, `on_time`) are normalised client-side in [src/utils/weights.ts](src/utils/weights.ts) (`normaliseWeights` / `adjustWeight`) so they always sum to `1.0` (`100%`). When submitting `POST /v1/plan` via `text` or `voice`, `ui_overrides.weights` is **omitted** unless the user changed the sliders (`slidersModified === true`); for `input_type: "form"` and Results re-ranking, normalised weights are always included.
+- **Which fields are estimates (visible `Estimate` / `Schedule based` tags):**
+  - `metrics.safety_score` (and `metrics.safety_factors`): **always** shows an `Estimate` tag.
+  - `metrics.seat_chance` and `metrics.p_on_time`: show `Estimate` tags on `JourneyCard`.
+  - `metrics.total_cost_inr`: prefixed with `~Rs` when `cost_is_estimate: true`, plus `Estimate` tag when `cost_is_estimate` is `true` or `warnings` contains `fare_is_estimate`.
+  - `metrics.crowd_level`: shows `Estimate` tag when `warnings` contains `crowd_is_estimate`.
+  - `metrics.time_min_p50` / `metrics.time_min_p90`: show `Estimate` tag when `warnings` contains `delay_is_estimate`.
+  - `leg.duration_min` on `auto` / `cab` legs: shows `Estimate` tag when `warnings` contains `traffic_unavailable`.
+  - `journey.first_mile` / `journey.last_mile`: shows `Estimate` tag when `is_estimate: true`.
+  - `next_bus_advice`: shows `Schedule based` tag when `warnings` contains `live_bus_missing` or `reason_code === "estimate_from_schedule"`.
 
 ---
 
@@ -152,5 +171,40 @@ Every authenticated endpoint sends `Authorization: Bearer <access_token>`. On HT
 - **O5 — Full warning code set:** `WarningsBanner` handles `crowd_is_estimate`, `delay_is_estimate`, `fare_is_estimate`, `live_bus_missing` (`Schedule based`), `traffic_unavailable` (`Estimate` on auto/cab legs), and `llm_parse_failed`; any unrecognised code displays a generic banner and logs the code only to debug logs (`console.debug`).
 - **O6 — Metro/train crowd values:** The app renders `crowd_level` (`Low`, `Medium`, `High`) uniformly with icon + text across all transit modes and assumes backend rules supply crowd for metro/train until learned models extend the contract.
 - **O7 — Support endpoints beyond Document 2:** The app relies on `/v1/config`, `/v1/auth/*`, `/v1/me/preferences`, `/v1/places/suggest`, `/v1/voice/upload`, `/v1/bookings`, `/v1/bookings/{id}`, and `/v1/alerts` with the shapes in Section 3 above.
+
+---
+
+### 5. Additions beyond the guide (need backend sign-off)
+
+1. **`POST /v1/auth/refresh`**: Called automatically once on HTTP `401` by [src/api/client.ts](src/api/client.ts) (`{ "refresh_token": "..." }` returning new `access_token` + `refresh_token`) before failing back to S03 `/login`.
+2. **`POST /v1/me/push-token` (planned)**: Noted in [src/utils/pushNotifications.ts](src/utils/pushNotifications.ts) (`TODO(FCM-KEYS)`); not called yet by the app, but needed if the backend will send remote FCM push alerts when the app is closed.
+3. **Unauthenticated `GET /v1/config`**: Called on **S01** (`skipAuth: true` in [src/api/config.ts](src/api/config.ts)) before the user signs in on S03, so feature flags, default weights, and supported cities load during onboarding.
+4. **Log out and Delete my data behaviour (local-only today)**:
+   - **Log out** (`ProfileScreen` -> `useSessionStore.clearSession()`): removes `auth.access_token`, `auth.refresh_token` (`SecureStore` on native / `localStorage` on web), and `auth.onboarding_complete`, retains cached tickets/preferences, and routes to `/login`. Does **not** call a backend logout/revoke endpoint.
+   - **Delete my data** (`ProfileScreen` -> `deleteAllLocalData()` in [src/utils/localData.ts](src/utils/localData.ts)): removes local `tickets.by_id`, `tickets.list`, `plan.last_response`, `places.recent`, `user.preferences`, `user.settings.local`, plus auth tokens/onboarding flag, clears React Query cache, resets language to `'en'`, and routes to `/onboarding`. Currently local-only — does **not** call a backend account-deletion endpoint unless one is agreed and added.
+5. **Extra fields on `/v1/bookings` and `/v1/bookings/{booking_id}`** (`BookingDetail` in [contracts/agents/booking.json](contracts/agents/booking.json)): `passengers?: number`, `route_summary: string`, `depart_time: string`, `has_feedback: boolean`, and `legs?: [{ mode, route_id?, route_short_name?, stop_id?, stop_name?, depart_time, arrive_time }]` used by S12, S13, S14, and S15.
+6. **Extra fields on `GET /v1/places/suggest`** (`PlaceSuggestion` in [contracts/agents/places.json](contracts/agents/places.json)): expects `{ suggestions: [{ place_id, name, city, lat, lon }] }`.
+7. **Extra fields on `POST /v1/plan` response** (`PlanResponse` in [contracts/agents/plan.json](contracts/agents/plan.json)): optional `transcript?: string | null` (for Voice transcript echo on S05) and optional `parsed_constraints?: { max_cost_inr?: number, arrive_by?: string, max_walk_m?: number, depart_after?: string } | null` (to render `ConstraintChips` directly after chat/voice queries).
+8. **`metrics.safety_factors` type** ([contracts/agents/plan.json](contracts/agents/plan.json)): optional `string[]` (e.g. `["street_lighting", "main_road"]`) displayed under `SafetyChip` when returned.
+
+### 6. Native Map Swap (`@maplibre/maplibre-react-native`)
+
+On **web**, [src/components/MapView.web.tsx](src/components/MapView.web.tsx) renders a live `maplibre-gl` map (`6.20.0`, defaulting to OpenStreetMap raster tiles with `"© OpenStreetMap contributors"` attribution when `MAP_STYLE_URL` is empty, and decoding optional `polyline` + `markers` from O3). Default OSM raster tiles are for **demo use only** — configure a proper production tile provider in `MAP_STYLE_URL` before shipping to production. On **native (Expo Go)**, [src/components/MapView.tsx](src/components/MapView.tsx) provides a fallback with Pune/Mumbai/Nashik default centres under the exact same `MapViewProps` interface.
+
+To enable native MapLibre vector/raster maps on Android/iOS:
+1. Switch from Expo Go to a custom EAS development build (`npx expo install @maplibre/maplibre-react-native` and configure its config plugin).
+2. Replace the body of [src/components/MapView.tsx](src/components/MapView.tsx) with `MapLibreGL.MapView`, `ShapeSource`/`LineLayer` for `polyline`, and `PointAnnotation` for `markers`, keeping `MapCoordinate` and `MapViewProps` unchanged.
+
+---
+
+## Known limitations
+
+- **Native map in Expo Go:** Expo Go uses the [MapView.tsx](src/components/MapView.tsx) fallback placeholder (`maplibre-gl` renders on web via [MapView.web.tsx](src/components/MapView.web.tsx)); `@maplibre/maplibre-react-native` requires a custom EAS development build.
+- **Remote push notifications in Expo Go:** Expo Go does not support remote FCM/APNs push notifications; [pushNotifications.ts](src/utils/pushNotifications.ts) cleanly no-ops when `Constants.executionEnvironment === 'storeClient'` (or on web). Remote push alerts require a custom EAS development/standalone build with `google-services.json` / `GoogleService-Info.plist` (`TODO(FCM-KEYS)`).
+- **Voice & microphone tested with mocks only:** Voice recording and `audio_url` playback use `expo-audio` (lazily loaded in [audio.ts](src/utils/audio.ts) so missing native `ExpoAudio` falls back to a friendly disabled state instead of crashing) and are verified in Jest with mocked `expo-audio` and `USE_MOCK=true`; physical device microphone recording and audio playback against a live server remain untested.
+- **No live run against the real backend yet:** All flows were verified against local `mocks/fixtures/*.json` (`USE_MOCK=true`); real backend integration awaits live endpoints and real `contracts/agents/*.json`.
+- **No physical low-end phone testing yet:** Screen reader (TalkBack/VoiceOver), system large font scaling, low-end Android memory/scroll performance, and airplane mode on a real handset have not been manually tested on physical hardware.
+- **Open items `O1` to `O7` & additions awaiting backend sign-off:** See Sections 4 and 5 above for frontend assumptions pending backend confirmation.
+
 
 

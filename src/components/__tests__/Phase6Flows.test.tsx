@@ -52,11 +52,10 @@ jest.mock('expo-location', () => ({
   })),
 }));
 
-jest.mock('expo-av', () => ({
-  Audio: {
-    getPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
-    requestPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
-  },
+jest.mock('expo-audio', () => ({
+  AudioModule: { AudioRecorder: jest.fn() },
+  getRecordingPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
 }));
 
 jest.mock('@react-native-community/slider', () => {

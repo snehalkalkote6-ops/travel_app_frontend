@@ -96,7 +96,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
                 pct: formatProbabilityPct(advice.p_on_time_if_wait),
               })}
             </Text>
-            <EstimateTag />
+            <EstimateTag testID="nextbus-ontime-estimate-tag" />
           </View>
         ) : null}
       </View>
@@ -124,7 +124,9 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
                 <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                   {t('nextbus.arrivesIn', { min: Math.round(bus.arrives_in_min) })}
                 </Text>
-                {isScheduleBased ? <EstimateTag variant="schedule_based" /> : null}
+                {isScheduleBased ? (
+                  <EstimateTag testID={`nextbus-schedule-item-${idx}`} variant="schedule_based" />
+                ) : null}
               </View>
             </View>
 
@@ -141,7 +143,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
                 <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
                   {t('results.seatChance', { pct: formatProbabilityPct(bus.seat_chance) })}
                 </Text>
-                <EstimateTag />
+                <EstimateTag testID={`nextbus-seat-estimate-${idx}`} />
               </View>
             </View>
           </View>

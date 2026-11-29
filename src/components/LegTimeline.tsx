@@ -98,7 +98,9 @@ export function LegTimeline({
                     {formatDurationMin(leg.duration_min, language)}
                   </Text>
                 ) : null}
-                {isRoadEtaEstimate ? <EstimateTag /> : null}
+                {isRoadEtaEstimate ? (
+                  <EstimateTag testID={`leg-traffic-estimate-${index}`} />
+                ) : null}
               </View>
             </View>
 
@@ -124,11 +126,25 @@ export function LegTimeline({
                 </Text>
               ) : null}
               {leg.cost_inr !== undefined ? (
-                <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
-                  {formatInr(leg.cost_inr, false, language)}
-                </Text>
+                <View style={styles.topRight}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
+                    {formatInr(
+                      leg.cost_inr,
+                      leg.mode === 'auto' || leg.mode === 'cab' || warnings.includes('fare_is_estimate'),
+                      language
+                    )}
+                  </Text>
+                  {leg.mode === 'auto' || leg.mode === 'cab' || warnings.includes('fare_is_estimate') ? (
+                    <EstimateTag testID={`leg-fare-estimate-${index}`} />
+                  ) : null}
+                </View>
               ) : null}
-              {leg.crowd_level ? <CrowdBadge level={leg.crowd_level} /> : null}
+              {leg.crowd_level ? (
+                <CrowdBadge
+                  level={leg.crowd_level}
+                  isEstimate={warnings.includes('crowd_is_estimate')}
+                />
+              ) : null}
             </View>
           </View>
         );

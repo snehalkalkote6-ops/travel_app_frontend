@@ -1,37 +1,42 @@
-jest.setTimeout(15000);
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-jest.mock('expo-av', () => {
-  class MockRecording {
+jest.mock('expo-audio', () => {
+  class MockAudioRecorder {
+    uri = 'file:///mock-recording.wav';
+    isRecording = false;
     prepareToRecordAsync = jest.fn(async () => {});
-    startAsync = jest.fn(async () => {});
-    stopAndUnloadAsync = jest.fn(async () => {});
-    getURI = jest.fn(() => 'file:///mock-recording.wav');
+    record = jest.fn(() => {
+      this.isRecording = true;
+    });
+    stop = jest.fn(async () => {
+      this.isRecording = false;
+    });
+    getStatus = jest.fn(() => ({
+      canRecord: true,
+      isRecording: this.isRecording,
+      durationMillis: 500,
+      fileSize: 16000,
+      mediaServicesDidReset: false,
+      url: this.uri,
+    }));
   }
 
   return {
-    Audio: {
-      Recording: MockRecording,
-      setAudioModeAsync: jest.fn(async () => {}),
-      AndroidOutputFormat: { DEFAULT: 0 },
-      AndroidAudioEncoder: { DEFAULT: 0 },
-      IOSOutputFormat: { LINEARPCM: 'lpcm' },
-      IOSAudioQuality: { HIGH: 127 },
-      Sound: {
-        createAsync: jest.fn(async () => ({
-          sound: {
-            stopAsync: jest.fn(),
-            unloadAsync: jest.fn(),
-            setOnPlaybackStatusUpdate: jest.fn(),
-          },
-        })),
-      },
-      requestPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
-      getPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+    AudioModule: {
+      AudioRecorder: MockAudioRecorder,
     },
+    setAudioModeAsync: jest.fn(async () => {}),
+    createAudioPlayer: jest.fn(() => ({
+      play: jest.fn(),
+      pause: jest.fn(),
+      remove: jest.fn(),
+      addListener: jest.fn(() => ({ remove: jest.fn() })),
+    })),
+    requestRecordingPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+    getRecordingPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
   };
 });
 
@@ -42,7 +47,7 @@ jest.mock('expo-notifications', () => ({
   getDevicePushTokenAsync: jest.fn(async () => ({ type: 'fcm', data: 'mock-fcm-token' })),
   getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[mock]' })),
   scheduleNotificationAsync: jest.fn(async () => 'mock-notification-id'),
-  setNotificationChannelAsync: jest.fn(async () => {}),
+  setNotificationChannelAsync: jest.fn(async () => { }),
   AndroidImportance: { DEFAULT: 3, HIGH: 4 },
   SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
 }));

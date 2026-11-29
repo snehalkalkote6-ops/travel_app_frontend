@@ -1,6 +1,5 @@
-import { Audio } from 'expo-av';
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +15,7 @@ import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { Language, Recommendation, Weights } from '@/types';
+import { playRemoteAudio, type SafeAudioPlayer } from '@/utils/audio';
 import { DEFAULT_CITY_LOCATION } from '@/utils/cities';
 import { mapRemovedReasonCode } from '@/utils/format';
 import { buildFormPlanRequest } from '@/utils/planRequest';
@@ -57,17 +57,40 @@ export default function ResultsScreen() {
   const [isReplanning, setIsReplanning] = useState(false);
   const [replanError, setReplanError] = useState<string | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const soundRef = useRef<SafeAudioPlayer | null>(null);
 
   useEffect(() => {
     return () => {
       if (soundRef.current) {
-        void soundRef.current.unloadAsync();
+        soundRef.current.stop();
+        soundRef.current = null;
       }
     };
   }, []);
 
   const showPOnTime = config?.feature_flags.show_p_on_time ?? true;
+
+  const handleSelectJourney = useCallback(
+    (journeyId: string) => {
+      setSelectedJourneyId(journeyId);
+      router.push(`/route/${journeyId}`);
+    },
+    [setSelectedJourneyId]
+  );
+
+  const renderRankedItem = useCallback(
+    ({ item }: { item: Recommendation }) => (
+      <JourneyCard
+        recommendation={item}
+        warnings={lastResponse?.warnings ?? []}
+        showPOnTime={showPOnTime}
+        latestSafeDeparture={lastResponse?.latest_safe_departure ?? null}
+        language={language}
+        onSelect={handleSelectJourney}
+      />
+    ),
+    [lastResponse?.warnings, lastResponse?.latest_safe_departure, showPOnTime, language, handleSelectJourney]
+  );
 
   const replanWithOverrides = async (
     nextWeights: Weights,
@@ -122,25 +145,23 @@ export default function ResultsScreen() {
 
   const handleToggleAudio = async (audioUrl: string) => {
     if (isPlayingAudio && soundRef.current) {
-      await soundRef.current.stopAsync();
-      await soundRef.current.unloadAsync();
+      soundRef.current.stop();
       soundRef.current = null;
       setIsPlayingAudio(false);
       return;
     }
 
     try {
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: audioUrl },
-        { shouldPlay: true }
-      );
-      soundRef.current = sound;
-      setIsPlayingAudio(true);
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (status.isLoaded && status.didJustFinish) {
-          setIsPlayingAudio(false);
-        }
+      const player = await playRemoteAudio(audioUrl, () => {
+        soundRef.current = null;
+        setIsPlayingAudio(false);
       });
+      if (!player) {
+        setIsPlayingAudio(false);
+        return;
+      }
+      soundRef.current = player;
+      setIsPlayingAudio(true);
     } catch {
       setIsPlayingAudio(false);
     }
@@ -433,19 +454,7 @@ export default function ResultsScreen() {
             maxToRenderPerBatch={10}
             windowSize={5}
             removeClippedSubviews
-            renderItem={({ item }) => (
-              <JourneyCard
-                recommendation={item}
-                warnings={lastResponse.warnings}
-                showPOnTime={showPOnTime}
-                latestSafeDeparture={lastResponse.latest_safe_departure}
-                language={language}
-                onPress={() => {
-                  setSelectedJourneyId(item.journey.journey_id);
-                  router.push(`/route/${item.journey.journey_id}`);
-                }}
-              />
-            )}
+            renderItem={renderRankedItem}
           />
         ) : (
           <FlatList

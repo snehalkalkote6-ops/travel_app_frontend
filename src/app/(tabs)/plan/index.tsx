@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Audio } from 'expo-av';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -27,6 +26,7 @@ import { usePlanStore, type PlanInputMode, type PlanLoadingStage } from '@/store
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { LatLon, PlaceRef, PlanRequest } from '@/types';
+import { getMicPermissionStatus } from '@/utils/audio';
 import { DEFAULT_CITY_LOCATION, isInsideSupportedCities } from '@/utils/cities';
 import {
   buildFormPlanRequest,
@@ -81,6 +81,7 @@ export default function PlanScreen() {
     typeof navigator !== 'undefined' ? navigator.onLine === false : false
   );
   const [micDenied, setMicDenied] = useState(false);
+  const [audioUnavailable, setAudioUnavailable] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [userLocation, setUserLocation] = useState<LatLon>({ ...DEFAULT_CITY_LOCATION });
   const [weightsOpen, setWeightsOpen] = useState(false);
@@ -145,12 +146,16 @@ export default function PlanScreen() {
       }
 
       try {
-        const mic = await Audio.getPermissionsAsync();
-        if (active && mic.status === 'denied') {
-          setMicDenied(true);
+        const mic = await getMicPermissionStatus();
+        if (active) {
+          if (!mic.available) {
+            setAudioUnavailable(true);
+          } else if (mic.status === 'denied') {
+            setMicDenied(true);
+          }
         }
       } catch {
-        // Keep mic enabled on web fallback
+        // Keep mic enabled on fallback
       }
     }
     void detectLocationAndMic();
@@ -706,8 +711,20 @@ export default function PlanScreen() {
                 <>
                   {clarifyQuestion ? <ClarifyBubble question={clarifyQuestion} /> : null}
 
+                  {audioUnavailable ? (
+                    <Text
+                      testID="plan-voice-device-unavailable"
+                      style={[
+                        theme.typography.label,
+                        { color: theme.colors.textMuted, textAlign: 'center' },
+                      ]}
+                    >
+                      {t('plan.voiceDeviceUnavailable')}
+                    </Text>
+                  ) : null}
+
                   <VoiceButton
-                    disabled={isOffline || voiceDisabled}
+                    disabled={isOffline || voiceDisabled || audioUnavailable}
                     onRecordingStateChange={setIsRecording}
                     onRecorded={(formData) => void handleVoiceUploadAndPlan(formData)}
                     onError={(msg) => setFormValidation(msg)}

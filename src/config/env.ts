@@ -17,9 +17,7 @@ function readBoolean(value: unknown, fallback: boolean): boolean {
 
 export const env: AppEnv = {
   API_BASE_URL: String(extra.API_BASE_URL ?? process.env.API_BASE_URL ?? 'https://api.example.invalid'),
-  MAP_STYLE_URL: String(
-    extra.MAP_STYLE_URL ?? process.env.MAP_STYLE_URL ?? 'https://demotiles.maplibre.org/style.json'
-  ),
+  MAP_STYLE_URL: String(extra.MAP_STYLE_URL ?? process.env.MAP_STYLE_URL ?? ''),
   SENTRY_DSN: String(extra.SENTRY_DSN ?? process.env.SENTRY_DSN ?? ''),
   USE_MOCK: readBoolean(extra.USE_MOCK ?? process.env.USE_MOCK, true),
 };

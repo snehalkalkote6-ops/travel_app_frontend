@@ -133,7 +133,7 @@ export default function RouteDetailScreen() {
                   p90: Math.round(metrics.time_min_p90),
                 })}
               </Text>
-              {delayIsEstimate ? <EstimateTag /> : null}
+              {delayIsEstimate ? <EstimateTag testID="route-delay-estimate-tag" /> : null}
             </View>
 
             <View style={styles.rowInline}>
@@ -141,7 +141,7 @@ export default function RouteDetailScreen() {
                 {t('routeDetail.costTotal')}:{' '}
                 {formatInr(metrics.total_cost_inr, metrics.cost_is_estimate, language)}
               </Text>
-              {fareIsEstimate ? <EstimateTag /> : null}
+              {fareIsEstimate ? <EstimateTag testID="route-fare-estimate-tag" /> : null}
             </View>
 
             {metrics.cost_breakdown ? (
@@ -172,7 +172,7 @@ export default function RouteDetailScreen() {
               <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
                 {t('results.seatChance', { pct: formatProbabilityPct(metrics.seat_chance) })}
               </Text>
-              <EstimateTag />
+              <EstimateTag testID="route-seat-estimate-tag" />
             </View>
 
             <SafetyChip score={metrics.safety_score} factors={metrics.safety_factors} />
@@ -186,7 +186,7 @@ export default function RouteDetailScreen() {
                   <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
                     {t('results.onTime', { pct: formatProbabilityPct(metrics.p_on_time) })}
                   </Text>
-                  <EstimateTag />
+                  <EstimateTag testID="route-ontime-estimate-tag" />
                 </View>
               ) : lastResponse.latest_safe_departure ? (
                 <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
@@ -220,28 +220,36 @@ export default function RouteDetailScreen() {
               <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
                 {t('routeDetail.lastMileTitle')}
               </Text>
-              {lastMileSegments.map(({ title, segment }) => (
-                <View key={title} style={{ gap: 4 }}>
-                  <View style={styles.rowInline}>
-                    <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-                      {title}: {t(`modes.${segment.mode}`, { defaultValue: segment.mode })}
+              {lastMileSegments.map(({ title, segment }, idx) => {
+                const segmentIsEstimate =
+                  segment.is_estimate ||
+                  (segment.mode === 'auto' && segment.cost_inr !== undefined) ||
+                  (segment.mode === 'auto' && warnings.includes('traffic_unavailable'));
+                return (
+                  <View key={title} style={{ gap: 4 }}>
+                    <View style={styles.rowInline}>
+                      <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                        {title}: {t(`modes.${segment.mode}`, { defaultValue: segment.mode })}
+                      </Text>
+                      {segmentIsEstimate ? (
+                        <EstimateTag testID={`lastmile-estimate-tag-${idx}`} />
+                      ) : null}
+                    </View>
+                    <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                      {formatDistance(segment.distance_m)} ·{' '}
+                      {t('routeDetail.waitTime', { min: Math.round(segment.wait_min) })}
+                      {segment.auto_availability_prob !== undefined
+                        ? ` · ${t('routeDetail.autoAvail', {
+                            pct: formatProbabilityPct(segment.auto_availability_prob),
+                          })}`
+                        : ''}
+                      {segment.cost_inr !== undefined
+                        ? ` · ${formatInr(segment.cost_inr, segmentIsEstimate, language)}`
+                        : ''}
                     </Text>
-                    {segment.is_estimate ? <EstimateTag /> : null}
                   </View>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-                    {formatDistance(segment.distance_m)} ·{' '}
-                    {t('routeDetail.waitTime', { min: Math.round(segment.wait_min) })}
-                    {segment.auto_availability_prob !== undefined
-                      ? ` · ${t('routeDetail.autoAvail', {
-                          pct: formatProbabilityPct(segment.auto_availability_prob),
-                        })}`
-                      : ''}
-                    {segment.cost_inr !== undefined
-                      ? ` · ${formatInr(segment.cost_inr, segment.is_estimate, language)}`
-                      : ''}
-                  </Text>
-                </View>
-              ))}
+                );
+              })}
             </View>
           ) : null}
 

@@ -151,6 +151,7 @@
     "voiceMicDeniedBody": "Enable microphone permission in Settings to use Voice mode.",
     "openSettings": "Open settings",
     "voiceWebUnavailable": "Voice recording is unavailable in this browser.",
+    "voiceDeviceUnavailable": "Voice is not available on this device.",
     "voiceSampleFallback": "Send sample voice query (demo)",
     "voiceRecordFailed": "Could not record audio. Please try again.",
     "transcriptEchoLabel": "Heard transcript (edit to correct)",

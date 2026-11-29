@@ -9,7 +9,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     ...config.extra,
     API_BASE_URL: process.env.API_BASE_URL ?? 'https://api.example.invalid',
-    MAP_STYLE_URL: process.env.MAP_STYLE_URL ?? 'https://demotiles.maplibre.org/style.json',
+    MAP_STYLE_URL: process.env.MAP_STYLE_URL ?? '',
     SENTRY_DSN: process.env.SENTRY_DSN ?? '',
     USE_MOCK: (process.env.USE_MOCK ?? 'true').toLowerCase() !== 'false',
     // TODO(FCM-KEYS): Expose FCM_SENDER_ID / EAS_PROJECT_ID here once provisioned.

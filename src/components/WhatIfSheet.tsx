@@ -190,7 +190,9 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
           <Text style={[theme.typography.body, { color: theme.colors.text }]}>
             {formatDurationMin(activeItem.time_min)}
           </Text>
-          {warnings.includes('delay_is_estimate') ? <EstimateTag /> : null}
+          {warnings.includes('delay_is_estimate') || warnings.includes('traffic_unavailable') ? (
+            <EstimateTag testID="whatif-delay-estimate-tag" />
+          ) : null}
           <Text style={[theme.typography.body, { color: theme.colors.primary }]}>
             {formatInr(
               activeItem.cost_inr,
@@ -198,7 +200,9 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
               language
             )}
           </Text>
-          {warnings.includes('fare_is_estimate') ? <EstimateTag /> : null}
+          {warnings.includes('fare_is_estimate') ? (
+            <EstimateTag testID="whatif-fare-estimate-tag" />
+          ) : null}
         </View>
 
         <View style={styles.rowInline}>
@@ -211,7 +215,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
               <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
                 {t('results.onTime', { pct: formatProbabilityPct(activeItem.p_on_time) })}
               </Text>
-              <EstimateTag />
+              <EstimateTag testID="whatif-ontime-estimate-tag" />
             </View>
           ) : null}
         </View>

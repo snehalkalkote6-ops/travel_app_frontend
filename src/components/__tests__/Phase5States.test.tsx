@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
 import Ajv from 'ajv';
-import { Audio } from 'expo-av';
+import * as ExpoAudio from 'expo-audio';
 import { router } from 'expo-router';
 import React from 'react';
 import { Linking } from 'react-native';
@@ -85,7 +85,9 @@ describe('Phase 5: Chat, Voice, Clarify, Warnings, S09 Next-bus & S10 What-if', 
       loadingStage: 'idle',
       errorMessage: null,
     });
-    (Audio.getPermissionsAsync as jest.Mock).mockResolvedValue({ status: 'granted' });
+    (ExpoAudio.getRecordingPermissionsAsync as jest.Mock).mockResolvedValue({
+      status: 'granted',
+    });
     (router.push as jest.Mock).mockClear();
     (router.replace as jest.Mock).mockClear();
   });
@@ -192,7 +194,9 @@ describe('Phase 5: Chat, Voice, Clarify, Warnings, S09 Next-bus & S10 What-if', 
   });
 
   it('S05 Voice: disables Voice tab with settings link when microphone is denied', async () => {
-    (Audio.getPermissionsAsync as jest.Mock).mockResolvedValueOnce({ status: 'denied' });
+    (ExpoAudio.getRecordingPermissionsAsync as jest.Mock).mockResolvedValueOnce({
+      status: 'denied',
+    });
     const settingsSpy = jest.spyOn(Linking, 'openSettings').mockResolvedValueOnce();
     usePlanStore.setState({ inputMode: 'voice' });
 
@@ -204,6 +208,20 @@ describe('Phase 5: Chat, Voice, Clarify, Warnings, S09 Next-bus & S10 What-if', 
     expect(getByTestId('plan-tab-voice').props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(getByText('Open settings'));
     expect(settingsSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('S05 Voice: shows friendly disabled state instead of crashing when expo-audio native module is missing', async () => {
+    (ExpoAudio.getRecordingPermissionsAsync as jest.Mock).mockRejectedValueOnce(
+      new Error("Cannot find native module 'ExpoAudio'")
+    );
+    usePlanStore.setState({ inputMode: 'voice' });
+
+    const { getByTestId, getByText } = await render(withQueryClient(<PlanScreen />));
+
+    await waitFor(() => {
+      expect(getByTestId('plan-voice-device-unavailable')).toBeTruthy();
+    });
+    expect(getByText('Voice is not available on this device.')).toBeTruthy();
   });
 
   it('S05 Error handling: 429 shows rate-limit message; status=error shows Retry (same request_id) & Use sliders', async () => {
