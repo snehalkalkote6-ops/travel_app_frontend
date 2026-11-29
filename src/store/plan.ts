@@ -49,6 +49,7 @@ export interface PlanState {
   setLoadingStage: (stage: PlanLoadingStage) => void;
   setErrorMessage: (message: string | null) => void;
   setLastResponse: (response: PlanResponse) => Promise<void>;
+  resetPlanState: () => Promise<void>;
 }
 
 export const usePlanStore = create<PlanState>((set, get) => ({
@@ -125,5 +126,27 @@ export const usePlanStore = create<PlanState>((set, get) => ({
         : {}),
     }));
     await storage.setJson(LAST_PLAN_KEY, lastResponse);
+  },
+
+  resetPlanState: async () => {
+    await Promise.all([
+      storage.removeItem(LAST_PLAN_KEY),
+      storage.removeItem(RECENT_PLACES_KEY),
+    ]);
+    set({
+      requestId: generateRequestId(),
+      inputMode: 'form',
+      origin: null,
+      destination: null,
+      constraints: {},
+      recentPlaces: [],
+      slidersModified: false,
+      selectedJourneyId: null,
+      lastResponse: null,
+      clarifyQuestion: null,
+      transcriptEcho: null,
+      loadingStage: 'idle',
+      errorMessage: null,
+    });
   },
 }));

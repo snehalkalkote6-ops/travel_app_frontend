@@ -77,7 +77,14 @@ export function formatIstTime(isoString: string, lang: Language = 'en'): string 
   }
 }
 
-export function formatDurationMin(minutes: number): string {
+export function formatDurationMin(minutes: number, lang: Language = 'en'): string {
   const rounded = Math.max(0, Math.round(minutes));
-  return `${rounded} min`;
+  try {
+    const formatted = new Intl.NumberFormat(LOCALE_MAP[lang], {
+      maximumFractionDigits: 0,
+    }).format(rounded);
+    return `${formatted} min`;
+  } catch {
+    return `${rounded} min`;
+  }
 }

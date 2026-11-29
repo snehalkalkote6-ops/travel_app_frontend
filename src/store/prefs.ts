@@ -4,15 +4,26 @@ import type { ConfigResponse, Language, Preferences, Weights } from '@/types';
 import { storage } from '@/utils/storage';
 import { DEFAULT_WEIGHTS, adjustWeight, normaliseWeights, type WeightKey } from '@/utils/weights';
 
-const PREFS_KEY = 'user.preferences';
+export const PREFS_KEY = 'user.preferences';
+export const LOCAL_SETTINGS_KEY = 'user.settings.local';
 
 export type NightModePref = 'auto' | 'on' | 'off';
+export type DistanceUnitPref = 'auto_km_m' | 'metres_only';
+
+interface LocalSettings {
+  voiceReplies?: boolean;
+  units?: DistanceUnitPref;
+  notificationsEnabled?: boolean;
+}
 
 export interface PrefsState {
   language: Language;
   weights: Weights;
   maxWalkM: number;
   nightMode: NightModePref;
+  voiceReplies: boolean;
+  units: DistanceUnitPref;
+  notificationsEnabled: boolean;
   hasSavedPrefs: boolean;
   isHydrated: boolean;
   config: ConfigResponse | null;
@@ -22,8 +33,12 @@ export interface PrefsState {
   updateSliderWeight: (key: WeightKey, value: number) => void;
   setMaxWalkM: (maxWalkM: number) => void;
   setNightMode: (nightMode: NightModePref) => void;
+  setVoiceReplies: (enabled: boolean) => Promise<void>;
+  setUnits: (units: DistanceUnitPref) => Promise<void>;
+  setNotificationsEnabled: (enabled: boolean) => Promise<void>;
   applyConfig: (config: ConfigResponse) => void;
   applyRemotePreferences: (prefs: Preferences) => Promise<void>;
+  resetPrefs: () => Promise<void>;
   toPreferencesPayload: () => Preferences;
 }
 
@@ -32,24 +47,35 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
   weights: { ...DEFAULT_WEIGHTS },
   maxWalkM: 800,
   nightMode: 'auto',
+  voiceReplies: true,
+  units: 'auto_km_m',
+  notificationsEnabled: true,
   hasSavedPrefs: false,
   isHydrated: false,
   config: null,
 
   hydrate: async () => {
-    const saved = await storage.getJson<Partial<Preferences>>(PREFS_KEY);
-    if (!saved) {
-      set({ isHydrated: true });
-      return;
+    const [saved, localSettings] = await Promise.all([
+      storage.getJson<Partial<Preferences>>(PREFS_KEY),
+      storage.getJson<LocalSettings>(LOCAL_SETTINGS_KEY),
+    ]);
+    const language = saved?.language ?? 'en';
+    if (saved) {
+      await changeAppLanguage(language);
     }
-    const language = saved.language ?? 'en';
-    await changeAppLanguage(language);
     set({
-      language,
-      weights: saved.weights ? normaliseWeights(saved.weights) : { ...DEFAULT_WEIGHTS },
-      maxWalkM: saved.max_walk_m ?? 800,
-      nightMode: saved.night_mode ?? 'auto',
-      hasSavedPrefs: true,
+      ...(saved
+        ? {
+            language,
+            weights: saved.weights ? normaliseWeights(saved.weights) : { ...DEFAULT_WEIGHTS },
+            maxWalkM: saved.max_walk_m ?? 800,
+            nightMode: saved.night_mode ?? 'auto',
+            hasSavedPrefs: true,
+          }
+        : {}),
+      voiceReplies: localSettings?.voiceReplies ?? true,
+      units: localSettings?.units ?? 'auto_km_m',
+      notificationsEnabled: localSettings?.notificationsEnabled ?? true,
       isHydrated: true,
     });
   },
@@ -72,6 +98,36 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
 
   setNightMode: (nightMode) => set({ nightMode }),
 
+  setVoiceReplies: async (voiceReplies) => {
+    set({ voiceReplies });
+    const state = get();
+    await storage.setJson(LOCAL_SETTINGS_KEY, {
+      voiceReplies: state.voiceReplies,
+      units: state.units,
+      notificationsEnabled: state.notificationsEnabled,
+    });
+  },
+
+  setUnits: async (units) => {
+    set({ units });
+    const state = get();
+    await storage.setJson(LOCAL_SETTINGS_KEY, {
+      voiceReplies: state.voiceReplies,
+      units: state.units,
+      notificationsEnabled: state.notificationsEnabled,
+    });
+  },
+
+  setNotificationsEnabled: async (notificationsEnabled) => {
+    set({ notificationsEnabled });
+    const state = get();
+    await storage.setJson(LOCAL_SETTINGS_KEY, {
+      voiceReplies: state.voiceReplies,
+      units: state.units,
+      notificationsEnabled: state.notificationsEnabled,
+    });
+  },
+
   applyConfig: (config) => {
     set((state) => ({
       config,
@@ -93,6 +149,24 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
       hasSavedPrefs: true,
     });
     await storage.setJson(PREFS_KEY, normalised);
+  },
+
+  resetPrefs: async () => {
+    await Promise.all([
+      storage.removeItem(PREFS_KEY),
+      storage.removeItem(LOCAL_SETTINGS_KEY),
+      changeAppLanguage('en'),
+    ]);
+    set({
+      language: 'en',
+      weights: { ...DEFAULT_WEIGHTS },
+      maxWalkM: 800,
+      nightMode: 'auto',
+      voiceReplies: true,
+      units: 'auto_km_m',
+      notificationsEnabled: true,
+      hasSavedPrefs: false,
+    });
   },
 
   toPreferencesPayload: () => {

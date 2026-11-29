@@ -20,18 +20,40 @@ export function formatInr(amount: number, isEstimate = false, lang: Language = '
   return `${isEstimate ? '~' : ''}Rs ${formatted}`;
 }
 
-export function formatDistance(metres: number): string {
+export function formatDistance(
+  metres: number,
+  options?: { units?: 'auto_km_m' | 'metres_only'; lang?: Language }
+): string {
   const m = Math.max(0, Math.round(metres));
-  if (m >= 1000) {
+  const lang = options?.lang ?? 'en';
+  const units = options?.units ?? 'auto_km_m';
+  const fmt = (val: number, maxFrac = 0) => {
+    try {
+      return new Intl.NumberFormat(LOCALE_MAP[lang], {
+        maximumFractionDigits: maxFrac,
+      }).format(val);
+    } catch {
+      return String(val);
+    }
+  };
+  if (units !== 'metres_only' && m >= 1000) {
     const km = Math.round((m / 1000) * 10) / 10;
-    return `${km} km`;
+    return `${fmt(km, 1)} km`;
   }
-  return `${m} m`;
+  return `${fmt(m)} m`;
 }
 
-export function formatProbabilityPct(prob: number): string {
+export function formatProbabilityPct(prob: number, lang: Language = 'en'): string {
   const clamped = Math.max(0, Math.min(1, prob));
-  return `${Math.round(clamped * 100)}%`;
+  const pct = Math.round(clamped * 100);
+  try {
+    const formatted = new Intl.NumberFormat(LOCALE_MAP[lang], {
+      maximumFractionDigits: 0,
+    }).format(pct);
+    return `${formatted}%`;
+  } catch {
+    return `${pct}%`;
+  }
 }
 
 const KNOWN_REASON_KEYS = new Set([

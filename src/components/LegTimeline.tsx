@@ -1,23 +1,48 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
+import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
-import type { Language, Leg } from '@/types';
+import type { BookingDetail, Language, Leg } from '@/types';
 import { formatDistance, formatInr } from '@/utils/format';
 import { formatDurationMin, formatIstTime } from '@/utils/time';
 import { CrowdBadge } from './CrowdBadge';
 import { EstimateTag } from './EstimateTag';
 
+export type TimelineLeg = Omit<Partial<Leg>, 'mode'> &
+  Pick<NonNullable<BookingDetail['legs']>[number], 'mode' | 'depart_time' | 'arrive_time'>;
+
 export interface LegTimelineProps {
-  legs: Leg[];
+  legs: TimelineLeg[];
   language?: Language;
   warnings?: string[];
+  highlightCurrentByTime?: boolean;
+  nowDate?: Date;
 }
 
-export function LegTimeline({ legs, language = 'en', warnings = [] }: LegTimelineProps) {
+export function isLegCurrentAtTime(
+  leg: Pick<TimelineLeg, 'depart_time' | 'arrive_time'>,
+  now: Date
+): boolean {
+  const departMs = Date.parse(leg.depart_time);
+  const arriveMs = Date.parse(leg.arrive_time);
+  const nowMs = now.getTime();
+  if (Number.isNaN(departMs) || Number.isNaN(arriveMs)) return false;
+  return nowMs >= departMs && nowMs <= arriveMs;
+}
+
+export function LegTimeline({
+  legs,
+  language = 'en',
+  warnings = [],
+  highlightCurrentByTime = false,
+  nowDate,
+}: LegTimelineProps) {
   const { t } = useTranslation();
   const theme = useAppTheme();
+  const units = usePrefsStore((s) => s.units);
   const trafficUnavailable = warnings.includes('traffic_unavailable');
+  const referenceNow = nowDate ?? new Date();
 
   return (
     <View style={{ gap: theme.spacing.sm }} testID="leg-timeline">
@@ -28,29 +53,51 @@ export function LegTimeline({ legs, language = 'en', warnings = [] }: LegTimelin
         const toLabel = leg.to_stop_name ?? leg.to_stop_id;
         const isRoadEtaEstimate =
           trafficUnavailable && (leg.mode === 'auto' || leg.mode === 'cab');
+        const isCurrent = highlightCurrentByTime && isLegCurrentAtTime(leg, referenceNow);
 
         return (
           <View
             key={`${leg.mode}-${leg.depart_time}-${index}`}
+            testID={isCurrent ? `current-leg-${index}` : `timeline-leg-${index}`}
             style={[
               styles.card,
               {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
+                backgroundColor: isCurrent ? theme.colors.surfaceElevated : theme.colors.surface,
+                borderColor: isCurrent ? theme.colors.primary : theme.colors.border,
+                borderWidth: isCurrent ? 2 : 1,
                 borderRadius: theme.radii.md,
                 padding: theme.spacing.md,
               },
             ]}
           >
             <View style={styles.topRow}>
-              <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-                {modeLabel}
-                {routeSuffix}
-              </Text>
-              <View style={styles.topRight}>
-                <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-                  {formatDurationMin(leg.duration_min)}
+              <View style={styles.topLeft}>
+                <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                  {modeLabel}
+                  {routeSuffix}
                 </Text>
+                {isCurrent ? (
+                  <View
+                    style={[
+                      styles.currentBadge,
+                      {
+                        backgroundColor: theme.colors.primary,
+                        borderRadius: theme.radii.sm,
+                      },
+                    ]}
+                  >
+                    <Text style={[theme.typography.caption, { color: theme.colors.primaryText }]}>
+                      {t('activeTrip.currentLeg')}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <View style={styles.topRight}>
+                {leg.duration_min !== undefined ? (
+                  <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                    {formatDurationMin(leg.duration_min, language)}
+                  </Text>
+                ) : null}
                 {isRoadEtaEstimate ? <EstimateTag /> : null}
               </View>
             </View>
@@ -61,7 +108,7 @@ export function LegTimeline({ legs, language = 'en', warnings = [] }: LegTimelin
 
             {fromLabel || toLabel ? (
               <Text style={[theme.typography.body, { color: theme.colors.text }]}>
-                {fromLabel ?? '—'} → {toLabel ?? '—'}
+                {toLabel ? `${fromLabel ?? '—'} → ${toLabel}` : fromLabel}
               </Text>
             ) : null}
 
@@ -73,7 +120,7 @@ export function LegTimeline({ legs, language = 'en', warnings = [] }: LegTimelin
               ) : null}
               {leg.distance_m !== undefined ? (
                 <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-                  {formatDistance(leg.distance_m)}
+                  {formatDistance(leg.distance_m, { units, lang: language })}
                 </Text>
               ) : null}
               {leg.cost_inr !== undefined ? (
@@ -92,13 +139,24 @@ export function LegTimeline({ legs, language = 'en', warnings = [] }: LegTimelin
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
     gap: 4,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  topLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  currentBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
   topRight: {
     flexDirection: 'row',
