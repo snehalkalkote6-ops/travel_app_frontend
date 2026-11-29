@@ -1,3 +1,19 @@
+# Quick start
+Frontend for our Travel Decision Agent project is on GitHub:
+https://github.com/YOUR-USERNAME/travel-decision-agent-frontend
+
+To run it:
+1. Install Node.js (version 20 or newer) from nodejs.org, and Git.
+2. Open a terminal and run:
+   git clone https://github.com/YOUR-USERNAME/travel-decision-agent-frontend.git
+   cd travel-decision-agent-frontend
+   npm install
+   copy .env.example .env      (Mac/Linux: cp .env.example .env)
+   npx expo start --web
+3. The app opens in your browser. Login with any phone number and any 6-digit OTP (demo, e.g. 123456).
+On a phone: install Expo Go, run "npx expo start" instead, and scan the QR code (phone and PC on the same Wi-Fi).
+
+It runs on mock data, so no backend is needed yet. Backend developer: read the "HANDOVER" section in README.md.
 # Travel Decision Agent (Frontend)
 
 Frontend-only mobile + web app built with Expo (React Native + TypeScript) and `expo-router`, following [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md).
