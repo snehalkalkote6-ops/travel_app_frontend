@@ -1,89 +1,41 @@
-# Quick start
-Frontend for our Travel Decision Agent project is on GitHub:
-https://github.com/YOUR-USERNAME/travel-decision-agent-frontend
-
-To run it:
-1. Install Node.js (version 20 or newer) from nodejs.org, and Git.
-2. Open a terminal and run:
-   git clone https://github.com/YOUR-USERNAME/travel-decision-agent-frontend.git
-   cd travel-decision-agent-frontend
-   npm install
-   copy .env.example .env      (Mac/Linux: cp .env.example .env)
-   npx expo start --web
-3. The app opens in your browser. Login with any phone number and any 6-digit OTP (demo, e.g. 123456).
-On a phone: install Expo Go, run "npx expo start" instead, and scan the QR code (phone and PC on the same Wi-Fi).
-
-It runs on mock data, so no backend is needed yet. Backend developer: read the "HANDOVER" section in README.md.
 # Travel Decision Agent (Frontend)
 
-Frontend-only mobile + web app built with Expo (React Native + TypeScript) and `expo-router`, following [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md).
+Frontend app (Expo + React Native + TypeScript) for the AI Multimodal Travel Decision Agent: Pune, Mumbai, Nashik. It runs on **mock data**, so no backend is needed yet.
 
-## Prerequisites
+## Quick start
 
-- Node.js 20+ and npm
-- Expo Go app on Android/iOS (for phone testing) or a modern browser (for web)
-
-## Install
+1. Install **Node.js 20 or newer** (nodejs.org) and **Git**.
+2. Open a terminal and run:
 
 ```bash
+git clone https://github.com/snehalkalkote6-ops/REPO-NAME.git
+cd REPO-NAME
 npm install
-# macOS / Linux:
-cp .env.example .env
-# Windows (Command Prompt / PowerShell):
+```
+
+3. Create your settings file:
+
+```bash
+# Windows
 copy .env.example .env
+
+# Mac / Linux
+cp .env.example .env
 ```
 
-`npm install` runs the `postinstall` script (`scripts/copy-maplibre-worker.mjs`), which copies the pinned `maplibre-gl` (`6.20.0`) Web Worker into `public/maplibre-gl-worker.mjs` for Expo Web.
-
-## Generate Types from Contracts
-
-Place the backend team's JSON Schema files in `contracts/agents/*.json` (placeholder schemas are currently provided) and run:
+4. Start the app in your browser:
 
 ```bash
-npm run gen:types
+npx expo start --web
 ```
 
-This generates TypeScript types in `src/types/`.
+5. Login with any phone number and any 6-digit OTP (demo, for example `123456`).
 
-## Run the App
+**On a phone:** install the Expo Go app, run `npx expo start`, and scan the QR code. The phone and the computer must be on the same Wi-Fi.
 
-### Mock mode (default)
+**Backend developer:** read the "HANDOVER" section below.
 
-`.env.example` sets `USE_MOCK=true`, which routes API requests through `mocks/handlers.ts` using the JSON fixtures in `mocks/fixtures/`.
-
-- **Web:**
-  ```bash
-  npx expo start --web
-  ```
-- **Phone (Expo Go):**
-  ```bash
-  npx expo start
-  ```
-  Scan the QR code with Expo Go.
-
-### Switching between Mock and Real Backend
-
-1. Copy `.env.example` to `.env` (if you haven't already).
-2. Set `USE_MOCK=false` and `API_BASE_URL=https://your-backend-host` in `.env`.
-3. Restart Expo (`npx expo start -c`).
-
-`app.config.ts` reads `API_BASE_URL`, `MAP_STYLE_URL`, `SENTRY_DSN`, and `USE_MOCK` from the environment and exposes them via `src/config/env.ts`.
-
-## Tests & Typecheck
-
-```bash
-npm run gen:types
-npm run typecheck
-npm test
-```
-
-## Project Docs
-
-- [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md) — Single source of truth
-- [docs/PLAN.md](docs/PLAN.md) — Phase-by-phase build plan
-- [PROGRESS.md](PROGRESS.md) — Screen, component, checklist, and open-item tracker
-- [contracts/README.md](contracts/README.md) — Placeholder contracts notice
-- [e2e/README.md](e2e/README.md) — Maestro E2E flows (Flow A & full Section 4 walkthrough)
+---
 
 ---
 
