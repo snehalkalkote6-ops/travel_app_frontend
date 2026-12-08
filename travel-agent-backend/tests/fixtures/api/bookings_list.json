@@ -1,0 +1,46 @@
+{
+  "bookings": [
+    {
+      "booking_id": "b_5531",
+      "status": "confirmed",
+      "is_demo": true,
+      "request_id": "r_8f21",
+      "journey_id": "j_001",
+      "route_summary": "Walk 350 m > Bus 125 > Walk 120 m",
+      "depart": "2026-11-10T08:05:00+05:30",
+      "arrive": "2026-11-10T08:50:00+05:30",
+      "total_cost_inr": 35,
+      "passengers": 1,
+      "has_feedback": false,
+      "created_at": "2026-11-10T08:06:00+05:30"
+    },
+    {
+      "booking_id": "b_5102",
+      "status": "completed",
+      "is_demo": true,
+      "request_id": "r_7c3e",
+      "journey_id": "j_014",
+      "route_summary": "Walk 200 m > Bus 110 > Auto 1.1 km",
+      "depart": "2026-11-09T17:40:00+05:30",
+      "arrive": "2026-11-09T18:41:00+05:30",
+      "total_cost_inr": 60,
+      "passengers": 1,
+      "has_feedback": false,
+      "created_at": "2026-11-09T17:31:00+05:30"
+    },
+    {
+      "booking_id": "b_4988",
+      "status": "completed",
+      "is_demo": true,
+      "request_id": "r_51aa",
+      "journey_id": "j_003",
+      "route_summary": "Walk 200 m > Bus 110 > Bus 5 > Walk 120 m",
+      "depart": "2026-11-07T08:05:00+05:30",
+      "arrive": "2026-11-07T08:59:00+05:30",
+      "total_cost_inr": 25,
+      "passengers": 2,
+      "has_feedback": true,
+      "created_at": "2026-11-07T07:58:00+05:30"
+    }
+  ]
+}

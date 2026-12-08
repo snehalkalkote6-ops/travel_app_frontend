@@ -1,0 +1,17 @@
+{
+  "request_id": "r_8f21",
+  "user_id": "u_102",
+  "input_type": "text",
+  "text": "I have Rs 100, need to reach college by 9 AM, and don't want to walk much",
+  "audio_url": null,
+  "language_hint": "en",
+  "user_location": {
+    "lat": 18.5913,
+    "lon": 73.7389
+  },
+  "now": "2026-11-10T08:05:00+05:30",
+  "ui_overrides": {
+    "weights": null,
+    "night_mode": false
+  }
+}

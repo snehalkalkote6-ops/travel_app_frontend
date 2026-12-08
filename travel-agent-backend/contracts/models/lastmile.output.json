@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/lastmile.output.json",
+  "title": "Last-mile availability model - output (POST /predict/lastmile)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "wait_p50_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "wait_p90_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "availability_prob": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "model_version": {
+            "type": "string",
+            "description": "e.g. crowd-v0.1.0-rules; rules name when falling back"
+          }
+        },
+        "required": [
+          "wait_p50_min",
+          "wait_p90_min",
+          "availability_prob",
+          "model_version"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": true
+}

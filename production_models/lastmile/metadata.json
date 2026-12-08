@@ -1,0 +1,19 @@
+{
+  "model_name": "lastmile",
+  "version": "lastmile-v0.2.0-lgbm",
+  "algorithm": "RandomForest + LightGBM Quantile (p50, p90) + Availability Classifier",
+  "inputs": [
+    "city",
+    "lat",
+    "lon",
+    "mode",
+    "time",
+    "nearest_auto_stand_m"
+  ],
+  "outputs": [
+    "wait_p50_min",
+    "wait_p90_min",
+    "availability_prob"
+  ],
+  "file": "model.joblib"
+}

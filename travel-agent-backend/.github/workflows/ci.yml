@@ -1,0 +1,104 @@
+# CI (Backend Guide section 14): ruff, mypy, contracts, pytest with Postgres/PostGIS and Redis,
+# then build the Docker image. Runs on every push and pull request.
+#
+# pytest is the default run, so `live` tests (real Gemini / gTTS) are excluded by pyproject.toml.
+# There is no OpenTripPlanner here: tests that need the real OTP skip themselves ("OTP not
+# reachable"); everything else uses the OTP fakes in tests/otp_fakes.py.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: travel
+          POSTGRES_PASSWORD: travel
+          POSTGRES_DB: travel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U travel -d travel"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+
+    # The app's defaults (app/core/config.py) already point at localhost:5432 / 6379; spelled out
+    # here so the CI setup is readable. No .env and no secrets in CI.
+    env:
+      DATABASE_URL: postgresql+asyncpg://travel:travel@localhost:5432/travel
+      REDIS_URL: redis://localhost:6379/0
+      OTP_URL: http://localhost:8080 # nothing listens: OTP tests skip
+      APP_ENV: dev
+      DEMO_MODE: "true"
+      # test-only value, not a secret: long enough that PyJWT does not warn about the key length
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: ruff check
+        run: python -m ruff check --output-format=github .
+
+      - name: ruff format --check
+        run: python -m ruff format --check .
+
+      - name: mypy
+        run: python -m mypy app scripts tests deploy
+
+      - name: Contracts up to date
+        run: python scripts/export_schemas.py --check
+
+      - name: Migrate and seed the database
+        run: |
+          python -m alembic upgrade head
+          python scripts/seed_db.py
+
+      - name: pytest (offline; live tests excluded) with coverage
+        run: >-
+          python -m pytest -q -rs
+          --cov=app --cov=scripts
+          --cov-report=term-missing:skip-covered
+          --cov-report=xml
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          python -m coverage report --format=markdown --skip-covered >> "$GITHUB_STEP_SUMMARY" || true
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid
+        run: docker compose -f docker-compose.yml config -q
+      - name: Build the image
+        run: docker build -f deploy/Dockerfile -t travel-agent-backend:ci .
+      - name: Image imports the app and runs as non-root
+        run: |
+          docker run --rm travel-agent-backend:ci sh -c \
+            'test "$(id -u)" != 0 && python -c "import app.main, deploy.ml_placeholder; print(\"ok\")"'

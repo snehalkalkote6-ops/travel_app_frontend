@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/delay.output.json",
+  "title": "Transit delay model - output (POST /predict/delay)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "delay_p50_min": {
+            "type": "number"
+          },
+          "delay_p90_min": {
+            "type": "number"
+          },
+          "p_on_time": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "model_version": {
+            "type": "string",
+            "description": "e.g. crowd-v0.1.0-rules; rules name when falling back"
+          }
+        },
+        "required": [
+          "delay_p50_min",
+          "delay_p90_min",
+          "p_on_time",
+          "model_version"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "city": "pune",
+      "vehicle": "auto",
+      "origin": {
+        "lat": 18.5913,
+        "lon": 73.7389
+      },
+      "destination": {
+        "lat": 18.5018,
+        "lon": 73.8636
+      },
+      "departure_time": "2026-11-10T08:45:00+05:30",
+      "distance_km": 17.4,
+      "api_eta_min": 41,
+      "weather": {
+        "rain_mm": 0.0,
+        "temp_c": 27
+      },
+      "is_holiday": false
+    },
+    {
+      "city": "pune",
+      "vehicle": "cab",
+      "origin": {
+        "lat": 18.5913,
+        "lon": 73.7389
+      },
+      "destination": {
+        "lat": 18.5018,
+        "lon": 73.8636
+      },
+      "departure_time": "2026-11-10T23:10:00+05:30",
+      "distance_km": 17.4,
+      "api_eta_min": null,
+      "weather": {
+        "rain_mm": 2.5,
+        "temp_c": 25
+      },
+      "is_holiday": true
+    }
+  ]
+}

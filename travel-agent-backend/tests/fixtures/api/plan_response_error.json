@@ -1,0 +1,21 @@
+{
+  "request_id": "r_e5f6a7b8",
+  "language": "en",
+  "status": "error",
+  "recommendations": [],
+  "removed": [],
+  "next_bus_advice": null,
+  "what_if": [],
+  "latest_safe_departure": null,
+  "explanation_text": null,
+  "audio_url": null,
+  "warnings": [
+    "traffic_unavailable"
+  ],
+  "latency_ms": 2104,
+  "clarification_question": null,
+  "error": {
+    "code": "routing_unavailable",
+    "message": "The route planner is not responding. Please retry in a moment."
+  }
+}

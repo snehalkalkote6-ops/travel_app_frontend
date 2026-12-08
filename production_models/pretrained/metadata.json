@@ -1,0 +1,18 @@
+{
+  "asr": {
+    "endpoint": "/asr",
+    "version": "asr-v0.1.0-whisper-indic"
+  },
+  "translation": {
+    "endpoint": "/translate",
+    "version": "translate-v0.1.0-indictrans2"
+  },
+  "tts": {
+    "endpoint": "/tts",
+    "version": "tts-v0.1.0-indic-fastpitch"
+  },
+  "llm_extract": {
+    "endpoint": "/llm/extract",
+    "version": "llm-v0.1.0-structured-extract"
+  }
+}

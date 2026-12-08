@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "city": "pune",
+      "mode": "bus",
+      "route_id": "PUN:125",
+      "trip_id": "PUN:125_0845_01",
+      "from_stop_id": "PUN:S_2231",
+      "to_stop_id": "PUN:S_3302",
+      "scheduled_departure": "2026-11-10T08:45:00+05:30",
+      "scheduled_travel_min": 38,
+      "slack_min": 10,
+      "weather": {
+        "rain_mm": 2.5,
+        "temp_c": 25
+      },
+      "is_holiday": false
+    },
+    {
+      "city": "pune",
+      "mode": "metro",
+      "route_id": "PUN:M_AQUA",
+      "trip_id": null,
+      "from_stop_id": "PUN:S_M01",
+      "to_stop_id": "PUN:S_M09",
+      "scheduled_departure": "2026-11-10T14:05:00+05:30",
+      "scheduled_travel_min": 22,
+      "slack_min": 30,
+      "weather": {
+        "rain_mm": 0.0,
+        "temp_c": 27
+      },
+      "is_holiday": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "audio_url": "http://localhost:8000/v1/voice/files/v_3f9a1c2b7d4e5f6a7b8c9d0e.wav?expires=1794713400&sig=5d2c8f1e9a7b3c4d6e0f1a2b3c4d5e6f",
+  "expires_at": "2026-11-11T08:00:00+05:30",
+  "format": "wav",
+  "duration_s": 4.2,
+  "size_bytes": 134444
+}

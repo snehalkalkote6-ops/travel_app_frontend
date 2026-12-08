@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "journey_id": {
+      "title": "Journey Id",
+      "type": "string"
+    },
+    "personalized_score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Personalized Score",
+      "type": "number"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "journey_id",
+    "personalized_score",
+    "model_version"
+  ],
+  "title": "RankModelOutputItem",
+  "type": "object"
+}

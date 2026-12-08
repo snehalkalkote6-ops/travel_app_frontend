@@ -1,0 +1,335 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PlanContract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "plan_request": {
+      "$ref": "#/definitions/PlanRequest"
+    },
+    "plan_response": {
+      "$ref": "#/definitions/PlanResponse"
+    }
+  },
+  "definitions": {
+    "Weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time", "cost", "safety", "crowd", "walk", "on_time"],
+      "properties": {
+        "time": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cost": { "type": "number", "minimum": 0, "maximum": 1 },
+        "safety": { "type": "number", "minimum": 0, "maximum": 1 },
+        "crowd": { "type": "number", "minimum": 0, "maximum": 1 },
+        "walk": { "type": "number", "minimum": 0, "maximum": 1 },
+        "on_time": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "LatLon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": { "type": "number" },
+        "lon": { "type": "number" }
+      }
+    },
+    "PlaceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "lat", "lon"],
+      "properties": {
+        "place_id": { "type": "string" },
+        "name": { "type": "string" },
+        "lat": { "type": "number" },
+        "lon": { "type": "number" }
+      }
+    },
+    "CrowdLevel": {
+      "type": "string",
+      "enum": ["Low", "Medium", "High"]
+    },
+    "Language": {
+      "type": "string",
+      "enum": ["en", "hi", "mr"]
+    },
+    "PlanRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "input_type", "language_hint", "user_location", "now"],
+      "properties": {
+        "request_id": { "type": "string", "pattern": "^r_[A-Za-z0-9]{8}$" },
+        "input_type": { "type": "string", "enum": ["text", "voice", "form"] },
+        "text": { "type": ["string", "null"] },
+        "audio_url": { "type": ["string", "null"] },
+        "language_hint": { "$ref": "#/definitions/Language" },
+        "user_location": { "$ref": "#/definitions/LatLon" },
+        "now": { "type": "string" },
+        "ui_overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "weights": { "$ref": "#/definitions/Weights" },
+            "night_mode": { "type": "string", "enum": ["auto", "on", "off"] }
+          }
+        },
+        "form": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["origin", "destination"],
+          "properties": {
+            "origin": { "$ref": "#/definitions/PlaceRef" },
+            "destination": { "$ref": "#/definitions/PlaceRef" },
+            "depart_after": { "type": ["string", "null"] },
+            "constraints": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max_cost_inr": { "type": "number", "minimum": 0 },
+                "arrive_by": { "type": "string" },
+                "max_walk_m": { "type": "integer", "minimum": 0 },
+                "min_p_on_time": { "type": "number", "minimum": 0, "maximum": 1 },
+                "modes_allowed": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Leg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "duration_min", "depart_time", "arrive_time"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["walk", "bus", "metro", "train", "auto", "cab"] },
+        "duration_min": { "type": "number", "minimum": 0 },
+        "distance_m": { "type": "number", "minimum": 0 },
+        "depart_time": { "type": "string" },
+        "arrive_time": { "type": "string" },
+        "stop_id": { "type": "string" },
+        "stop_name": { "type": "string" },
+        "from_stop_id": { "type": "string" },
+        "from_stop_name": { "type": "string" },
+        "to_stop_id": { "type": "string" },
+        "to_stop_name": { "type": "string" },
+        "lat": { "type": "number" },
+        "lon": { "type": "number" },
+        "route_id": { "type": "string" },
+        "route_short_name": { "type": "string" },
+        "stops_count": { "type": "integer", "minimum": 0 },
+        "polyline": { "type": "string" },
+        "cost_inr": { "type": "number", "minimum": 0 },
+        "crowd_level": { "$ref": "#/definitions/CrowdLevel" }
+      }
+    },
+    "LastMileSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "distance_m", "wait_min", "is_estimate"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["walk", "auto"] },
+        "distance_m": { "type": "number", "minimum": 0 },
+        "wait_min": { "type": "number", "minimum": 0 },
+        "auto_availability_prob": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cost_inr": { "type": "number", "minimum": 0 },
+        "is_estimate": { "type": "boolean" }
+      }
+    },
+    "Journey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["journey_id", "legs"],
+      "properties": {
+        "journey_id": { "type": "string" },
+        "legs": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Leg" }
+        },
+        "first_mile": {
+          "oneOf": [{ "$ref": "#/definitions/LastMileSegment" }, { "type": "null" }]
+        },
+        "last_mile": {
+          "oneOf": [{ "$ref": "#/definitions/LastMileSegment" }, { "type": "null" }]
+        }
+      }
+    },
+    "JourneyMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_min_p50",
+        "time_min_p90",
+        "total_cost_inr",
+        "cost_is_estimate",
+        "crowd_level",
+        "crowd_score",
+        "seat_chance",
+        "walk_m",
+        "safety_score",
+        "p_on_time",
+        "accessibility",
+        "model_versions"
+      ],
+      "properties": {
+        "time_min_p50": { "type": "number", "minimum": 0 },
+        "time_min_p90": { "type": "number", "minimum": 0 },
+        "total_cost_inr": { "type": "number", "minimum": 0 },
+        "cost_is_estimate": { "type": "boolean" },
+        "cost_breakdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "transit_inr": { "type": "number", "minimum": 0 },
+            "first_mile_inr": { "type": "number", "minimum": 0 },
+            "last_mile_inr": { "type": "number", "minimum": 0 }
+          }
+        },
+        "crowd_level": { "$ref": "#/definitions/CrowdLevel" },
+        "crowd_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "seat_chance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "walk_m": { "type": "number", "minimum": 0 },
+        "safety_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "safety_factors": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "p_on_time": { "type": "number", "minimum": 0, "maximum": 1 },
+        "accessibility": { "type": "string" },
+        "model_versions": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "Recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "score", "journey", "metrics", "reasons"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "score": { "type": "number" },
+        "journey": { "$ref": "#/definitions/Journey" },
+        "metrics": { "$ref": "#/definitions/JourneyMetrics" },
+        "reasons": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "RemovedJourney": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["journey_id", "reason"],
+      "properties": {
+        "journey_id": { "type": "string" },
+        "summary": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "NextBusOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route_id", "route_short_name", "stop_id", "arrives_in_min", "crowd_level", "seat_chance"],
+      "properties": {
+        "route_id": { "type": "string" },
+        "route_short_name": { "type": "string" },
+        "stop_id": { "type": "string" },
+        "stop_name": { "type": "string" },
+        "arrives_in_min": { "type": "number", "minimum": 0 },
+        "crowd_level": { "$ref": "#/definitions/CrowdLevel" },
+        "seat_chance": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "NextBusAdvice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reason_code", "buses"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["wait", "take_now"] },
+        "wait_min": { "type": "number", "minimum": 0 },
+        "reason_code": { "type": "string" },
+        "p_on_time_if_wait": { "type": "number", "minimum": 0, "maximum": 1 },
+        "buses": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/NextBusOption" }
+        }
+      }
+    },
+    "WhatIfOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenario", "depart_time", "time_min", "cost_inr", "crowd_level", "p_on_time"],
+      "properties": {
+        "scenario": { "type": "string", "enum": ["leave_now", "leave_plus_20", "peak", "after_peak"] },
+        "depart_time": { "type": "string" },
+        "time_min": { "type": "number", "minimum": 0 },
+        "cost_inr": { "type": "number", "minimum": 0 },
+        "crowd_level": { "$ref": "#/definitions/CrowdLevel" },
+        "p_on_time": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "PlanResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "language",
+        "status",
+        "recommendations",
+        "removed",
+        "next_bus_advice",
+        "what_if",
+        "latest_safe_departure",
+        "explanation_text",
+        "audio_url",
+        "warnings",
+        "latency_ms"
+      ],
+      "properties": {
+        "request_id": { "type": "string" },
+        "language": { "$ref": "#/definitions/Language" },
+        "status": { "type": "string", "enum": ["ok", "clarify", "error"] },
+        "recommendations": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Recommendation" }
+        },
+        "removed": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/RemovedJourney" }
+        },
+        "next_bus_advice": {
+          "oneOf": [{ "$ref": "#/definitions/NextBusAdvice" }, { "type": "null" }]
+        },
+        "what_if": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/WhatIfOption" }
+        },
+        "latest_safe_departure": { "type": ["string", "null"] },
+        "explanation_text": { "type": "string" },
+        "audio_url": { "type": ["string", "null"] },
+        "transcript": { "type": ["string", "null"] },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "latency_ms": { "type": "number", "minimum": 0 },
+        "clarification_question": { "type": ["string", "null"] },
+        "error_message": { "type": ["string", "null"] },
+        "parsed_constraints": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "max_cost_inr": { "type": "number", "minimum": 0 },
+            "arrive_by": { "type": "string" },
+            "max_walk_m": { "type": "integer", "minimum": 0 },
+            "depart_after": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
+

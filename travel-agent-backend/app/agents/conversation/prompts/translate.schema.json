@@ -1,0 +1,9 @@
+{
+  "title": "Translation",
+  "description": "The English translation of a Hindi or Marathi trip request, place names kept in their original script. app/agents/conversation/translate.py reads it.",
+  "type": "object",
+  "properties": {
+    "text": {"type": "string"}
+  },
+  "required": ["text"]
+}

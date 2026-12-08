@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/device_token_request.json",
+  "version": "1.5.0",
+  "additionalProperties": false,
+  "description": "PUT /v1/me/device-token: the phone's FCM registration token (push alerts).\n\nAnswers 204 without a body. One device per user: a new token replaces the old one.",
+  "properties": {
+    "token": {
+      "description": "FCM registration token",
+      "maxLength": 4096,
+      "minLength": 10,
+      "title": "Token",
+      "type": "string"
+    }
+  },
+  "required": [
+    "token"
+  ],
+  "title": "DeviceTokenIn",
+  "type": "object"
+}

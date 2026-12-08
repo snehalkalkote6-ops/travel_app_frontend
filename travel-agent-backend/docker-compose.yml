@@ -1,0 +1,161 @@
+# Backend stack (Backend Guide section 14): api, worker, postgres (PostGIS), redis, otp,
+# and ml-serving behind the optional `ml` profile.
+#
+#   docker compose up -d --build           everything except ml-serving (dev: also reads
+#                                          docker-compose.override.yml = source mounts + reload)
+#   docker compose --profile ml up -d      also the ML server on port 9000
+#   docker compose -f docker-compose.yml up -d --build    prod-like: code baked in, no reload
+#
+# Settings: every backend container reads .env (secrets never go in the image), then the
+# `environment:` block below replaces the addresses with the compose service names (postgres,
+# redis, otp, ml-serving). So the same .env keeps localhost for local Windows runs.
+#
+# Data never baked into the image, mounted as volumes instead:
+#   ./routing        GTFS, OSM extract, OTP graph   (otp, and api for scripts/seed_db.py)
+#   ./models_cache   model registry and model files (api, worker, ml-serving)
+#   ./voice_uploads  voice notes and TTS replies    (api writes, worker deletes after 24 h)
+#   ./exports        nightly CSVs for the ML person  (worker writes; rclone copies them to Drive)
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile
+  image: travel-agent-backend:latest
+  env_file:
+    - path: .env
+      required: false # a fresh clone still starts, with the defaults from app/core/config.py
+  environment:
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-travel}:${POSTGRES_PASSWORD:-travel}@postgres:5432/${POSTGRES_DB:-travel}
+    REDIS_URL: redis://redis:6379/0
+    OTP_URL: http://otp:8080
+    MODEL_BASE_URL: ${DOCKER_MODEL_BASE_URL:-http://ml-serving:9000}
+    REGISTRY_PATH: /app/models_cache/registry.json
+    VOICE_DIR: /app/voice_uploads
+    EXPORT_DIR: /app/exports/feedback
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-travel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-travel}
+      POSTGRES_DB: ${POSTGRES_DB:-travel}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  otp:
+    # OpenTripPlanner 2 (Backend Guide section 2, port 8080). ./routing is the graph folder; the
+    # image's entrypoint hard-codes /var/opentripplanner as OTP's base directory and appends any
+    # extra arguments, so the command below selects the mode:
+    #   build the graph once (writes routing/graph.obj):  docker compose run --rm --no-deps otp --build --save
+    #   serve the saved graph:                            docker compose up -d otp
+    # `latest` is a dev snapshot; a graph.obj only loads in the exact build that wrote it, so
+    # rebuild after any `docker compose pull`, or pin a release tag.
+    image: opentripplanner/opentripplanner:latest
+    environment:
+      JAVA_OPTS: -Xmx3G
+    command: ["--load"]
+    ports: ["8080:8080"]
+    volumes: ["./routing:/var/opentripplanner"]
+    deploy:
+      resources:
+        limits:
+          memory: 4g
+    healthcheck:
+      # the image has no curl; bash opens a TCP connection to the OTP port instead
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    # deploy/start-api.sh: alembic upgrade head, then uvicorn on port 8000
+    command: ["sh", "deploy/start-api.sh"]
+    ports: ["8000:8000"]
+    volumes:
+      - ./routing:/app/routing # seed_db.py reads (and if missing, writes) the demo GTFS zip
+      - ./models_cache:/app/models_cache:ro
+      - ./voice_uploads:/app/voice_uploads
+      - ./exports:/app/exports # scripts/export_feedback.py by hand
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      # OTP is needed per request, not to start (and it may still be loading its graph)
+      otp: { condition: service_started, required: false }
+    healthcheck:
+      # /health answers 200 only when Postgres and Redis both answer (503 otherwise)
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s # migrations + app start
+
+  worker:
+    <<: *backend
+    # arq worker: retention jobs (voice files 24 h, plan_results, plan_requests 90 days,
+    # model_call_log), model-cache warming and the nightly feedback export for the ML person
+    # (00:30 IST into ./exports/feedback). Locally without Docker: .\tasks.ps1 worker
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - ./models_cache:/app/models_cache:ro
+      - ./voice_uploads:/app/voice_uploads
+      - ./exports:/app/exports
+    depends_on:
+      redis: { condition: service_healthy }
+      # the api container runs the migrations, so the worker starts on an up-to-date schema
+      api: { condition: service_healthy }
+    healthcheck:
+      # arq writes a health key to Redis while the worker loop runs; --check reads it
+      test: ["CMD", "python", "-m", "arq", "app.worker.WorkerSettings", "--check"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  ml-serving:
+    # Optional (docker compose --profile ml up). A placeholder that serves the backend's stubs
+    # behind the real /predict/<model> contract (deploy/ml_placeholder.py). The ML person
+    # replaces `build`/`image`/`command` with the real server: same port 9000, same routes.
+    <<: *backend
+    profiles: [ml]
+    command: ["python", "-m", "uvicorn", "deploy.ml_placeholder:app", "--host", "0.0.0.0", "--port", "9000"]
+    ports: ["9000:9000"]
+    volumes:
+      - ./models_cache:/app/models_cache:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  pgdata:

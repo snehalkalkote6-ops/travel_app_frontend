@@ -1,0 +1,16 @@
+{
+  "model_name": "safety",
+  "version": "safety-v0.2.0-lgbm",
+  "algorithm": "HistGradientBoosting Monotonic Regressor + OSM Spatial Indices",
+  "inputs": [
+    "city",
+    "lat",
+    "lon",
+    "time"
+  ],
+  "outputs": [
+    "safety_score",
+    "factors (lighting, activity, police_distance)"
+  ],
+  "file": "model.joblib"
+}

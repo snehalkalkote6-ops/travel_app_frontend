@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/bookings_list.json",
+  "version": "1.5.0",
+  "$defs": {
+    "BookingSummary": {
+      "additionalProperties": false,
+      "description": "One row of GET /v1/bookings (S15 trip history).",
+      "properties": {
+        "booking_id": {
+          "minLength": 1,
+          "title": "Booking Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "cancelled",
+            "expired",
+            "completed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "is_demo": {
+          "default": true,
+          "title": "Is Demo",
+          "type": "boolean"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "journey_id": {
+          "title": "Journey Id",
+          "type": "string"
+        },
+        "route_summary": {
+          "description": "e.g. Walk 350 m > Bus 125 > Walk 120 m",
+          "title": "Route Summary",
+          "type": "string"
+        },
+        "depart": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "arrive": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Arrive",
+          "type": "string"
+        },
+        "total_cost_inr": {
+          "description": "amount in INR",
+          "minimum": 0.0,
+          "title": "Total Cost Inr",
+          "type": "number"
+        },
+        "passengers": {
+          "minimum": 1,
+          "title": "Passengers",
+          "type": "integer"
+        },
+        "has_feedback": {
+          "description": "false shows the Rate this ride button",
+          "title": "Has Feedback",
+          "type": "boolean"
+        },
+        "created_at": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "booking_id",
+        "status",
+        "request_id",
+        "journey_id",
+        "route_summary",
+        "depart",
+        "arrive",
+        "total_cost_inr",
+        "passengers",
+        "has_feedback",
+        "created_at"
+      ],
+      "title": "BookingSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "bookings": {
+      "items": {
+        "$ref": "#/$defs/BookingSummary"
+      },
+      "title": "Bookings",
+      "type": "array"
+    }
+  },
+  "title": "BookingsListResponse",
+  "type": "object"
+}

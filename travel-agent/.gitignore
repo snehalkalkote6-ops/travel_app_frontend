@@ -1,0 +1,28 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & Local Config (keep .env.example tracked)
+.env
+.env.*.local
+*.pem
+*.key
+
+# Runtime Databases & Logs (never commit user feedback DB)
+data/
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+feedback_data.jsonl
+*.log
+
+# OS & Scratch Exports
+Thumbs.db
+.DS_Store
+contracts_export/
+Document 2*.docx

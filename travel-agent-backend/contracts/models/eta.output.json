@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/eta.output.json",
+  "title": "Road ETA correction model - output (POST /predict/eta)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "eta_p50_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "eta_p90_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "model_version": {
+            "type": "string",
+            "description": "e.g. crowd-v0.1.0-rules; rules name when falling back"
+          }
+        },
+        "required": [
+          "eta_p50_min",
+          "eta_p90_min",
+          "model_version"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": true
+}

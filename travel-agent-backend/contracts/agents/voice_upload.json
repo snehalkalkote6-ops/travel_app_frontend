@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/voice_upload.json",
+  "version": "1.5.0",
+  "additionalProperties": false,
+  "description": "POST /v1/voice/upload: where the recording can be fetched until it expires.",
+  "properties": {
+    "audio_url": {
+      "description": "signed URL; send it as audio_url in POST /v1/plan",
+      "title": "Audio Url",
+      "type": "string"
+    },
+    "expires_at": {
+      "description": "the URL stops working and the file is deleted",
+      "examples": [
+        "2026-11-10T07:40:00+05:30"
+      ],
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "format": {
+      "enum": [
+        "wav",
+        "m4a"
+      ],
+      "title": "Format",
+      "type": "string"
+    },
+    "duration_s": {
+      "maximum": 30.0,
+      "minimum": 0.0,
+      "title": "Duration S",
+      "type": "number"
+    },
+    "size_bytes": {
+      "minimum": 1,
+      "title": "Size Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "audio_url",
+    "expires_at",
+    "format",
+    "duration_s",
+    "size_bytes"
+  ],
+  "title": "VoiceUploadResponse",
+  "type": "object"
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BookingContract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "book_request": { "$ref": "#/definitions/BookRequest" },
+    "book_response": { "$ref": "#/definitions/BookResponse" },
+    "bookings_list_response": { "$ref": "#/definitions/BookingsListResponse" },
+    "booking_detail_response": { "$ref": "#/definitions/BookingDetail" },
+    "alerts_response": { "$ref": "#/definitions/AlertsResponse" }
+  },
+  "definitions": {
+    "Ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qr_payload", "valid_from", "valid_to"],
+      "properties": {
+        "qr_payload": { "type": "string" },
+        "valid_from": { "type": "string" },
+        "valid_to": { "type": "string" }
+      }
+    },
+    "BookRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["journey_id", "request_id", "passengers", "payment_mode"],
+      "properties": {
+        "journey_id": { "type": "string" },
+        "request_id": { "type": "string" },
+        "passengers": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "payment_mode": { "type": "string", "enum": ["demo"] }
+      }
+    },
+    "BookResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["booking_id", "status", "is_demo", "ticket", "total_cost_inr"],
+      "properties": {
+        "booking_id": { "type": "string" },
+        "status": { "type": "string" },
+        "is_demo": { "type": "boolean", "enum": [true] },
+        "ticket": { "$ref": "#/definitions/Ticket" },
+        "total_cost_inr": { "type": "number", "minimum": 0 }
+      }
+    },
+    "BookingDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["booking_id", "status", "is_demo", "route_summary", "depart_time", "total_cost_inr", "has_feedback", "ticket"],
+      "properties": {
+        "booking_id": { "type": "string" },
+        "status": { "type": "string" },
+        "is_demo": { "type": "boolean", "enum": [true] },
+        "passengers": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "route_summary": { "type": "string" },
+        "depart_time": { "type": "string" },
+        "total_cost_inr": { "type": "number", "minimum": 0 },
+        "has_feedback": { "type": "boolean" },
+        "ticket": { "$ref": "#/definitions/Ticket" },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "depart_time", "arrive_time"],
+            "properties": {
+              "mode": { "type": "string" },
+              "route_id": { "type": "string" },
+              "route_short_name": { "type": "string" },
+              "stop_id": { "type": "string" },
+              "stop_name": { "type": "string" },
+              "depart_time": { "type": "string" },
+              "arrive_time": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "BookingsListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bookings"],
+      "properties": {
+        "bookings": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/BookingDetail" }
+        }
+      }
+    },
+    "AlertItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alert_id", "type", "message", "suggested_action", "created_at"],
+      "properties": {
+        "alert_id": { "type": "string" },
+        "type": { "type": "string" },
+        "message": { "type": "string" },
+        "suggested_action": { "type": "string" },
+        "created_at": { "type": "string" }
+      }
+    },
+    "AlertsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["booking_id", "alerts"],
+      "properties": {
+        "booking_id": { "type": "string" },
+        "alerts": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/AlertItem" }
+        }
+      }
+    }
+  }
+}
+

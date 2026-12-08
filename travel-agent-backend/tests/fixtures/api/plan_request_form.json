@@ -1,0 +1,49 @@
+{
+  "request_id": "r_c9d0e1f2",
+  "input_type": "form",
+  "text": null,
+  "audio_url": null,
+  "language_hint": "mr",
+  "user_location": {
+    "lat": 18.5913,
+    "lon": 73.7389
+  },
+  "now": "2026-11-10T08:05:00+05:30",
+  "ui_overrides": {
+    "weights": {
+      "time": 0.15,
+      "cost": 0.4,
+      "safety": 0.1,
+      "crowd": 0.1,
+      "walk": 0.15,
+      "on_time": 0.1
+    },
+    "night_mode": false
+  },
+  "form": {
+    "origin": {
+      "name": "Hinjewadi Phase 1",
+      "lat": 18.5913,
+      "lon": 73.7389
+    },
+    "destination": {
+      "name": "COEP",
+      "lat": 18.5293,
+      "lon": 73.8568
+    },
+    "depart_after": "2026-11-10T08:05:00+05:30",
+    "constraints": {
+      "max_cost_inr": 100,
+      "arrive_by": "2026-11-10T09:00:00+05:30",
+      "max_walk_m": 500,
+      "min_p_on_time": 0.7,
+      "modes_allowed": [
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ]
+    }
+  }
+}

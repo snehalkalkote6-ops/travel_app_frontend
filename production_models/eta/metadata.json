@@ -1,0 +1,21 @@
+{
+  "model_name": "eta",
+  "version": "eta-v0.2.0-lgbm",
+  "algorithm": "HistGradientBoosting + LightGBM Quantile (p50, p90)",
+  "inputs": [
+    "city",
+    "vehicle",
+    "origin_lat",
+    "origin_lon",
+    "destination_lat",
+    "destination_lon",
+    "distance_km",
+    "api_eta_min",
+    "departure_time"
+  ],
+  "outputs": [
+    "eta_p50_min",
+    "eta_p90_min"
+  ],
+  "file": "model.joblib"
+}

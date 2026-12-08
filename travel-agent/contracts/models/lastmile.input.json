@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "Coords": {
+      "properties": {
+        "lat": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "title": "Coords",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "city": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/Coords"
+    },
+    "destination": {
+      "$ref": "#/$defs/Coords"
+    },
+    "stop_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stop Id"
+    },
+    "distance_m": {
+      "minimum": 0,
+      "title": "Distance M",
+      "type": "integer"
+    },
+    "time": {
+      "format": "date-time",
+      "title": "Time",
+      "type": "string"
+    },
+    "leg_type": {
+      "enum": [
+        "first_mile",
+        "last_mile"
+      ],
+      "title": "Leg Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "city",
+    "origin",
+    "destination",
+    "distance_m",
+    "time",
+    "leg_type"
+  ],
+  "title": "LastMileModelInputItem",
+  "type": "object"
+}

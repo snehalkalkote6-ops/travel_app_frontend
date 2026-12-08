@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "Coords": {
+      "properties": {
+        "lat": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "title": "Coords",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "city": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/Coords"
+    },
+    "destination": {
+      "$ref": "#/$defs/Coords"
+    },
+    "distance_m": {
+      "minimum": 0,
+      "title": "Distance M",
+      "type": "integer"
+    },
+    "depart_time": {
+      "format": "date-time",
+      "title": "Depart Time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "city",
+    "mode",
+    "origin",
+    "destination",
+    "distance_m",
+    "depart_time"
+  ],
+  "title": "EtaModelInputItem",
+  "type": "object"
+}

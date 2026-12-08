@@ -1,0 +1,115 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "route_id": {
+      "title": "Route Id",
+      "type": "string"
+    },
+    "trip_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trip Id"
+    },
+    "stop_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stop Id"
+    },
+    "city": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "walk",
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "depart_time": {
+      "format": "date-time",
+      "title": "Depart Time",
+      "type": "string"
+    },
+    "stop_sequence": {
+      "default": 1,
+      "minimum": 0,
+      "title": "Stop Sequence",
+      "type": "integer"
+    },
+    "stops_total": {
+      "default": 10,
+      "minimum": 1,
+      "title": "Stops Total",
+      "type": "integer"
+    },
+    "prev_bus_gap_min": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prev Bus Gap Min"
+    }
+  },
+  "required": [
+    "route_id",
+    "city",
+    "mode",
+    "depart_time"
+  ],
+  "title": "CrowdModelInputItem",
+  "type": "object"
+}

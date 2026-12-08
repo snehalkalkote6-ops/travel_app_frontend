@@ -1,0 +1,9 @@
+{
+  "title": "Explanation",
+  "description": "The explanation the LLM writes from the facts. Sent as the structured-output schema; app/agents/decision/explain.py checks the text (numbers, language, length) before using it.",
+  "type": "object",
+  "properties": {
+    "text": {"type": "string", "description": "1 to 3 short sentences in the requested language"}
+  },
+  "required": ["text"]
+}

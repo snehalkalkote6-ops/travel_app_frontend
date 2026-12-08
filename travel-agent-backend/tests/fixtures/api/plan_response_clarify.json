@@ -1,0 +1,16 @@
+{
+  "request_id": "r_a1b2c3d4",
+  "language": "en",
+  "status": "clarify",
+  "recommendations": [],
+  "removed": [],
+  "next_bus_advice": null,
+  "what_if": [],
+  "latest_safe_departure": null,
+  "explanation_text": null,
+  "audio_url": null,
+  "warnings": [],
+  "latency_ms": 640,
+  "clarification_question": "Where are you starting from? Share your location or type a place.",
+  "error": null
+}

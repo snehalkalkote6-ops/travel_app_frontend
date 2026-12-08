@@ -1,0 +1,340 @@
+{
+ "data": {
+  "planConnection": {
+   "routingErrors": [],
+   "pageInfo": {
+    "endCursor": "MnxORVhUX1BBR0V8MjAyNi0xMS0xNlQwMzoxODo1Mlp8fDQwbXxTVFJFRVRfQU5EX0FSUklWQUxfVElNRXxmYWxzZXwyMDI2LTExLTE2VDAzOjA4OjUyWnwyMDI2LTExLTE2VDA0OjU2OjAwWnwwfDczMDJ8Mzk2NTh8",
+    "hasNextPage": true
+   },
+   "edges": [
+    {
+     "node": {
+      "start": "2026-11-16T08:18:52+05:30",
+      "end": "2026-11-16T10:06:00+05:30",
+      "duration": 6428,
+      "walkDistance": 86.02,
+      "legs": [
+       {
+        "mode": "WALK",
+        "duration": 68.0,
+        "distance": 86.02,
+        "start": {
+         "scheduledTime": "2026-11-16T08:18:52+05:30"
+        },
+        "end": {
+         "scheduledTime": "2026-11-16T08:20:00+05:30"
+        },
+        "from": {
+         "name": "Origin",
+         "lat": 18.5913,
+         "lon": 73.7389,
+         "stop": null
+        },
+        "to": {
+         "name": "Hinjewadi Phase 1",
+         "lat": 18.5918,
+         "lon": 73.7383,
+         "stop": {
+          "gtfsId": "PUN:HINJ_PH1"
+         }
+        },
+        "route": null,
+        "trip": null
+       },
+       {
+        "mode": "BUS",
+        "duration": 6360.0,
+        "distance": 19273.0,
+        "start": {
+         "scheduledTime": "2026-11-16T08:20:00+05:30"
+        },
+        "end": {
+         "scheduledTime": "2026-11-16T10:06:00+05:30"
+        },
+        "from": {
+         "name": "Hinjewadi Phase 1",
+         "lat": 18.5918,
+         "lon": 73.7383,
+         "stop": {
+          "gtfsId": "PUN:HINJ_PH1"
+         }
+        },
+        "to": {
+         "name": "Swargate",
+         "lat": 18.5018,
+         "lon": 73.8636,
+         "stop": {
+          "gtfsId": "PUN:SWARGATE"
+         }
+        },
+        "route": {
+         "gtfsId": "PUN:125",
+         "shortName": "125"
+        },
+        "trip": {
+         "gtfsId": "PUN:125_0_0820",
+         "stops": [
+          {
+           "gtfsId": "PUN:HINJ_PH1"
+          },
+          {
+           "gtfsId": "PUN:BHUMKAR"
+          },
+          {
+           "gtfsId": "PUN:WAKAD"
+          },
+          {
+           "gtfsId": "PUN:KASPATE"
+          },
+          {
+           "gtfsId": "PUN:JAGTAP"
+          },
+          {
+           "gtfsId": "PUN:SANGVI_PHATA"
+          },
+          {
+           "gtfsId": "PUN:AUNDH"
+          },
+          {
+           "gtfsId": "PUN:SPPU"
+          },
+          {
+           "gtfsId": "PUN:SHIVAJINAGAR"
+          },
+          {
+           "gtfsId": "PUN:PMC"
+          },
+          {
+           "gtfsId": "PUN:MANDAI"
+          },
+          {
+           "gtfsId": "PUN:SWARGATE"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "start": "2026-11-16T08:28:52+05:30",
+      "end": "2026-11-16T10:16:00+05:30",
+      "duration": 6428,
+      "walkDistance": 86.02,
+      "legs": [
+       {
+        "mode": "WALK",
+        "duration": 68.0,
+        "distance": 86.02,
+        "start": {
+         "scheduledTime": "2026-11-16T08:28:52+05:30"
+        },
+        "end": {
+         "scheduledTime": "2026-11-16T08:30:00+05:30"
+        },
+        "from": {
+         "name": "Origin",
+         "lat": 18.5913,
+         "lon": 73.7389,
+         "stop": null
+        },
+        "to": {
+         "name": "Hinjewadi Phase 1",
+         "lat": 18.5918,
+         "lon": 73.7383,
+         "stop": {
+          "gtfsId": "PUN:HINJ_PH1"
+         }
+        },
+        "route": null,
+        "trip": null
+       },
+       {
+        "mode": "BUS",
+        "duration": 6360.0,
+        "distance": 19273.0,
+        "start": {
+         "scheduledTime": "2026-11-16T08:30:00+05:30"
+        },
+        "end": {
+         "scheduledTime": "2026-11-16T10:16:00+05:30"
+        },
+        "from": {
+         "name": "Hinjewadi Phase 1",
+         "lat": 18.5918,
+         "lon": 73.7383,
+         "stop": {
+          "gtfsId": "PUN:HINJ_PH1"
+         }
+        },
+        "to": {
+         "name": "Swargate",
+         "lat": 18.5018,
+         "lon": 73.8636,
+         "stop": {
+          "gtfsId": "PUN:SWARGATE"
+         }
+        },
+        "route": {
+         "gtfsId": "PUN:125",
+         "shortName": "125"
+        },
+        "trip": {
+         "gtfsId": "PUN:125_0_0830",
+         "stops": [
+          {
+           "gtfsId": "PUN:HINJ_PH1"
+          },
+          {
+           "gtfsId": "PUN:BHUMKAR"
+          },
+          {
+           "gtfsId": "PUN:WAKAD"
+          },
+          {
+           "gtfsId": "PUN:KASPATE"
+          },
+          {
+           "gtfsId": "PUN:JAGTAP"
+          },
+          {
+           "gtfsId": "PUN:SANGVI_PHATA"
+          },
+          {
+           "gtfsId": "PUN:AUNDH"
+          },
+          {
+           "gtfsId": "PUN:SPPU"
+          },
+          {
+           "gtfsId": "PUN:SHIVAJINAGAR"
+          },
+          {
+           "gtfsId": "PUN:PMC"
+          },
+          {
+           "gtfsId": "PUN:MANDAI"
+          },
+          {
+           "gtfsId": "PUN:SWARGATE"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "start": "2026-11-16T08:38:52+05:30",
+      "end": "2026-11-16T10:26:00+05:30",
+      "duration": 6428,
+      "walkDistance": 86.02,
+      "legs": [
+       {
+        "mode": "WALK",
+        "duration": 68.0,
+        "distance": 86.02,
+        "start": {
+         "scheduledTime": "2026-11-16T08:38:52+05:30"
+        },
+        "end": {
+         "scheduledTime": "2026-11-16T08:40:00+05:30"
+        },
+        "from": {
+         "name": "Origin",
+         "lat": 18.5913,
+         "lon": 73.7389,
+         "stop": null
+        },
+        "to": {
+         "name": "Hinjewadi Phase 1",
+         "lat": 18.5918,
+         "lon": 73.7383,
+         "stop": {
+          "gtfsId": "PUN:HINJ_PH1"
+         }
+        },
+        "route": null,
+        "trip": null
+       },
+       {
+        "mode": "BUS",
+        "duration": 6360.0,
+        "distance": 19273.0,
+        "start": {
+         "scheduledTime": "2026-11-16T08:40:00+05:30"
+        },
+        "end": {
+         "scheduledTime": "2026-11-16T10:26:00+05:30"
+        },
+        "from": {
+         "name": "Hinjewadi Phase 1",
+         "lat": 18.5918,
+         "lon": 73.7383,
+         "stop": {
+          "gtfsId": "PUN:HINJ_PH1"
+         }
+        },
+        "to": {
+         "name": "Swargate",
+         "lat": 18.5018,
+         "lon": 73.8636,
+         "stop": {
+          "gtfsId": "PUN:SWARGATE"
+         }
+        },
+        "route": {
+         "gtfsId": "PUN:125",
+         "shortName": "125"
+        },
+        "trip": {
+         "gtfsId": "PUN:125_0_0840",
+         "stops": [
+          {
+           "gtfsId": "PUN:HINJ_PH1"
+          },
+          {
+           "gtfsId": "PUN:BHUMKAR"
+          },
+          {
+           "gtfsId": "PUN:WAKAD"
+          },
+          {
+           "gtfsId": "PUN:KASPATE"
+          },
+          {
+           "gtfsId": "PUN:JAGTAP"
+          },
+          {
+           "gtfsId": "PUN:SANGVI_PHATA"
+          },
+          {
+           "gtfsId": "PUN:AUNDH"
+          },
+          {
+           "gtfsId": "PUN:SPPU"
+          },
+          {
+           "gtfsId": "PUN:SHIVAJINAGAR"
+          },
+          {
+           "gtfsId": "PUN:PMC"
+          },
+          {
+           "gtfsId": "PUN:MANDAI"
+          },
+          {
+           "gtfsId": "PUN:SWARGATE"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

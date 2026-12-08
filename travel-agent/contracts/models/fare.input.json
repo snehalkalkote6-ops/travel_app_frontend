@@ -1,0 +1,79 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "city": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "walk",
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "distance_m": {
+      "minimum": 0,
+      "title": "Distance M",
+      "type": "integer"
+    },
+    "route_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Route Id"
+    },
+    "passengers": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Passengers",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "city",
+    "mode",
+    "distance_m"
+  ],
+  "title": "FareModelInputItem",
+  "type": "object"
+}

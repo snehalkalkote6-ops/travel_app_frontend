@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "user_id": "u_102",
+      "journeys": [
+        {
+          "journey_id": "j_001",
+          "time_min": 46,
+          "cost_inr": 35,
+          "crowd_score": 0.55,
+          "safety_score": 0.72,
+          "walk_m": 350,
+          "p_on_time": 0.88
+        },
+        {
+          "journey_id": "j_004",
+          "time_min": 39,
+          "cost_inr": 120,
+          "crowd_score": 0.2,
+          "safety_score": 0.8,
+          "walk_m": 100,
+          "p_on_time": 0.95
+        },
+        {
+          "journey_id": "j_009",
+          "time_min": 61,
+          "cost_inr": 20,
+          "crowd_score": 0.9,
+          "safety_score": 0.6,
+          "walk_m": 900,
+          "p_on_time": 0.7
+        }
+      ],
+      "context": {
+        "hour": 8,
+        "day": 1
+      }
+    }
+  ]
+}

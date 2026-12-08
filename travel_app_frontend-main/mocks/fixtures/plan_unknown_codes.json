@@ -1,0 +1,70 @@
+{
+  "request_id": "r_demo0005",
+  "language": "en",
+  "status": "ok",
+  "recommendations": [
+    {
+      "rank": 1,
+      "score": 0.83,
+      "journey": {
+        "journey_id": "j_201",
+        "legs": [
+          {
+            "mode": "bus",
+            "duration_min": 32,
+            "distance_m": 6200,
+            "depart_time": "2026-11-26T09:00:00+05:30",
+            "arrive_time": "2026-11-26T09:32:00+05:30",
+            "from_stop_id": "MUM:stop_dadar_01",
+            "from_stop_name": "दादर (Dadar)",
+            "to_stop_id": "MUM:stop_csmt_01",
+            "to_stop_name": "छत्रपती शिवाजी महाराज टर्मिनस (CSMT)",
+            "route_id": "MUM:route_best_1",
+            "route_short_name": "A-1",
+            "stops_count": 11,
+            "cost_inr": 25,
+            "crowd_level": "Medium"
+          }
+        ],
+        "first_mile": null,
+        "last_mile": null
+      },
+      "metrics": {
+        "time_min_p50": 32,
+        "time_min_p90": 44,
+        "total_cost_inr": 25,
+        "cost_is_estimate": false,
+        "crowd_level": "Medium",
+        "crowd_score": 0.48,
+        "seat_chance": 0.55,
+        "walk_m": 220,
+        "safety_score": 0.84,
+        "p_on_time": 0.81,
+        "accessibility": "unknown",
+        "model_versions": {
+          "crowd": "lgbm-v1",
+          "delay": "buffer-v1",
+          "eta": "osm-weights-v1",
+          "safety": "rules-v1",
+          "fare": "rto-rules-v1"
+        }
+      },
+      "reasons": ["cheapest", "unknown_reason_code_xyz"]
+    }
+  ],
+  "removed": [
+    {
+      "journey_id": "j_202",
+      "summary": "Express Route",
+      "reason": "unknown_removed_reason_abc"
+    }
+  ],
+  "next_bus_advice": null,
+  "what_if": [],
+  "latest_safe_departure": "2026-11-26T09:10:00+05:30",
+  "explanation_text": "BEST Bus A-1 from Dadar to CSMT costs Rs 25.",
+  "audio_url": null,
+  "warnings": ["unknown_warning_code_xyz"],
+  "latency_ms": 870
+}
+

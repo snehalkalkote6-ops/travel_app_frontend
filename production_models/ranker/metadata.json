@@ -1,0 +1,12 @@
+{
+  "model_name": "ranker",
+  "version": "rank-v0.1.0-formula",
+  "algorithm": "Multi-Attribute Utility Function",
+  "inputs": [
+    "candidates (time_min, cost_inr, crowd_score, safety_score, walk_m, p_on_time)"
+  ],
+  "outputs": [
+    "ranked_list (journey_id, personal_score)"
+  ],
+  "file": "formula"
+}

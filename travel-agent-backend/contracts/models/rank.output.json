@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/rank.output.json",
+  "title": "Personalisation ranker - output (POST /predict/rank)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ranked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "journey_id": {
+                  "type": "string"
+                },
+                "personal_score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "journey_id",
+                "personal_score"
+              ],
+              "additionalProperties": false
+            },
+            "description": "best first"
+          },
+          "model_version": {
+            "type": "string",
+            "description": "e.g. crowd-v0.1.0-rules; rules name when falling back"
+          }
+        },
+        "required": [
+          "ranked",
+          "model_version"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": true
+}

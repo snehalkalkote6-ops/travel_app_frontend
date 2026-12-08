@@ -1,0 +1,13 @@
+{
+  "feedback": {
+    "route_id": "PUN:125",
+    "stop_id": "PUN:S_2231",
+    "time": "2026-11-10T08:12:00+05:30",
+    "crowd": "Standing",
+    "could_board": true
+  },
+  "rating": {
+    "booking_id": "b_5531",
+    "stars": 4
+  }
+}

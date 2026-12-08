@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/rank.input.json",
+  "title": "Personalisation ranker - input (POST /predict/rank)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "journeys": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "journey_id": {
+                  "type": "string"
+                },
+                "time_min": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "cost_inr": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "crowd_score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "safety_score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "walk_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "p_on_time": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "journey_id",
+                "time_min",
+                "cost_inr",
+                "crowd_score",
+                "safety_score",
+                "walk_m",
+                "p_on_time"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "hour": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              "day": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6,
+                "description": "0 = Monday"
+              }
+            },
+            "required": [
+              "hour",
+              "day"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "user_id",
+          "journeys",
+          "context"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}

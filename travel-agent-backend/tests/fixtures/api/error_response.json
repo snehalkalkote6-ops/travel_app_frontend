@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "limit is 30 plan calls per minute; try again shortly"
+  },
+  "request_id": "req_4f1c9a2b7d3e"
+}

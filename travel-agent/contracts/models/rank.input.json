@@ -1,0 +1,37 @@
+{
+  "properties": {
+    "journey_id": {
+      "title": "Journey Id",
+      "type": "string"
+    },
+    "user_id": {
+      "title": "User Id",
+      "type": "string"
+    },
+    "base_score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Base Score",
+      "type": "number"
+    },
+    "metrics": {
+      "additionalProperties": true,
+      "title": "Metrics",
+      "type": "object"
+    },
+    "weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Weights",
+      "type": "object"
+    }
+  },
+  "required": [
+    "journey_id",
+    "user_id",
+    "base_score"
+  ],
+  "title": "RankModelInputItem",
+  "type": "object"
+}

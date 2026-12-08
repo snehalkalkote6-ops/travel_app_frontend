@@ -1,0 +1,58 @@
+{
+  "properties": {
+    "walk_duration_min": {
+      "minimum": 0,
+      "title": "Walk Duration Min",
+      "type": "number"
+    },
+    "auto_duration_min": {
+      "minimum": 0,
+      "title": "Auto Duration Min",
+      "type": "number"
+    },
+    "auto_wait_p50_min": {
+      "minimum": 0,
+      "title": "Auto Wait P50 Min",
+      "type": "number"
+    },
+    "auto_availability_prob": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Auto Availability Prob",
+      "type": "number"
+    },
+    "step_free": {
+      "default": true,
+      "title": "Step Free",
+      "type": "boolean"
+    },
+    "footpath_quality": {
+      "default": "good",
+      "enum": [
+        "good",
+        "moderate",
+        "poor"
+      ],
+      "title": "Footpath Quality",
+      "type": "string"
+    },
+    "is_estimate": {
+      "default": true,
+      "title": "Is Estimate",
+      "type": "boolean"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "walk_duration_min",
+    "auto_duration_min",
+    "auto_wait_p50_min",
+    "auto_availability_prob",
+    "model_version"
+  ],
+  "title": "LastMileModelOutputItem",
+  "type": "object"
+}

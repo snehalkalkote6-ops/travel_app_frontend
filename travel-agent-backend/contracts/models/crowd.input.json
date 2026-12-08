@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/crowd.input.json",
+  "title": "Per-bus crowd model - input (POST /predict/crowd)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "pune",
+              "mumbai",
+              "nashik"
+            ]
+          },
+          "route_id": {
+            "type": "string",
+            "pattern": "^(PUN|MUM|NSK):.+",
+            "description": "GTFS ID with city prefix"
+          },
+          "trip_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(PUN|MUM|NSK):.+"
+          },
+          "stop_id": {
+            "type": "string",
+            "pattern": "^(PUN|MUM|NSK):.+",
+            "description": "GTFS ID with city prefix"
+          },
+          "stop_sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stops_total": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "departure_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with timezone (+05:30)"
+          },
+          "prev_bus_gap_min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "next_bus_gap_min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "live_delay_min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bus_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "standard, ac, mini, electric ..."
+          },
+          "weather": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "rain_mm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "temp_c": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "rain_mm",
+              "temp_c"
+            ],
+            "additionalProperties": false
+          },
+          "is_holiday": {
+            "type": "boolean"
+          },
+          "event_flag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "none or an event tag"
+          }
+        },
+        "required": [
+          "city",
+          "route_id",
+          "trip_id",
+          "stop_id",
+          "stop_sequence",
+          "stops_total",
+          "departure_time",
+          "prev_bus_gap_min",
+          "next_bus_gap_min",
+          "live_delay_min",
+          "bus_type",
+          "weather",
+          "is_holiday",
+          "event_flag"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}

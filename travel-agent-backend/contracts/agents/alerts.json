@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/alerts.json",
+  "version": "1.5.0",
+  "$defs": {
+    "Alert": {
+      "additionalProperties": false,
+      "description": "Monitoring agent (Agent 9) output row: GET /v1/alerts, POST /v1/alerts/{id}/read.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "booking_id": {
+          "title": "Booking Id",
+          "type": "string"
+        },
+        "type": {
+          "description": "delay, crowd, cancellation, reroute ...",
+          "title": "Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "suggested_action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "rebook, wait_next, none ...",
+          "title": "Suggested Action"
+        },
+        "read": {
+          "default": false,
+          "title": "Read",
+          "type": "boolean"
+        },
+        "created_at": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "booking_id",
+        "type",
+        "message",
+        "created_at"
+      ],
+      "title": "Alert",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "booking_id": {
+      "title": "Booking Id",
+      "type": "string"
+    },
+    "alerts": {
+      "items": {
+        "$ref": "#/$defs/Alert"
+      },
+      "title": "Alerts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "booking_id"
+  ],
+  "title": "AlertsResponse",
+  "type": "object"
+}

@@ -1,0 +1,416 @@
+{
+  "$defs": {
+    "AccessibilityInfo": {
+      "properties": {
+        "step_free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": true,
+          "title": "Step Free"
+        },
+        "footpath_quality": {
+          "anyOf": [
+            {
+              "enum": [
+                "good",
+                "moderate",
+                "poor"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "unknown",
+              "type": "string"
+            }
+          ],
+          "default": "good",
+          "title": "Footpath Quality"
+        },
+        "accessibility_status": {
+          "default": "accessible",
+          "enum": [
+            "accessible",
+            "inaccessible",
+            "unknown"
+          ],
+          "title": "Accessibility Status",
+          "type": "string"
+        },
+        "wheelchair_accessible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wheelchair Accessible"
+        },
+        "has_footpath": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Footpath"
+        },
+        "has_stairs": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Stairs"
+        },
+        "is_simulated": {
+          "default": true,
+          "title": "Is Simulated",
+          "type": "boolean"
+        }
+      },
+      "title": "AccessibilityInfo",
+      "type": "object"
+    },
+    "FirstLastMile": {
+      "properties": {
+        "mode": {
+          "enum": [
+            "walk",
+            "auto"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "distance_m": {
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "integer"
+        },
+        "duration_min": {
+          "minimum": 0,
+          "title": "Duration Min",
+          "type": "number"
+        },
+        "cost_inr": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Cost Inr",
+          "type": "number"
+        },
+        "wait_p50_min": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Wait P50 Min",
+          "type": "number"
+        },
+        "availability_prob": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Availability Prob"
+        },
+        "accessibility": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccessibilityInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_estimate": {
+          "default": false,
+          "title": "Is Estimate",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "distance_m",
+        "duration_min"
+      ],
+      "title": "FirstLastMile",
+      "type": "object"
+    },
+    "Leg": {
+      "properties": {
+        "leg_id": {
+          "title": "Leg Id",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "walk",
+            "bus",
+            "metro",
+            "train",
+            "auto",
+            "cab"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "route_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route Id"
+        },
+        "trip_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trip Id"
+        },
+        "from": {
+          "$ref": "#/$defs/LocationPoint"
+        },
+        "to": {
+          "$ref": "#/$defs/LocationPoint"
+        },
+        "depart": {
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "arrive": {
+          "format": "date-time",
+          "title": "Arrive",
+          "type": "string"
+        },
+        "distance_m": {
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "integer"
+        },
+        "stop_sequence": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Sequence"
+        },
+        "stops_total": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stops Total"
+        },
+        "prev_bus_gap_min": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prev Bus Gap Min"
+        }
+      },
+      "required": [
+        "leg_id",
+        "mode",
+        "from",
+        "to",
+        "depart",
+        "arrive",
+        "distance_m"
+      ],
+      "title": "Leg",
+      "type": "object"
+    },
+    "LocationPoint": {
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "maximum": 90.0,
+              "minimum": -90.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "stop_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Id"
+        }
+      },
+      "title": "LocationPoint",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "journey_id": {
+      "title": "Journey Id",
+      "type": "string"
+    },
+    "city": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "legs": {
+      "items": {
+        "$ref": "#/$defs/Leg"
+      },
+      "title": "Legs",
+      "type": "array"
+    },
+    "transfers": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Transfers",
+      "type": "integer"
+    },
+    "scheduled_total_min": {
+      "minimum": 0,
+      "title": "Scheduled Total Min",
+      "type": "number"
+    },
+    "first_mile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FirstLastMile"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "last_mile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FirstLastMile"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "variants": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Variants",
+      "type": "array"
+    },
+    "model_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Model Versions",
+      "type": "object"
+    },
+    "is_simulated": {
+      "default": true,
+      "title": "Is Simulated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "journey_id",
+    "city",
+    "scheduled_total_min"
+  ],
+  "title": "Journey",
+  "type": "object"
+}

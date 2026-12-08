@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "city": "pune",
+      "entity_type": "stop",
+      "entity_id": "PUN:S_2231",
+      "polyline": null,
+      "time": "2026-11-10T22:30:00+05:30"
+    },
+    {
+      "city": "pune",
+      "entity_type": "route",
+      "entity_id": null,
+      "polyline": [
+        {
+          "lat": 18.5913,
+          "lon": 73.7389
+        },
+        {
+          "lat": 18.56,
+          "lon": 73.8
+        },
+        {
+          "lat": 18.5293,
+          "lon": 73.8568
+        }
+      ],
+      "time": "2026-11-10T09:00:00+05:30"
+    }
+  ]
+}

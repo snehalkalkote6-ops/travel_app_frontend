@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/feedback_request.json",
+  "version": "1.5.0",
+  "$defs": {
+    "CrowdFeedback": {
+      "additionalProperties": false,
+      "description": "One crowd tap. Stored without any user id (ML dataset D10).",
+      "properties": {
+        "route_id": {
+          "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+          "examples": [
+            "PUN:S_2231"
+          ],
+          "title": "Route Id",
+          "type": "string"
+        },
+        "stop_id": {
+          "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+          "examples": [
+            "PUN:S_2231"
+          ],
+          "title": "Stop Id",
+          "type": "string"
+        },
+        "time": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Time",
+          "type": "string"
+        },
+        "crowd": {
+          "enum": [
+            "Empty",
+            "Seats",
+            "Standing",
+            "Packed"
+          ],
+          "title": "Crowd",
+          "type": "string"
+        },
+        "could_board": {
+          "title": "Could Board",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "route_id",
+        "stop_id",
+        "time",
+        "crowd",
+        "could_board"
+      ],
+      "title": "CrowdFeedback",
+      "type": "object"
+    },
+    "TripRating": {
+      "additionalProperties": false,
+      "properties": {
+        "booking_id": {
+          "minLength": 1,
+          "title": "Booking Id",
+          "type": "string"
+        },
+        "stars": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Stars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "booking_id",
+        "stars"
+      ],
+      "title": "TripRating",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "POST /v1/feedback body: a crowd tap, a rating, or both.",
+  "properties": {
+    "feedback": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CrowdFeedback"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "rating": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TripRating"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "FeedbackRequest",
+  "type": "object"
+}

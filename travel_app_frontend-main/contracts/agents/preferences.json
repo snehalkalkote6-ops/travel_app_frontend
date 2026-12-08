@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Preferences",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["weights", "max_walk_m", "language", "night_mode"],
+  "properties": {
+    "weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time", "cost", "safety", "crowd", "walk", "on_time"],
+      "properties": {
+        "time": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cost": { "type": "number", "minimum": 0, "maximum": 1 },
+        "safety": { "type": "number", "minimum": 0, "maximum": 1 },
+        "crowd": { "type": "number", "minimum": 0, "maximum": 1 },
+        "walk": { "type": "number", "minimum": 0, "maximum": 1 },
+        "on_time": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "max_walk_m": { "type": "integer", "minimum": 0 },
+    "language": { "type": "string", "enum": ["en", "hi", "mr"] },
+    "night_mode": { "type": "string", "enum": ["auto", "on", "off"] }
+  }
+}
+

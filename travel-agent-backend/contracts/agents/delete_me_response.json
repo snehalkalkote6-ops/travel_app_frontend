@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/delete_me_response.json",
+  "version": "1.5.0",
+  "additionalProperties": false,
+  "description": "DELETE /v1/me: what was removed, per kind (rows, files, Redis sessions).",
+  "properties": {
+    "deleted": {
+      "default": true,
+      "title": "Deleted",
+      "type": "boolean"
+    },
+    "removed": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "How many were removed, per kind: bookings, alerts, trip_ratings, plan_requests, plan_results, preferences, device_tokens (rows), voice_files (files), sessions (refresh tokens revoked). Unknown kinds may be added later; show the total only.",
+      "title": "Removed",
+      "type": "object"
+    }
+  },
+  "required": [
+    "removed"
+  ],
+  "title": "DeleteMeOut",
+  "type": "object"
+}

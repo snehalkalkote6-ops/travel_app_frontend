@@ -1,0 +1,18 @@
+{
+  "request_id": "r_8f21",
+  "language": "en",
+  "origin": {"name": "Hinjewadi Phase 1", "lat": 18.5913, "lon": 73.7389},
+  "destination": {"name": "COEP", "lat": 18.5293, "lon": 73.8568},
+  "depart_after": "2026-11-10T07:40:00+05:30",
+  "constraints": {
+    "max_cost_inr": 100,
+    "arrive_by": "2026-11-10T09:00:00+05:30",
+    "max_walk_m": 500,
+    "min_p_on_time": 0.7,
+    "modes_allowed": ["bus", "metro", "train", "auto", "cab"]
+  },
+  "weights": {"time": 0.20, "cost": 0.25, "safety": 0.10, "crowd": 0.15, "walk": 0.20, "on_time": 0.10},
+  "needs_clarification": false,
+  "clarification_question": null,
+  "confidence": 0.9
+}

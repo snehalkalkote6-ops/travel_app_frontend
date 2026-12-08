@@ -1,0 +1,46 @@
+# SEED DATA (is_seed = true): hand-made starter gazetteer for Pune, NOT dataset D5.
+# Coordinates are approximate (about 100-300 m); names and aliases are common usage, not official.
+# Replace or extend with the ML person's D5 gazetteer. Load: python -m scripts.load_gazetteer data/gazetteer_pune_seed.csv
+# Columns: city,name_en,name_hi,name_mr,aliases (separated by |),kind,lat,lon
+city,name_en,name_hi,name_mr,aliases,kind,lat,lon
+pune,Hinjewadi Phase 1,हिंजवडी फेज 1,हिंजवडी फेज 1,Hinjawadi Phase 1|Rajiv Gandhi Infotech Park Phase 1|Hinjewadi IT Park|Shivaji Chowk Hinjewadi,it_park,18.5913,73.7389
+pune,Hinjewadi Phase 2,हिंजवडी फेज 2,हिंजवडी फेज 2,Hinjawadi Phase 2|Rajiv Gandhi Infotech Park Phase 2|Infosys Phase 2,it_park,18.5857,73.7012
+pune,Hinjewadi Phase 3,हिंजवडी फेज 3,हिंजवडी फेज 3,Hinjawadi Phase 3|Rajiv Gandhi Infotech Park Phase 3|Maan,it_park,18.5880,73.6880
+pune,Wakad,वाकड,वाकड,Wakad Chowk|Wakad Bridge,area,18.5989,73.7647
+pune,Baner,बानेर,बाणेर,Baner Road|Baner Gaon,area,18.5590,73.7868
+pune,Balewadi,बालेवाड़ी,बालेवाडी,Balewadi High Street|Balewadi Phata|Shree Shiv Chhatrapati Sports Complex,area,18.5760,73.7780
+pune,Pashan,पाषाण,पाषाण,Pashan Gaon|Pashan Circle,area,18.5370,73.7950
+pune,Aundh,औंध,औंध,Aundh Gaon|Parihar Chowk|ITI Road,area,18.5590,73.8075
+pune,Savitribai Phule Pune University,सावित्रीबाई फुले पुणे विश्वविद्यालय,सावित्रीबाई फुले पुणे विद्यापीठ,Pune University|SPPU|University of Pune|पुणे विद्यापीठ|Ganeshkhind,college,18.5529,73.8247
+pune,Shivajinagar,शिवाजीनगर,शिवाजीनगर,Shivaji Nagar|Shivajinagar Bus Stand|Shivajinagar ST stand|Wakdewadi,area,18.5308,73.8475
+pune,Shivajinagar Railway Station,शिवाजीनगर रेलवे स्टेशन,शिवाजीनगर रेल्वे स्थानक,Shivajinagar Station|Shivaji Nagar railway station,station,18.5317,73.8480
+pune,Swargate,स्वारगेट,स्वारगेट,Swargate ST stand|Swargate bus stand|Swargate depot|Swargate bus station|स्वारगेट एसटी स्टँड,station,18.5018,73.8636
+pune,Pune Railway Station,पुणे रेलवे स्टेशन,पुणे रेल्वे स्थानक,Pune railway station|Pune Station|Pune Junction|Pune Rly Stn|PUNE,station,18.5286,73.8743
+pune,Pune Airport,पुणे हवाई अड्डा,पुणे विमानतळ,Pune International Airport|Lohegaon Airport|PNQ|Pune airport,airport,18.5821,73.9197
+pune,Kothrud,कोथरूड,कोथरूड,Kothrud Depot|Karve Putala|Kothrud Stand,area,18.5074,73.8077
+pune,Nal Stop,नल स्टॉप,नळ स्टॉप,Nal Stop Chowk|Karve Road Nal Stop,area,18.5098,73.8330
+pune,Deccan Gymkhana,डेक्कन जिमखाना,डेक्कन जिमखाना,Deccan|Deccan Corner|Deccan Bus Stop,area,18.5167,73.8411
+pune,FC Road,फर्ग्यूसन कॉलेज रोड,फर्ग्युसन कॉलेज रस्ता,Fergusson College Road|F C Road|एफसी रोड,road,18.5220,73.8410
+pune,Fergusson College,फर्ग्यूसन कॉलेज,फर्ग्युसन महाविद्यालय,Fergusson|FC College,college,18.5236,73.8392
+pune,COEP,कॉलेज ऑफ इंजीनियरिंग पुणे,अभियांत्रिकी महाविद्यालय पुणे,College of Engineering Pune|COEP Tech|COEP Technological University|सीओईपी,college,18.5293,73.8568
+pune,Shreemant Dagdusheth Halwai Ganpati Temple,श्रीमंत दगडूशेठ हलवाई गणपति मंदिर,श्रीमंत दगडूशेठ हलवाई गणपती मंदिर,Dagdusheth|Dagdusheth Ganpati|Dagadusheth Ganpati|Dagdu Sheth Ganpati|दगडूशेठ गणपती,temple,18.5164,73.8561
+pune,Shaniwar Wada,शनिवार वाड़ा,शनिवारवाडा,Shaniwarwada|Shaniwar Wada Fort,landmark,18.5195,73.8553
+pune,Pune Municipal Corporation,पुणे नगर निगम,पुणे महानगरपालिका,PMC|PMC Building|Mahapalika|Mahanagarpalika,landmark,18.5236,73.8530
+pune,Laxmi Road,लक्ष्मी रोड,लक्ष्मी रस्ता,Lakshmi Road|Laxmi Rd,market,18.5139,73.8562
+pune,Sarasbaug,सारसबाग,सारसबाग,Saras Baug|Sarasbag Ganpati|Talyatla Ganpati,park,18.5003,73.8521
+pune,Market Yard,मार्केट यार्ड,मार्केट यार्ड,Gultekdi Market Yard|Pune Market Yard,market,18.4867,73.8661
+pune,Katraj,कात्रज,कात्रज,Katraj Chowk|Katraj Depot|Katraj Zoo|Rajiv Gandhi Zoological Park,area,18.4560,73.8620
+pune,Kondhwa,कोंढवा,कोंढवा,Kondhwa Khurd|Kondhwa Road,area,18.4697,73.8890
+pune,Hadapsar,हडपसर,हडपसर,Hadapsar Gadital|Hadapsar Gaon,area,18.5089,73.9260
+pune,Magarpatta City,मगरपट्टा सिटी,मगरपट्टा सिटी,Magarpatta|Magarpatta IT Park|Cybercity Magarpatta,it_park,18.5157,73.9272
+pune,Kharadi,खराडी,खराडी,EON IT Park|Kharadi Bypass|World Trade Center Pune,area,18.5515,73.9348
+pune,Viman Nagar,विमान नगर,विमान नगर,Vimannagar|Phoenix Marketcity|Symbiosis Viman Nagar,area,18.5679,73.9143
+pune,Kalyani Nagar,कल्याणी नगर,कल्याणी नगर,Kalyaninagar,area,18.5481,73.9014
+pune,Koregaon Park,कोरेगांव पार्क,कोरेगाव पार्क,KP|North Main Road|Osho Ashram,area,18.5362,73.8940
+pune,Yerawada,यरवडा,येरवडा,Yerwada|Yerawada Jail,area,18.5525,73.8880
+pune,Bund Garden,बंड गार्डन,बंड गार्डन,Bund Garden Road|Mahatma Gandhi Udyan,park,18.5390,73.8840
+pune,Pune Camp,पुणे कैंप,पुणे कॅम्प,Camp|MG Road|Cantonment|East Street,area,18.5162,73.8781
+pune,Pimpri,पिंपरी,पिंपरी,Pimpri Chowk|Pimpri Camp|PCMC Building,area,18.6298,73.7997
+pune,Chinchwad,चिंचवड,चिंचवड,Chinchwad Station|Chinchwadgaon|Chapekar Chowk,area,18.6439,73.7905
+pune,Nigdi,निगडी,निगडी,Bhakti Shakti Chowk|Nigdi Pradhikaran|Akurdi,area,18.6517,73.7697
+pune,Bhosari,भोसरी,भोसरी,Bhosari MIDC|Landewadi,area,18.6240,73.8470

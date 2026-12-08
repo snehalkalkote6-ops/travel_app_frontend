@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/lastmile.input.json",
+  "title": "Last-mile availability model - input (POST /predict/lastmile)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "pune",
+              "mumbai",
+              "nashik"
+            ]
+          },
+          "point": {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "lon": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "lat",
+              "lon"
+            ],
+            "additionalProperties": false
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "cab"
+            ]
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with timezone (+05:30)"
+          },
+          "nearest_auto_stand_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "weather": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "rain_mm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "temp_c": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "rain_mm",
+              "temp_c"
+            ],
+            "additionalProperties": false
+          },
+          "is_holiday": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "city",
+          "point",
+          "mode",
+          "time",
+          "nearest_auto_stand_m",
+          "weather",
+          "is_holiday"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}

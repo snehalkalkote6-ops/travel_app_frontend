@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/delay.input.json",
+  "title": "Transit delay model - input (POST /predict/delay)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "pune",
+              "mumbai",
+              "nashik"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bus",
+              "metro",
+              "train"
+            ]
+          },
+          "route_id": {
+            "type": "string",
+            "pattern": "^(PUN|MUM|NSK):.+",
+            "description": "GTFS ID with city prefix"
+          },
+          "trip_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(PUN|MUM|NSK):.+"
+          },
+          "from_stop_id": {
+            "type": "string",
+            "pattern": "^(PUN|MUM|NSK):.+",
+            "description": "GTFS ID with city prefix"
+          },
+          "to_stop_id": {
+            "type": "string",
+            "pattern": "^(PUN|MUM|NSK):.+",
+            "description": "GTFS ID with city prefix"
+          },
+          "scheduled_departure": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with timezone (+05:30)"
+          },
+          "scheduled_travel_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "slack_min": {
+            "type": "number",
+            "description": "spare minutes before the deadline"
+          },
+          "weather": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "rain_mm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "temp_c": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "rain_mm",
+              "temp_c"
+            ],
+            "additionalProperties": false
+          },
+          "is_holiday": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "city",
+          "mode",
+          "route_id",
+          "trip_id",
+          "from_stop_id",
+          "to_stop_id",
+          "scheduled_departure",
+          "scheduled_travel_min",
+          "slack_min",
+          "weather",
+          "is_holiday"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}

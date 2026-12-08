@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "city": "pune",
+      "route_id": "PUN:125",
+      "trip_id": "PUN:125_0845_01",
+      "stop_id": "PUN:S_2231",
+      "stop_sequence": 12,
+      "stops_total": 30,
+      "departure_time": "2026-11-10T08:45:00+05:30",
+      "prev_bus_gap_min": 18,
+      "next_bus_gap_min": 4,
+      "live_delay_min": 3,
+      "bus_type": "standard",
+      "weather": {
+        "rain_mm": 0.0,
+        "temp_c": 27
+      },
+      "is_holiday": false,
+      "event_flag": "none"
+    },
+    {
+      "city": "pune",
+      "route_id": "PUN:125",
+      "trip_id": "PUN:125_1330_02",
+      "stop_id": "PUN:S_2231",
+      "stop_sequence": 12,
+      "stops_total": 30,
+      "departure_time": "2026-11-10T13:30:00+05:30",
+      "prev_bus_gap_min": 8,
+      "next_bus_gap_min": 10,
+      "live_delay_min": 0,
+      "bus_type": "standard",
+      "weather": null,
+      "is_holiday": false,
+      "event_flag": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "weights": {
+    "time": 0.2,
+    "cost": 0.25,
+    "safety": 0.1,
+    "crowd": 0.15,
+    "walk": 0.2,
+    "on_time": 0.1
+  },
+  "max_walk_m": 500,
+  "language": "en",
+  "night_mode": "auto",
+  "voice_replies": false
+}

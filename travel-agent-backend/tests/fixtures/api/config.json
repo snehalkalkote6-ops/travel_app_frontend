@@ -1,0 +1,85 @@
+{
+  "show_p_on_time": false,
+  "voice_enabled": false,
+  "demo_mode": true,
+  "default_weights": {
+    "time": 0.25,
+    "cost": 0.2,
+    "safety": 0.15,
+    "crowd": 0.15,
+    "walk": 0.15,
+    "on_time": 0.1
+  },
+  "night_weights": {
+    "time": 0.15,
+    "cost": 0.15,
+    "safety": 0.35,
+    "crowd": 0.1,
+    "walk": 0.15,
+    "on_time": 0.1
+  },
+  "default_max_walk_m": 800,
+  "languages": [
+    "en",
+    "hi",
+    "mr"
+  ],
+  "cities": [
+    {
+      "id": "pune",
+      "name": "Pune",
+      "id_prefix": "PUN",
+      "bbox": {
+        "min_lat": 18.4,
+        "min_lon": 73.65,
+        "max_lat": 18.75,
+        "max_lon": 74.05
+      },
+      "center": {
+        "lat": 18.5204,
+        "lon": 73.8567
+      }
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "id_prefix": "MUM",
+      "bbox": {
+        "min_lat": 18.85,
+        "min_lon": 72.75,
+        "max_lat": 19.35,
+        "max_lon": 73.15
+      },
+      "center": {
+        "lat": 19.076,
+        "lon": 72.8777
+      }
+    },
+    {
+      "id": "nashik",
+      "name": "Nashik",
+      "id_prefix": "NSK",
+      "bbox": {
+        "min_lat": 19.9,
+        "min_lon": 73.65,
+        "max_lat": 20.1,
+        "max_lon": 73.95
+      },
+      "center": {
+        "lat": 19.9975,
+        "lon": 73.7898
+      }
+    }
+  ],
+  "max_extra_wait_min": 10,
+  "plan_rate_limit_per_min": 30,
+  "privacy": {
+    "notice_version": "2026-11-16",
+    "notice": {
+      "en": "We use your trip requests, location and voice notes only to plan your journeys and improve route suggestions. Your phone number is stored only as a one-way hash. Trip details are kept for 24 hours, your plan history for 90 days, and voice recordings for 24 hours. Bookings are demo tickets kept until you delete them. Crowd reports and route choices are stored without your identity to improve predictions. We do not sell your data. You can delete all your data at any time in Settings.",
+      "hi": "हम आपकी यात्रा के अनुरोध, लोकेशन और वॉइस नोट केवल आपकी यात्रा की योजना बनाने और रास्तों के सुझाव बेहतर करने के लिए उपयोग करते हैं। आपका फ़ोन नंबर केवल एकतरफ़ा हैश के रूप में रखा जाता है। यात्रा का विवरण 24 घंटे, योजनाओं का इतिहास 90 दिन और वॉइस रिकॉर्डिंग 24 घंटे तक रखी जाती है। बुकिंग डेमो टिकट हैं और आपके हटाने तक रहती हैं। भीड़ की जानकारी और चुने गए रास्ते आपकी पहचान के बिना रखे जाते हैं। हम आपका डेटा नहीं बेचते। आप सेटिंग्स में कभी भी अपना सारा डेटा हटा सकते हैं।",
+      "mr": "आम्ही तुमच्या प्रवासाच्या विनंत्या, लोकेशन आणि व्हॉइस नोट्स फक्त तुमच्या प्रवासाचे नियोजन करण्यासाठी आणि मार्गांच्या सूचना सुधारण्यासाठी वापरतो. तुमचा फोन नंबर फक्त एकतर्फी हॅश म्हणून ठेवला जातो. प्रवासाचा तपशील 24 तास, नियोजनाचा इतिहास 90 दिवस आणि व्हॉइस रेकॉर्डिंग 24 तास ठेवले जाते. बुकिंग ही डेमो तिकिटे आहेत आणि तुम्ही हटवेपर्यंत राहतात. गर्दीची माहिती आणि निवडलेले मार्ग तुमच्या ओळखीशिवाय ठेवले जातात. आम्ही तुमचा डेटा विकत नाही. तुम्ही सेटिंग्जमध्ये कधीही तुमचा सर्व डेटा हटवू शकता."
+    },
+    "delete_endpoint": "DELETE /v1/me"
+  }
+}

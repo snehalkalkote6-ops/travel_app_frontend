@@ -1,0 +1,13 @@
+{
+  "feedback": {
+    "route_id": "PUN:route_125",
+    "stop_id": "PUN:stop_swargate_01",
+    "time": "2026-11-26T08:15:00+05:30",
+    "crowd": "Seats",
+    "could_board": true
+  },
+  "rating": {
+    "booking_id": "b_pun_003",
+    "stars": 4
+  }
+}

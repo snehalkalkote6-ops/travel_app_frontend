@@ -1,0 +1,191 @@
+{
+  "$defs": {
+    "AccessibilityInfo": {
+      "properties": {
+        "step_free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": true,
+          "title": "Step Free"
+        },
+        "footpath_quality": {
+          "anyOf": [
+            {
+              "enum": [
+                "good",
+                "moderate",
+                "poor"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "unknown",
+              "type": "string"
+            }
+          ],
+          "default": "good",
+          "title": "Footpath Quality"
+        },
+        "accessibility_status": {
+          "default": "accessible",
+          "enum": [
+            "accessible",
+            "inaccessible",
+            "unknown"
+          ],
+          "title": "Accessibility Status",
+          "type": "string"
+        },
+        "wheelchair_accessible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wheelchair Accessible"
+        },
+        "has_footpath": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Footpath"
+        },
+        "has_stairs": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Stairs"
+        },
+        "is_simulated": {
+          "default": true,
+          "title": "Is Simulated",
+          "type": "boolean"
+        }
+      },
+      "title": "AccessibilityInfo",
+      "type": "object"
+    },
+    "JourneyMetrics": {
+      "properties": {
+        "time_min_p50": {
+          "minimum": 0,
+          "title": "Time Min P50",
+          "type": "number"
+        },
+        "time_min_p90": {
+          "minimum": 0,
+          "title": "Time Min P90",
+          "type": "number"
+        },
+        "p_on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "P On Time",
+          "type": "number"
+        },
+        "total_cost_inr": {
+          "minimum": 0,
+          "title": "Total Cost Inr",
+          "type": "number"
+        },
+        "cost_is_estimate": {
+          "default": false,
+          "title": "Cost Is Estimate",
+          "type": "boolean"
+        },
+        "crowd_level": {
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "title": "Crowd Level",
+          "type": "string"
+        },
+        "crowd_score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Crowd Score",
+          "type": "number"
+        },
+        "seat_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Seat Chance",
+          "type": "number"
+        },
+        "safety_score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Safety Score",
+          "type": "number"
+        },
+        "walk_m": {
+          "minimum": 0,
+          "title": "Walk M",
+          "type": "integer"
+        },
+        "accessibility": {
+          "$ref": "#/$defs/AccessibilityInfo"
+        }
+      },
+      "required": [
+        "time_min_p50",
+        "time_min_p90",
+        "p_on_time",
+        "total_cost_inr",
+        "crowd_level",
+        "crowd_score",
+        "seat_chance",
+        "safety_score",
+        "walk_m"
+      ],
+      "title": "JourneyMetrics",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "journey_id": {
+      "title": "Journey Id",
+      "type": "string"
+    },
+    "metrics": {
+      "$ref": "#/$defs/JourneyMetrics"
+    },
+    "model_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Model Versions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "journey_id",
+    "metrics"
+  ],
+  "title": "ScoredJourney",
+  "type": "object"
+}

@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/config.json",
+  "version": "1.5.0",
+  "$defs": {
+    "BBoxOut": {
+      "additionalProperties": false,
+      "properties": {
+        "min_lat": {
+          "title": "Min Lat",
+          "type": "number"
+        },
+        "min_lon": {
+          "title": "Min Lon",
+          "type": "number"
+        },
+        "max_lat": {
+          "title": "Max Lat",
+          "type": "number"
+        },
+        "max_lon": {
+          "title": "Max Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min_lat",
+        "min_lon",
+        "max_lat",
+        "max_lon"
+      ],
+      "title": "BBoxOut",
+      "type": "object"
+    },
+    "City": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "CityOut": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/City"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "id_prefix": {
+          "description": "PUN, MUM or NSK: prefix of every GTFS id in this city",
+          "title": "Id Prefix",
+          "type": "string"
+        },
+        "bbox": {
+          "$ref": "#/$defs/BBoxOut"
+        },
+        "center": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Center",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "id_prefix",
+        "bbox",
+        "center"
+      ],
+      "title": "CityOut",
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "PrivacyOut": {
+      "additionalProperties": false,
+      "description": "Consent and purpose note for the first-run screen (DPDP Act); app/utils/privacy.py.",
+      "properties": {
+        "notice_version": {
+          "description": "changes with the text: ask for consent again",
+          "title": "Notice Version",
+          "type": "string"
+        },
+        "notice": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "the note in en, hi and mr",
+          "title": "Notice",
+          "type": "object"
+        },
+        "delete_endpoint": {
+          "description": "DELETE /v1/me removes all the user's data",
+          "title": "Delete Endpoint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "notice_version",
+        "notice",
+        "delete_endpoint"
+      ],
+      "title": "PrivacyOut",
+      "type": "object"
+    },
+    "Weights": {
+      "additionalProperties": false,
+      "description": "Soft preferences. Exactly six keys; they must sum to 1.",
+      "properties": {
+        "time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Time",
+          "type": "number"
+        },
+        "cost": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "safety": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Safety",
+          "type": "number"
+        },
+        "crowd": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Crowd",
+          "type": "number"
+        },
+        "walk": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Walk",
+          "type": "number"
+        },
+        "on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "On Time",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time",
+        "cost",
+        "safety",
+        "crowd",
+        "walk",
+        "on_time"
+      ],
+      "title": "Weights",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "GET /v1/config: flags, app defaults and supported cities. Public, no token needed.",
+  "properties": {
+    "show_p_on_time": {
+      "description": "CALIBRATED_P_ON_TIME; hide on-time % until true",
+      "title": "Show P On Time",
+      "type": "boolean"
+    },
+    "voice_enabled": {
+      "title": "Voice Enabled",
+      "type": "boolean"
+    },
+    "demo_mode": {
+      "title": "Demo Mode",
+      "type": "boolean"
+    },
+    "default_weights": {
+      "$ref": "#/$defs/Weights"
+    },
+    "night_weights": {
+      "$ref": "#/$defs/Weights"
+    },
+    "default_max_walk_m": {
+      "title": "Default Max Walk M",
+      "type": "integer"
+    },
+    "languages": {
+      "items": {
+        "$ref": "#/$defs/Language"
+      },
+      "title": "Languages",
+      "type": "array"
+    },
+    "cities": {
+      "items": {
+        "$ref": "#/$defs/CityOut"
+      },
+      "title": "Cities",
+      "type": "array"
+    },
+    "max_extra_wait_min": {
+      "title": "Max Extra Wait Min",
+      "type": "integer"
+    },
+    "plan_rate_limit_per_min": {
+      "title": "Plan Rate Limit Per Min",
+      "type": "integer"
+    },
+    "privacy": {
+      "$ref": "#/$defs/PrivacyOut"
+    }
+  },
+  "required": [
+    "show_p_on_time",
+    "voice_enabled",
+    "demo_mode",
+    "default_weights",
+    "night_weights",
+    "default_max_walk_m",
+    "languages",
+    "cities",
+    "max_extra_wait_min",
+    "plan_rate_limit_per_min",
+    "privacy"
+  ],
+  "title": "ConfigOut",
+  "type": "object"
+}

@@ -1,0 +1,21 @@
+{
+  "model_name": "crowd",
+  "version": "crowd-v0.2.0-lgbm",
+  "algorithm": "HistGradientBoostingClassifier + LightGBMRegressor",
+  "inputs": [
+    "city",
+    "route_id",
+    "stop_id",
+    "departure_time",
+    "stop_sequence",
+    "stops_total",
+    "prev_bus_gap_min"
+  ],
+  "outputs": [
+    "crowd_level",
+    "load_pct",
+    "seat_chance",
+    "confidence"
+  ],
+  "file": "model.joblib"
+}

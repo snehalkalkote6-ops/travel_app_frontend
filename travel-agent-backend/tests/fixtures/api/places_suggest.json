@@ -1,0 +1,32 @@
+{
+  "query": "dagdu",
+  "suggestions": [
+    {
+      "name": "श्रीमंत दगडूशेठ हलवाई गणपती मंदिर",
+      "name_en": "Shreemant Dagdusheth Halwai Ganpati Temple",
+      "lat": 18.5164,
+      "lon": 73.8561,
+      "kind": "temple",
+      "city": "pune",
+      "source": "gazetteer"
+    },
+    {
+      "name": "दगडूशेठ हलवाई दत्त मंदिर",
+      "name_en": "Dagdusheth Halwai Datta Mandir",
+      "lat": 18.5171,
+      "lon": 73.8568,
+      "kind": "temple",
+      "city": "pune",
+      "source": "gazetteer"
+    },
+    {
+      "name": "बुधवार पेठ बस स्टॉप",
+      "name_en": "Budhwar Peth Bus Stop",
+      "lat": 18.5168,
+      "lon": 73.8572,
+      "kind": "stop",
+      "city": "pune",
+      "source": "stops"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/scored_journey.json",
+  "version": "1.5.0",
+  "$defs": {
+    "Accessibility": {
+      "additionalProperties": false,
+      "properties": {
+        "step_free": {
+          "title": "Step Free",
+          "type": "boolean"
+        },
+        "footpath_quality": {
+          "enum": [
+            "good",
+            "fair",
+            "poor"
+          ],
+          "title": "Footpath Quality",
+          "type": "string"
+        },
+        "is_known": {
+          "default": true,
+          "description": "false when no OSM accessibility tags cover this walk; step_free and footpath_quality are then conservative defaults (false, fair). Optional, added after Document 2.",
+          "title": "Is Known",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step_free",
+        "footpath_quality"
+      ],
+      "title": "Accessibility",
+      "type": "object"
+    },
+    "CrowdLevel": {
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ],
+      "title": "CrowdLevel",
+      "type": "string"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "time_min_p50": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Time Min P50",
+          "type": "number"
+        },
+        "time_min_p90": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Time Min P90",
+          "type": "number"
+        },
+        "p_on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "P On Time",
+          "type": "number"
+        },
+        "total_cost_inr": {
+          "description": "amount in INR",
+          "minimum": 0.0,
+          "title": "Total Cost Inr",
+          "type": "number"
+        },
+        "cost_is_estimate": {
+          "title": "Cost Is Estimate",
+          "type": "boolean"
+        },
+        "crowd_level": {
+          "$ref": "#/$defs/CrowdLevel"
+        },
+        "crowd_score": {
+          "description": "0 empty .. 1 packed; worst transit leg",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Crowd Score",
+          "type": "number"
+        },
+        "seat_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Seat Chance",
+          "type": "number"
+        },
+        "safety_score": {
+          "description": "0 .. 1, 1 is safest; lowest segment or stop",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Safety Score",
+          "type": "number"
+        },
+        "walk_m": {
+          "description": "distance in metres",
+          "minimum": 0,
+          "title": "Walk M",
+          "type": "integer"
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "safety_factors": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "per-factor safety scores from the safety model (O4)",
+          "title": "Safety Factors"
+        }
+      },
+      "required": [
+        "time_min_p50",
+        "time_min_p90",
+        "p_on_time",
+        "total_cost_inr",
+        "cost_is_estimate",
+        "crowd_level",
+        "crowd_score",
+        "seat_chance",
+        "safety_score",
+        "walk_m",
+        "accessibility"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "journey_id": {
+      "minLength": 1,
+      "title": "Journey Id",
+      "type": "string"
+    },
+    "metrics": {
+      "$ref": "#/$defs/Metrics"
+    },
+    "model_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "model_version of every model that contributed",
+      "propertyNames": {
+        "enum": [
+          "crowd",
+          "delay",
+          "eta",
+          "safety",
+          "lastmile",
+          "fare",
+          "rank"
+        ]
+      },
+      "title": "Model Versions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "journey_id",
+    "metrics"
+  ],
+  "title": "ScoredJourney",
+  "type": "object"
+}

@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/booking_response.json",
+  "version": "1.5.0",
+  "$defs": {
+    "Accessibility": {
+      "additionalProperties": false,
+      "properties": {
+        "step_free": {
+          "title": "Step Free",
+          "type": "boolean"
+        },
+        "footpath_quality": {
+          "enum": [
+            "good",
+            "fair",
+            "poor"
+          ],
+          "title": "Footpath Quality",
+          "type": "string"
+        },
+        "is_known": {
+          "default": true,
+          "description": "false when no OSM accessibility tags cover this walk; step_free and footpath_quality are then conservative defaults (false, fair). Optional, added after Document 2.",
+          "title": "Is Known",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step_free",
+        "footpath_quality"
+      ],
+      "title": "Accessibility",
+      "type": "object"
+    },
+    "City": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "CrowdLevel": {
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ],
+      "title": "CrowdLevel",
+      "type": "string"
+    },
+    "Journey": {
+      "additionalProperties": false,
+      "properties": {
+        "journey_id": {
+          "minLength": 1,
+          "title": "Journey Id",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/City"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Derived from the ID prefix when omitted; required for road-only journeys."
+        },
+        "legs": {
+          "items": {
+            "$ref": "#/$defs/Leg"
+          },
+          "minItems": 1,
+          "title": "Legs",
+          "type": "array"
+        },
+        "transfers": {
+          "minimum": 0,
+          "title": "Transfers",
+          "type": "integer"
+        },
+        "scheduled_total_min": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Scheduled Total Min",
+          "type": "number"
+        },
+        "first_mile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MileLeg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "last_mile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MileLeg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "variants": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Variants",
+          "type": "array"
+        },
+        "polyline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "encoded polyline, display only (O3)",
+          "title": "Polyline"
+        },
+        "next_departures": {
+          "description": "Up to 3 later departures of this same journey (same legs and stops), earliest first; empty for walk, auto and cab journeys. Optional, added after Document 2.",
+          "items": {
+            "$ref": "#/$defs/NextDeparture"
+          },
+          "maxItems": 3,
+          "title": "Next Departures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "journey_id",
+        "legs",
+        "transfers",
+        "scheduled_total_min"
+      ],
+      "title": "Journey",
+      "type": "object"
+    },
+    "Leg": {
+      "additionalProperties": false,
+      "properties": {
+        "leg_id": {
+          "minLength": 1,
+          "title": "Leg Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "route_id": {
+          "anyOf": [
+            {
+              "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+              "examples": [
+                "PUN:S_2231"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route Id"
+        },
+        "trip_id": {
+          "anyOf": [
+            {
+              "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+              "examples": [
+                "PUN:S_2231"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trip Id"
+        },
+        "from": {
+          "$ref": "#/$defs/LegEndpoint"
+        },
+        "to": {
+          "$ref": "#/$defs/LegEndpoint"
+        },
+        "depart": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "arrive": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Arrive",
+          "type": "string"
+        },
+        "distance_m": {
+          "description": "distance in metres",
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "integer"
+        },
+        "stop_sequence": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Sequence"
+        },
+        "stops_total": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stops Total"
+        },
+        "route_short_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Route Short Name"
+        },
+        "crowd_level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CrowdLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)"
+        },
+        "cost_inr": {
+          "anyOf": [
+            {
+              "description": "amount in INR",
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Cost Inr"
+        }
+      },
+      "required": [
+        "leg_id",
+        "mode",
+        "from",
+        "to",
+        "depart",
+        "arrive",
+        "distance_m"
+      ],
+      "title": "Leg",
+      "type": "object"
+    },
+    "LegEndpoint": {
+      "additionalProperties": false,
+      "description": "Where a leg starts or ends: a GTFS stop (stop_id) or a free point (lat, lon).",
+      "properties": {
+        "stop_id": {
+          "anyOf": [
+            {
+              "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+              "examples": [
+                "PUN:S_2231"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "maximum": 90.0,
+              "minimum": -90.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "stop_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Stop Name"
+        }
+      },
+      "title": "LegEndpoint",
+      "type": "object"
+    },
+    "MileLeg": {
+      "additionalProperties": false,
+      "description": "first_mile / last_mile block produced by the Last-mile agent.",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "distance_m": {
+          "description": "distance in metres",
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "integer"
+        },
+        "duration_min": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Duration Min",
+          "type": "number"
+        },
+        "cost_inr": {
+          "description": "amount in INR",
+          "minimum": 0.0,
+          "title": "Cost Inr",
+          "type": "number"
+        },
+        "wait_p50_min": {
+          "default": 0.0,
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Wait P50 Min",
+          "type": "number"
+        },
+        "availability_prob": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Availability Prob"
+        },
+        "is_estimate": {
+          "default": false,
+          "title": "Is Estimate",
+          "type": "boolean"
+        },
+        "accessibility": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accessibility"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "mode",
+        "distance_m",
+        "duration_min",
+        "cost_inr"
+      ],
+      "title": "MileLeg",
+      "type": "object"
+    },
+    "Mode": {
+      "enum": [
+        "walk",
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "NextDeparture": {
+      "additionalProperties": false,
+      "description": "A later bus/train for the same journey: same legs, same stops, departing later.\n\nAdded after Document 2 (additive and optional). Agent 6 compares these with the journey's own\ndeparture to decide take-now or wait.",
+      "properties": {
+        "trip_id": {
+          "description": "trip of the first transit leg",
+          "examples": [
+            "PUN:125_0819_01"
+          ],
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "depart": {
+          "description": "when that vehicle leaves the boarding stop",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "arrive": {
+          "description": "arrival at the destination when taking it",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Arrive",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trip_id",
+        "depart",
+        "arrive"
+      ],
+      "title": "NextDeparture",
+      "type": "object"
+    },
+    "Ticket": {
+      "additionalProperties": false,
+      "properties": {
+        "qr_payload": {
+          "description": "TKT|booking_id|journey_id",
+          "minLength": 1,
+          "title": "Qr Payload",
+          "type": "string"
+        },
+        "valid_from": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Valid To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "qr_payload",
+        "valid_from",
+        "valid_to"
+      ],
+      "title": "Ticket",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Booking agent (Agent 8) output; also GET /v1/bookings/{id} with the optional journey.",
+  "properties": {
+    "booking_id": {
+      "minLength": 1,
+      "title": "Booking Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "confirmed",
+        "cancelled",
+        "expired",
+        "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "is_demo": {
+      "default": true,
+      "title": "Is Demo",
+      "type": "boolean"
+    },
+    "ticket": {
+      "$ref": "#/$defs/Ticket"
+    },
+    "total_cost_inr": {
+      "description": "amount in INR",
+      "minimum": 0.0,
+      "title": "Total Cost Inr",
+      "type": "number"
+    },
+    "request_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "open item O2",
+      "title": "Request Id"
+    },
+    "journey": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Journey"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "present on GET /v1/bookings/{id}"
+    },
+    "created_at": {
+      "anyOf": [
+        {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Created At"
+    }
+  },
+  "required": [
+    "booking_id",
+    "status",
+    "ticket",
+    "total_cost_inr"
+  ],
+  "title": "BookingResponse",
+  "type": "object"
+}

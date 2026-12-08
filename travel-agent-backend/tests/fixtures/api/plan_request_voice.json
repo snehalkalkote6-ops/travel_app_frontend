@@ -1,0 +1,16 @@
+{
+  "request_id": "r_0a1b2c3d",
+  "input_type": "voice",
+  "text": null,
+  "audio_url": "https://api.travel.local/v1/voice/r_0a1b2c3d.m4a?sig=demo",
+  "language_hint": "mr",
+  "user_location": {
+    "lat": 18.5913,
+    "lon": 73.7389
+  },
+  "now": "2026-11-10T08:05:00+05:30",
+  "ui_overrides": {
+    "weights": null,
+    "night_mode": false
+  }
+}

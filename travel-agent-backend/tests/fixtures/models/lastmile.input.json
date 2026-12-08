@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "city": "pune",
+      "point": {
+        "lat": 18.529,
+        "lon": 73.874
+      },
+      "mode": "auto",
+      "time": "2026-11-10T08:55:00+05:30",
+      "nearest_auto_stand_m": 120,
+      "weather": {
+        "rain_mm": 0.0,
+        "temp_c": 27
+      },
+      "is_holiday": false
+    },
+    {
+      "city": "pune",
+      "point": {
+        "lat": 18.529,
+        "lon": 73.874
+      },
+      "mode": "cab",
+      "time": "2026-11-10T23:40:00+05:30",
+      "nearest_auto_stand_m": null,
+      "weather": {
+        "rain_mm": 2.5,
+        "temp_c": 25
+      },
+      "is_holiday": false
+    }
+  ]
+}

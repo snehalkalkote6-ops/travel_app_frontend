@@ -1,0 +1,20 @@
+{
+  "journey_id": "j_001",
+  "city": "pune",
+  "legs": [
+    {"leg_id": "l1", "mode": "walk", "from": {"name": "Origin", "lat": 18.5913, "lon": 73.7389},
+     "to": {"stop_id": "PUN:S_2231"}, "depart": "2026-11-10T08:00:00+05:30",
+     "arrive": "2026-11-10T08:05:00+05:30", "distance_m": 350},
+    {"leg_id": "l2", "mode": "bus", "route_id": "PUN:125", "trip_id": "PUN:125_0810_01",
+     "from": {"stop_id": "PUN:S_2231"}, "to": {"stop_id": "PUN:S_3302"},
+     "depart": "2026-11-10T08:10:00+05:30", "arrive": "2026-11-10T08:48:00+05:30",
+     "distance_m": 15200, "stop_sequence": 12, "stops_total": 30}
+  ],
+  "transfers": 0,
+  "scheduled_total_min": 48,
+  "first_mile": {"mode": "walk", "distance_m": 350, "duration_min": 5, "cost_inr": 0,
+                 "wait_p50_min": 0, "accessibility": {"step_free": true, "footpath_quality": "good"}},
+  "last_mile": {"mode": "auto", "distance_m": 1100, "duration_min": 6, "cost_inr": 35,
+                "wait_p50_min": 6, "availability_prob": 0.78, "is_estimate": true},
+  "variants": ["walk_last_mile", "auto_last_mile"]
+}

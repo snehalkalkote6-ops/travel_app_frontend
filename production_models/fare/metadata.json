@@ -1,0 +1,19 @@
+{
+  "model_name": "fare",
+  "version": "fare-v0.1.0-rules",
+  "algorithm": "Official Stage & Matrix Calculator",
+  "inputs": [
+    "city",
+    "mode",
+    "distance_km",
+    "time",
+    "from_stop_id",
+    "to_stop_id"
+  ],
+  "outputs": [
+    "fare_inr",
+    "breakdown (base, distance, night_surcharge)",
+    "is_estimate"
+  ],
+  "file": "formula"
+}

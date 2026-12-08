@@ -1,0 +1,57 @@
+{
+  "request_id": "r_8f21",
+  "language": "en",
+  "status": "ok",
+  "recommendations": [
+    {
+      "rank": 1,
+      "score": 0.81,
+      "journey": {
+        "journey_id": "j_001",
+        "city": "pune",
+        "legs": [
+          {"leg_id": "l1", "mode": "walk", "from": {"name": "Origin", "lat": 18.5913, "lon": 73.7389},
+           "to": {"stop_id": "PUN:S_2231"}, "depart": "2026-11-10T08:00:00+05:30",
+           "arrive": "2026-11-10T08:05:00+05:30", "distance_m": 350},
+          {"leg_id": "l2", "mode": "bus", "route_id": "PUN:125", "trip_id": "PUN:125_0810_01",
+           "from": {"stop_id": "PUN:S_2231"}, "to": {"stop_id": "PUN:S_3302"},
+           "depart": "2026-11-10T08:10:00+05:30", "arrive": "2026-11-10T08:48:00+05:30",
+           "distance_m": 15200, "stop_sequence": 12, "stops_total": 30}
+        ],
+        "transfers": 0,
+        "scheduled_total_min": 48
+      },
+      "metrics": {
+        "time_min_p50": 46, "time_min_p90": 58, "p_on_time": 0.88,
+        "total_cost_inr": 35, "cost_is_estimate": false,
+        "crowd_level": "Medium", "crowd_score": 0.55, "seat_chance": 0.4,
+        "safety_score": 0.72, "walk_m": 350,
+        "accessibility": {"step_free": true, "footpath_quality": "good"}
+      },
+      "reasons": ["cheapest", "low_walk", "88pct_on_time"]
+    }
+  ],
+  "removed": [
+    {"journey_id": "j_007", "reason": "over_budget"},
+    {"journey_id": "j_011", "reason": "low_on_time_prob"}
+  ],
+  "next_bus_advice": {
+    "decision": "wait",
+    "extra_wait_min": 6,
+    "reason_code": "next_bus_less_crowded",
+    "buses": [
+      {"trip_id": "PUN:125_0810_01", "arrives_in_min": 3, "crowd_level": "High", "seat_chance": 0.05},
+      {"trip_id": "PUN:125_0819_01", "arrives_in_min": 9, "crowd_level": "Medium", "seat_chance": 0.6}
+    ],
+    "p_on_time_if_wait": 0.9
+  },
+  "what_if": [
+    {"label": "Leave now", "depart": "2026-11-10T07:40:00+05:30", "time_min": 46, "cost_inr": 35, "crowd_level": "Medium", "p_on_time": 0.88},
+    {"label": "Leave +20 min", "depart": "2026-11-10T08:00:00+05:30", "time_min": 55, "cost_inr": 35, "crowd_level": "High", "p_on_time": 0.61}
+  ],
+  "latest_safe_departure": "2026-11-10T08:10:00+05:30",
+  "explanation_text": "Best: Bus 125 + 300 m walk. Rs 35, 46 min, 88% on time.",
+  "audio_url": null,
+  "warnings": ["crowd_is_estimate"],
+  "latency_ms": 1680
+}

@@ -1,0 +1,73 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "load_pct": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Load Pct",
+      "type": "number"
+    },
+    "crowd_level": {
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ],
+      "title": "Crowd Level",
+      "type": "string"
+    },
+    "crowd_score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Crowd Score",
+      "type": "number"
+    },
+    "seat_chance": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Seat Chance",
+      "type": "number"
+    },
+    "is_estimate": {
+      "default": true,
+      "title": "Is Estimate",
+      "type": "boolean"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "load_pct",
+    "crowd_level",
+    "crowd_score",
+    "seat_chance",
+    "model_version"
+  ],
+  "title": "CrowdModelOutputItem",
+  "type": "object"
+}

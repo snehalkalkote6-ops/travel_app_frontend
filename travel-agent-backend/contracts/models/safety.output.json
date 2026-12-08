@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/safety.output.json",
+  "title": "Safety model - output (POST /predict/safety)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "safety_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "factors": {
+            "type": "object",
+            "properties": {
+              "lighting": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "activity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "police_distance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "user_reports": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "lighting",
+              "activity",
+              "police_distance",
+              "user_reports"
+            ],
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "model_version": {
+            "type": "string",
+            "description": "e.g. crowd-v0.1.0-rules; rules name when falling back"
+          }
+        },
+        "required": [
+          "safety_score",
+          "factors",
+          "model_version"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": true
+}

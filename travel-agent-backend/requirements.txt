@@ -1,0 +1,35 @@
+# --- API and schemas ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+pydantic-settings>=2.4
+python-multipart>=0.0.9      # voice upload (multipart form)
+
+# --- Agents / orchestration ---
+langgraph>=0.2
+
+# --- Data layer ---
+sqlalchemy>=2.0
+alembic>=1.13
+# One file for Windows and Linux: the pin applies only on Windows, where newer asyncpg builds are
+# blocked by Smart App Control; Docker and CI (Linux) get the latest compatible release.
+asyncpg==0.31.0; sys_platform == "win32"
+asyncpg>=0.31; sys_platform != "win32"
+greenlet>=3                  # SQLAlchemy asyncio bridge
+geoalchemy2>=0.15
+redis>=5.0
+arq>=0.26                    # background jobs on Redis
+
+# --- Outside calls and contracts ---
+httpx>=0.27
+google-genai>=1.30           # Gemini SDK (LLM_PROVIDER=gemini): parsing, explanation, ASR; 3.3.0 tested
+gTTS==2.5.4                  # default TTS (en, hi, mr) when TTS_URL is empty; pure Python. Pins click<8.2
+jsonschema>=4.23
+PyJWT>=2.9
+
+# --- Quality (dev) ---
+pytest>=8.3
+pytest-asyncio>=0.24
+pytest-cov>=5                # coverage report in Docker and CI only; never pass --cov on Windows
+ruff>=0.6
+mypy>=1.11

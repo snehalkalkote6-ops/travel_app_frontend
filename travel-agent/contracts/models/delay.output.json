@@ -1,0 +1,66 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "duration_p50_min": {
+      "minimum": 0,
+      "title": "Duration P50 Min",
+      "type": "number"
+    },
+    "duration_p90_min": {
+      "minimum": 0,
+      "title": "Duration P90 Min",
+      "type": "number"
+    },
+    "delay_p50_min": {
+      "minimum": 0,
+      "title": "Delay P50 Min",
+      "type": "number"
+    },
+    "delay_p90_min": {
+      "minimum": 0,
+      "title": "Delay P90 Min",
+      "type": "number"
+    },
+    "is_estimate": {
+      "default": true,
+      "title": "Is Estimate",
+      "type": "boolean"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "duration_p50_min",
+    "duration_p90_min",
+    "delay_p50_min",
+    "delay_p90_min",
+    "model_version"
+  ],
+  "title": "DelayModelOutputItem",
+  "type": "object"
+}

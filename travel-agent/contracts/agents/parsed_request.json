@@ -1,0 +1,257 @@
+{
+  "$defs": {
+    "Constraints": {
+      "properties": {
+        "max_cost_inr": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Cost Inr"
+        },
+        "arrive_by": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arrive By"
+        },
+        "max_walk_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 800,
+          "title": "Max Walk M"
+        },
+        "min_p_on_time": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.7,
+          "title": "Min P On Time"
+        },
+        "modes_allowed": {
+          "items": {
+            "enum": [
+              "walk",
+              "bus",
+              "metro",
+              "train",
+              "auto",
+              "cab"
+            ],
+            "type": "string"
+          },
+          "title": "Modes Allowed",
+          "type": "array"
+        }
+      },
+      "title": "Constraints",
+      "type": "object"
+    },
+    "LocationPoint": {
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "maximum": 90.0,
+              "minimum": -90.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "stop_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Id"
+        }
+      },
+      "title": "LocationPoint",
+      "type": "object"
+    },
+    "Weights": {
+      "properties": {
+        "time": {
+          "default": 0.25,
+          "minimum": 0.0,
+          "title": "Time",
+          "type": "number"
+        },
+        "cost": {
+          "default": 0.25,
+          "minimum": 0.0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "safety": {
+          "default": 0.1,
+          "minimum": 0.0,
+          "title": "Safety",
+          "type": "number"
+        },
+        "crowd": {
+          "default": 0.15,
+          "minimum": 0.0,
+          "title": "Crowd",
+          "type": "number"
+        },
+        "walk": {
+          "default": 0.15,
+          "minimum": 0.0,
+          "title": "Walk",
+          "type": "number"
+        },
+        "on_time": {
+          "default": 0.1,
+          "minimum": 0.0,
+          "title": "On Time",
+          "type": "number"
+        }
+      },
+      "title": "Weights",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "language": {
+      "default": "en",
+      "enum": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LocationPoint"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "destination": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LocationPoint"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "depart_after": {
+      "format": "date-time",
+      "title": "Depart After",
+      "type": "string"
+    },
+    "constraints": {
+      "$ref": "#/$defs/Constraints"
+    },
+    "weights": {
+      "$ref": "#/$defs/Weights"
+    },
+    "needs_clarification": {
+      "default": false,
+      "title": "Needs Clarification",
+      "type": "boolean"
+    },
+    "clarification_question": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clarification Question"
+    },
+    "confidence": {
+      "default": 0.9,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    }
+  },
+  "required": [
+    "request_id",
+    "depart_after"
+  ],
+  "title": "ParsedRequest",
+  "type": "object"
+}

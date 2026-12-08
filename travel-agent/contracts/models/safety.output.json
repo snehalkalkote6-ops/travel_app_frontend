@@ -1,0 +1,58 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "safety_score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Safety Score",
+      "type": "number"
+    },
+    "segment_scores": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Segment Scores",
+      "type": "array"
+    },
+    "stop_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Stop Scores",
+      "type": "object"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "safety_score",
+    "model_version"
+  ],
+  "title": "SafetyModelOutputItem",
+  "type": "object"
+}

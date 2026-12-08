@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/booking_request.json",
+  "version": "1.5.0",
+  "additionalProperties": false,
+  "description": "POST /v1/book body = Booking agent (Agent 8) input; request_id added by open item O2.",
+  "properties": {
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "ignored; the user comes from the token",
+      "title": "User Id"
+    },
+    "request_id": {
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "journey_id": {
+      "minLength": 1,
+      "title": "Journey Id",
+      "type": "string"
+    },
+    "passengers": {
+      "default": 1,
+      "maximum": 6,
+      "minimum": 1,
+      "title": "Passengers",
+      "type": "integer"
+    },
+    "payment_mode": {
+      "const": "demo",
+      "default": "demo",
+      "title": "Payment Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "journey_id"
+  ],
+  "title": "BookingRequest",
+  "type": "object"
+}

@@ -1,0 +1,21 @@
+{
+  "model_name": "delay",
+  "version": "delay-v0.2.0-lgbm",
+  "algorithm": "XGBoost + LightGBM Quantile (p50, p90) + On-Time Classifier",
+  "inputs": [
+    "city",
+    "mode",
+    "route_id",
+    "from_stop_id",
+    "to_stop_id",
+    "scheduled_departure",
+    "scheduled_travel_min",
+    "slack_min"
+  ],
+  "outputs": [
+    "delay_p50_min",
+    "delay_p90_min",
+    "p_on_time"
+  ],
+  "file": "model.joblib"
+}

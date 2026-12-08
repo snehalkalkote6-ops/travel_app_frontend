@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/fare.input.json",
+  "title": "Fare calculator (formula) - input (POST /predict/fare)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "enum": [
+              "pune",
+              "mumbai",
+              "nashik"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bus",
+              "metro",
+              "train",
+              "auto",
+              "cab"
+            ]
+          },
+          "distance_km": {
+            "type": "number",
+            "minimum": 0
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 with timezone (+05:30)"
+          },
+          "from_stop_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(PUN|MUM|NSK):.+"
+          },
+          "to_stop_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(PUN|MUM|NSK):.+"
+          },
+          "wait_min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "city",
+          "mode",
+          "distance_km",
+          "time",
+          "from_stop_id",
+          "to_stop_id",
+          "wait_min"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "journey_id": "j_001",
+  "metrics": {
+    "time_min_p50": 46, "time_min_p90": 58,
+    "p_on_time": 0.88,
+    "total_cost_inr": 35, "cost_is_estimate": false,
+    "crowd_level": "Medium", "crowd_score": 0.55, "seat_chance": 0.4,
+    "safety_score": 0.72,
+    "walk_m": 350,
+    "accessibility": {"step_free": true, "footpath_quality": "good"}
+  },
+  "model_versions": {"crowd": "crowd-v0.1.0-rules", "delay": "delay-v0.1.0-buffer",
+                     "safety": "safety-v0.1.0-osm-weights", "fare": "fare-v1-rto"}
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/places_suggest.json",
+  "version": "1.5.0",
+  "$defs": {
+    "City": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "PlaceSuggestion": {
+      "additionalProperties": false,
+      "description": "One row of GET /v1/places/suggest.",
+      "properties": {
+        "name": {
+          "description": "display name in the requested language",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "lat": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Lon",
+          "type": "number"
+        },
+        "kind": {
+          "description": "college, it_park, station, temple, market, area, stop ...",
+          "title": "Kind",
+          "type": "string"
+        },
+        "city": {
+          "$ref": "#/$defs/City"
+        },
+        "name_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name En"
+        },
+        "source": {
+          "default": "gazetteer",
+          "enum": [
+            "gazetteer",
+            "stops",
+            "geocoder"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "lat",
+        "lon",
+        "kind",
+        "city"
+      ],
+      "title": "PlaceSuggestion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "title": "Query",
+      "type": "string"
+    },
+    "suggestions": {
+      "items": {
+        "$ref": "#/$defs/PlaceSuggestion"
+      },
+      "title": "Suggestions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "title": "PlacesSuggestResponse",
+  "type": "object"
+}

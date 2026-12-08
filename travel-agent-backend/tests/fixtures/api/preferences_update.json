@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "time": 0.1,
+    "cost": 0.1,
+    "safety": 0.4,
+    "crowd": 0.15,
+    "walk": 0.1,
+    "on_time": 0.15
+  },
+  "night_mode": "on"
+}

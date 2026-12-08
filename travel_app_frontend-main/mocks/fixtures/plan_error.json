@@ -1,0 +1,16 @@
+{
+  "request_id": "r_demo0003",
+  "language": "en",
+  "status": "error",
+  "recommendations": [],
+  "removed": [],
+  "next_bus_advice": null,
+  "what_if": [],
+  "latest_safe_departure": null,
+  "explanation_text": "",
+  "audio_url": null,
+  "warnings": [],
+  "latency_ms": 110,
+  "error_message": "Routing engine temporarily unavailable. Please retry or use sliders."
+}
+

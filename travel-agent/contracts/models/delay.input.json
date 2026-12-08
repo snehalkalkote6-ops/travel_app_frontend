@@ -1,0 +1,96 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "route_id": {
+      "title": "Route Id",
+      "type": "string"
+    },
+    "trip_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trip Id"
+    },
+    "city": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "walk",
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "scheduled_duration_min": {
+      "minimum": 0,
+      "title": "Scheduled Duration Min",
+      "type": "number"
+    },
+    "depart_time": {
+      "format": "date-time",
+      "title": "Depart Time",
+      "type": "string"
+    },
+    "stop_sequence": {
+      "default": 1,
+      "minimum": 0,
+      "title": "Stop Sequence",
+      "type": "integer"
+    },
+    "stops_total": {
+      "default": 10,
+      "minimum": 1,
+      "title": "Stops Total",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "route_id",
+    "city",
+    "mode",
+    "scheduled_duration_min",
+    "depart_time"
+  ],
+  "title": "DelayModelInputItem",
+  "type": "object"
+}

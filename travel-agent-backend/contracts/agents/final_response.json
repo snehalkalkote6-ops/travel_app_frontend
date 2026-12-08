@@ -1,0 +1,1014 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/final_response.json",
+  "version": "1.5.0",
+  "$defs": {
+    "Accessibility": {
+      "additionalProperties": false,
+      "properties": {
+        "step_free": {
+          "title": "Step Free",
+          "type": "boolean"
+        },
+        "footpath_quality": {
+          "enum": [
+            "good",
+            "fair",
+            "poor"
+          ],
+          "title": "Footpath Quality",
+          "type": "string"
+        },
+        "is_known": {
+          "default": true,
+          "description": "false when no OSM accessibility tags cover this walk; step_free and footpath_quality are then conservative defaults (false, fair). Optional, added after Document 2.",
+          "title": "Is Known",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step_free",
+        "footpath_quality"
+      ],
+      "title": "Accessibility",
+      "type": "object"
+    },
+    "City": {
+      "enum": [
+        "pune",
+        "mumbai",
+        "nashik"
+      ],
+      "title": "City",
+      "type": "string"
+    },
+    "CrowdLevel": {
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ],
+      "title": "CrowdLevel",
+      "type": "string"
+    },
+    "ErrorBody": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorBody",
+      "type": "object"
+    },
+    "Journey": {
+      "additionalProperties": false,
+      "properties": {
+        "journey_id": {
+          "minLength": 1,
+          "title": "Journey Id",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/City"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Derived from the ID prefix when omitted; required for road-only journeys."
+        },
+        "legs": {
+          "items": {
+            "$ref": "#/$defs/Leg"
+          },
+          "minItems": 1,
+          "title": "Legs",
+          "type": "array"
+        },
+        "transfers": {
+          "minimum": 0,
+          "title": "Transfers",
+          "type": "integer"
+        },
+        "scheduled_total_min": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Scheduled Total Min",
+          "type": "number"
+        },
+        "first_mile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MileLeg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "last_mile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MileLeg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "variants": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Variants",
+          "type": "array"
+        },
+        "polyline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "encoded polyline, display only (O3)",
+          "title": "Polyline"
+        },
+        "next_departures": {
+          "description": "Up to 3 later departures of this same journey (same legs and stops), earliest first; empty for walk, auto and cab journeys. Optional, added after Document 2.",
+          "items": {
+            "$ref": "#/$defs/NextDeparture"
+          },
+          "maxItems": 3,
+          "title": "Next Departures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "journey_id",
+        "legs",
+        "transfers",
+        "scheduled_total_min"
+      ],
+      "title": "Journey",
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "Leg": {
+      "additionalProperties": false,
+      "properties": {
+        "leg_id": {
+          "minLength": 1,
+          "title": "Leg Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "route_id": {
+          "anyOf": [
+            {
+              "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+              "examples": [
+                "PUN:S_2231"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route Id"
+        },
+        "trip_id": {
+          "anyOf": [
+            {
+              "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+              "examples": [
+                "PUN:S_2231"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trip Id"
+        },
+        "from": {
+          "$ref": "#/$defs/LegEndpoint"
+        },
+        "to": {
+          "$ref": "#/$defs/LegEndpoint"
+        },
+        "depart": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "arrive": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Arrive",
+          "type": "string"
+        },
+        "distance_m": {
+          "description": "distance in metres",
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "integer"
+        },
+        "stop_sequence": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Sequence"
+        },
+        "stops_total": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stops Total"
+        },
+        "route_short_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Route Short Name"
+        },
+        "crowd_level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CrowdLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)"
+        },
+        "cost_inr": {
+          "anyOf": [
+            {
+              "description": "amount in INR",
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Cost Inr"
+        }
+      },
+      "required": [
+        "leg_id",
+        "mode",
+        "from",
+        "to",
+        "depart",
+        "arrive",
+        "distance_m"
+      ],
+      "title": "Leg",
+      "type": "object"
+    },
+    "LegEndpoint": {
+      "additionalProperties": false,
+      "description": "Where a leg starts or ends: a GTFS stop (stop_id) or a free point (lat, lon).",
+      "properties": {
+        "stop_id": {
+          "anyOf": [
+            {
+              "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+              "examples": [
+                "PUN:S_2231"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "maximum": 90.0,
+              "minimum": -90.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "stop_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Stop Name"
+        }
+      },
+      "title": "LegEndpoint",
+      "type": "object"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "time_min_p50": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Time Min P50",
+          "type": "number"
+        },
+        "time_min_p90": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Time Min P90",
+          "type": "number"
+        },
+        "p_on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "P On Time",
+          "type": "number"
+        },
+        "total_cost_inr": {
+          "description": "amount in INR",
+          "minimum": 0.0,
+          "title": "Total Cost Inr",
+          "type": "number"
+        },
+        "cost_is_estimate": {
+          "title": "Cost Is Estimate",
+          "type": "boolean"
+        },
+        "crowd_level": {
+          "$ref": "#/$defs/CrowdLevel"
+        },
+        "crowd_score": {
+          "description": "0 empty .. 1 packed; worst transit leg",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Crowd Score",
+          "type": "number"
+        },
+        "seat_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Seat Chance",
+          "type": "number"
+        },
+        "safety_score": {
+          "description": "0 .. 1, 1 is safest; lowest segment or stop",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Safety Score",
+          "type": "number"
+        },
+        "walk_m": {
+          "description": "distance in metres",
+          "minimum": 0,
+          "title": "Walk M",
+          "type": "integer"
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "safety_factors": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "per-factor safety scores from the safety model (O4)",
+          "title": "Safety Factors"
+        }
+      },
+      "required": [
+        "time_min_p50",
+        "time_min_p90",
+        "p_on_time",
+        "total_cost_inr",
+        "cost_is_estimate",
+        "crowd_level",
+        "crowd_score",
+        "seat_chance",
+        "safety_score",
+        "walk_m",
+        "accessibility"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "MileLeg": {
+      "additionalProperties": false,
+      "description": "first_mile / last_mile block produced by the Last-mile agent.",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "distance_m": {
+          "description": "distance in metres",
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "integer"
+        },
+        "duration_min": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Duration Min",
+          "type": "number"
+        },
+        "cost_inr": {
+          "description": "amount in INR",
+          "minimum": 0.0,
+          "title": "Cost Inr",
+          "type": "number"
+        },
+        "wait_p50_min": {
+          "default": 0.0,
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Wait P50 Min",
+          "type": "number"
+        },
+        "availability_prob": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Availability Prob"
+        },
+        "is_estimate": {
+          "default": false,
+          "title": "Is Estimate",
+          "type": "boolean"
+        },
+        "accessibility": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accessibility"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "mode",
+        "distance_m",
+        "duration_min",
+        "cost_inr"
+      ],
+      "title": "MileLeg",
+      "type": "object"
+    },
+    "Mode": {
+      "enum": [
+        "walk",
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "NextBusAdvice": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "wait",
+            "take_now"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "extra_wait_min": {
+          "default": 0.0,
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Extra Wait Min",
+          "type": "number"
+        },
+        "reason_code": {
+          "description": "e.g. next_bus_less_crowded, estimate_from_schedule",
+          "minLength": 1,
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "buses": {
+          "items": {
+            "$ref": "#/$defs/NextBusOption"
+          },
+          "title": "Buses",
+          "type": "array"
+        },
+        "p_on_time_if_wait": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P On Time If Wait"
+        }
+      },
+      "required": [
+        "decision",
+        "reason_code"
+      ],
+      "title": "NextBusAdvice",
+      "type": "object"
+    },
+    "NextBusOption": {
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": {
+          "description": "GTFS ID prefixed with the city: PUN:, MUM: or NSK:",
+          "examples": [
+            "PUN:S_2231"
+          ],
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "arrives_in_min": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Arrives In Min",
+          "type": "number"
+        },
+        "crowd_level": {
+          "$ref": "#/$defs/CrowdLevel"
+        },
+        "seat_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Seat Chance",
+          "type": "number"
+        },
+        "route_short_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "display only (O3)",
+          "title": "Route Short Name"
+        }
+      },
+      "required": [
+        "trip_id",
+        "arrives_in_min",
+        "crowd_level",
+        "seat_chance"
+      ],
+      "title": "NextBusOption",
+      "type": "object"
+    },
+    "NextDeparture": {
+      "additionalProperties": false,
+      "description": "A later bus/train for the same journey: same legs, same stops, departing later.\n\nAdded after Document 2 (additive and optional). Agent 6 compares these with the journey's own\ndeparture to decide take-now or wait.",
+      "properties": {
+        "trip_id": {
+          "description": "trip of the first transit leg",
+          "examples": [
+            "PUN:125_0819_01"
+          ],
+          "title": "Trip Id",
+          "type": "string"
+        },
+        "depart": {
+          "description": "when that vehicle leaves the boarding stop",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "arrive": {
+          "description": "arrival at the destination when taking it",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Arrive",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trip_id",
+        "depart",
+        "arrive"
+      ],
+      "title": "NextDeparture",
+      "type": "object"
+    },
+    "Recommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "score": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "journey": {
+          "$ref": "#/$defs/Journey"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        },
+        "reasons": {
+          "description": "codes, e.g. cheapest, low_walk, 88pct_on_time",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "model_versions": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "crowd",
+                  "delay",
+                  "eta",
+                  "safety",
+                  "lastmile",
+                  "fare",
+                  "rank"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "which model answered each metric (S08 'How we estimated this')",
+          "title": "Model Versions"
+        }
+      },
+      "required": [
+        "rank",
+        "score",
+        "journey",
+        "metrics"
+      ],
+      "title": "Recommendation",
+      "type": "object"
+    },
+    "RemovedJourney": {
+      "additionalProperties": false,
+      "properties": {
+        "journey_id": {
+          "minLength": 1,
+          "title": "Journey Id",
+          "type": "string"
+        },
+        "reason": {
+          "description": "over_budget, too_late, over_walk_limit, low_on_time_prob",
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "journey_id",
+        "reason"
+      ],
+      "title": "RemovedJourney",
+      "type": "object"
+    },
+    "WhatIfOption": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "Leave now, Leave +20 min, Peak, After peak",
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "depart": {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "title": "Depart",
+          "type": "string"
+        },
+        "time_min": {
+          "description": "duration in minutes",
+          "minimum": 0.0,
+          "title": "Time Min",
+          "type": "number"
+        },
+        "cost_inr": {
+          "description": "amount in INR",
+          "minimum": 0.0,
+          "title": "Cost Inr",
+          "type": "number"
+        },
+        "crowd_level": {
+          "$ref": "#/$defs/CrowdLevel"
+        },
+        "p_on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "P On Time",
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "depart",
+        "time_min",
+        "cost_inr",
+        "crowd_level",
+        "p_on_time"
+      ],
+      "title": "WhatIfOption",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Orchestrator (Agent 1) output; what POST /v1/plan returns.",
+  "properties": {
+    "request_id": {
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "clarify",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "recommendations": {
+      "items": {
+        "$ref": "#/$defs/Recommendation"
+      },
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "removed": {
+      "items": {
+        "$ref": "#/$defs/RemovedJourney"
+      },
+      "title": "Removed",
+      "type": "array"
+    },
+    "next_bus_advice": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NextBusAdvice"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "what_if": {
+      "items": {
+        "$ref": "#/$defs/WhatIfOption"
+      },
+      "title": "What If",
+      "type": "array"
+    },
+    "latest_safe_departure": {
+      "anyOf": [
+        {
+          "description": "ISO 8601 with timezone; normalised to +05:30",
+          "examples": [
+            "2026-11-10T07:40:00+05:30"
+          ],
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Safe Departure"
+    },
+    "explanation_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explanation Text"
+    },
+    "audio_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Audio Url"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "latency_ms": {
+      "minimum": 0,
+      "title": "Latency Ms",
+      "type": "integer"
+    },
+    "clarification_question": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "set when status is clarify",
+      "title": "Clarification Question"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorBody"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "set when status is error"
+    }
+  },
+  "required": [
+    "request_id",
+    "language",
+    "status",
+    "latency_ms"
+  ],
+  "title": "FinalResponse",
+  "type": "object"
+}

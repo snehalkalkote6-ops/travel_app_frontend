@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/models/fare.output.json",
+  "title": "Fare calculator (formula) - output (POST /predict/fare)",
+  "version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fare_inr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "base": {
+                "type": "number",
+                "minimum": 0
+              },
+              "distance": {
+                "type": "number",
+                "minimum": 0
+              },
+              "night_surcharge": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "base",
+              "distance",
+              "night_surcharge"
+            ],
+            "additionalProperties": false
+          },
+          "is_estimate": {
+            "type": "boolean"
+          },
+          "model_version": {
+            "type": "string",
+            "description": "e.g. crowd-v0.1.0-rules; rules name when falling back"
+          }
+        },
+        "required": [
+          "fare_inr",
+          "breakdown",
+          "is_estimate",
+          "model_version"
+        ],
+        "additionalProperties": false
+      },
+      "description": "one entry per item, same order as the request"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": true
+}

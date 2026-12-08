@@ -1,0 +1,48 @@
+{
+  "properties": {
+    "item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Id"
+    },
+    "journey_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Journey Id"
+    },
+    "fare_inr": {
+      "minimum": 0,
+      "title": "Fare Inr",
+      "type": "number"
+    },
+    "is_estimate": {
+      "default": false,
+      "title": "Is Estimate",
+      "type": "boolean"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "fare_inr",
+    "model_version"
+  ],
+  "title": "FareModelOutputItem",
+  "type": "object"
+}

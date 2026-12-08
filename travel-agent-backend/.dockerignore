@@ -1,0 +1,18 @@
+# Never in the image: secrets, local data, caches. The containers read settings from .env through
+# docker compose at run time; GTFS / OSM / models / voice files are mounted as volumes.
+.env
+.venv/
+.git/
+.github/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+routing/
+models_cache/
+voice_uploads/
+frontend/
+docs/
+exports/

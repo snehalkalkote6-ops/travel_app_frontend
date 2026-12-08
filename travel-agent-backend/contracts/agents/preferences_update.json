@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/preferences_update.json",
+  "version": "1.5.0",
+  "$defs": {
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "Weights": {
+      "additionalProperties": false,
+      "description": "Soft preferences. Exactly six keys; they must sum to 1.",
+      "properties": {
+        "time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Time",
+          "type": "number"
+        },
+        "cost": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "safety": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Safety",
+          "type": "number"
+        },
+        "crowd": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Crowd",
+          "type": "number"
+        },
+        "walk": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Walk",
+          "type": "number"
+        },
+        "on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "On Time",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time",
+        "cost",
+        "safety",
+        "crowd",
+        "walk",
+        "on_time"
+      ],
+      "title": "Weights",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "PUT /v1/me/preferences body. Partial: only the fields sent change. Weights use the shared\nschema (exactly six keys summing to 1; normalised within 1e-6, otherwise rejected).",
+  "properties": {
+    "weights": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Weights"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "max_walk_m": {
+      "anyOf": [
+        {
+          "maximum": 5000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Walk M"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Language"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "night_mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Night Mode"
+    },
+    "voice_replies": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Voice Replies"
+    }
+  },
+  "title": "PreferencesIn",
+  "type": "object"
+}

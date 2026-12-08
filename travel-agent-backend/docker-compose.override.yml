@@ -1,0 +1,50 @@
+# Development additions, merged automatically by every `docker compose ...` command in this folder
+# (leave it out with: docker compose -f docker-compose.yml ...).
+#
+# The source code is mounted over the copy baked into the image, so edits need no rebuild:
+#   api         reloads by itself (uvicorn --reload; polling, because file events from a Windows
+#               folder do not reach the container)
+#   worker      docker compose restart worker
+#   tests/lint  .\tasks.ps1 dtest / dlint run against the mounted code
+# Rebuild (docker compose up -d --build) only after requirements.txt or deploy/Dockerfile change.
+
+x-source: &source
+  - ./app:/app/app
+  - ./scripts:/app/scripts
+  - ./tests:/app/tests
+  - ./contracts:/app/contracts
+  - ./data:/app/data
+  - ./deploy:/app/deploy
+  - ./alembic.ini:/app/alembic.ini
+  - ./pyproject.toml:/app/pyproject.toml
+  - ./.env.example:/app/.env.example
+
+services:
+  api:
+    command: ["sh", "deploy/start-api.sh", "--reload", "--reload-dir", "app"]
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes: *source
+
+  worker:
+    volumes: *source
+
+  ml-serving:
+    build:
+      context: ../production_models
+      dockerfile: Dockerfile
+    image: travelai-ml-serving:latest
+    command:
+      - python
+      - -m
+      - uvicorn
+      - travelai_ml.serving.app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "9000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ../production_models:/app:ro
+      - ./models_cache:/app/models_cache:ro

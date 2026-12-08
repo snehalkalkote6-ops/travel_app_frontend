@@ -1,0 +1,54 @@
+{
+  "title": "TripExtraction",
+  "description": "What the user said about the trip. Sent to the LLM as the structured-output schema; app/agents/conversation/parser.py validates the answer against the same shape.",
+  "type": "object",
+  "properties": {
+    "origin": {"$ref": "#/$defs/place"},
+    "destination": {"$ref": "#/$defs/place"},
+    "depart": {
+      "type": "object",
+      "properties": {
+        "time": {"type": ["string", "null"], "description": "24-hour HH:MM"},
+        "in_minutes": {"type": ["integer", "null"], "minimum": 0},
+        "day": {"type": ["string", "null"], "enum": ["today", "tomorrow", null]}
+      },
+      "required": ["time", "in_minutes", "day"]
+    },
+    "arrive_by": {
+      "type": "object",
+      "properties": {
+        "time": {"type": ["string", "null"], "description": "24-hour HH:MM"},
+        "day": {"type": ["string", "null"], "enum": ["today", "tomorrow", null]}
+      },
+      "required": ["time", "day"]
+    },
+    "max_cost_inr": {"type": ["number", "null"], "minimum": 0},
+    "max_walk_m": {"type": ["number", "null"], "minimum": 0},
+    "preferences": {
+      "type": "object",
+      "properties": {
+        "time": {"$ref": "#/$defs/importance"},
+        "cost": {"$ref": "#/$defs/importance"},
+        "safety": {"$ref": "#/$defs/importance"},
+        "crowd": {"$ref": "#/$defs/importance"},
+        "walk": {"$ref": "#/$defs/importance"},
+        "on_time": {"$ref": "#/$defs/importance"}
+      },
+      "required": ["time", "cost", "safety", "crowd", "walk", "on_time"]
+    },
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "required": ["origin", "destination", "depart", "arrive_by", "max_cost_inr", "max_walk_m",
+               "preferences", "confidence"],
+  "$defs": {
+    "place": {
+      "type": "object",
+      "properties": {
+        "text": {"type": ["string", "null"]},
+        "kind": {"type": "string", "enum": ["place", "current_location", "personal", "none"]}
+      },
+      "required": ["text", "kind"]
+    },
+    "importance": {"type": "string", "enum": ["high", "low", "not_stated"]}
+  }
+}

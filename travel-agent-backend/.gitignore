@@ -1,0 +1,25 @@
+﻿__pycache__/
+.venv/
+.env
+routing/*.pbf
+routing/*.zip
+models_cache/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+routing/gtfs/
+routing/osm/
+routing/graphs/
+.coverage
+htmlcov/
+# OpenTripPlanner graph and build outputs (built from routing/*.pbf, never committed)
+routing/*.obj
+routing/graph*
+routing/report/
+routing/*.log
+# uploaded voice notes (personal data, deleted after 24 h)
+voice_uploads/
+# nightly CSV exports for the ML person (scripts/export_feedback.py)
+exports/

@@ -1,0 +1,9 @@
+{
+  "routingDefaults": {
+    "walk": { "speed": 1.33 },
+    "maxDirectStreetDuration": "6h"
+  },
+  "server": {
+    "apiProcessingTimeout": "10s"
+  }
+}

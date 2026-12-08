@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-agent.local/contracts/agents/plan_request.json",
+  "version": "1.5.0",
+  "$defs": {
+    "Constraints": {
+      "additionalProperties": false,
+      "description": "Hard limits. Only values the user stated (or saved defaults) are set; nothing is invented.",
+      "properties": {
+        "max_cost_inr": {
+          "anyOf": [
+            {
+              "description": "amount in INR",
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Cost Inr"
+        },
+        "arrive_by": {
+          "anyOf": [
+            {
+              "description": "ISO 8601 with timezone; normalised to +05:30",
+              "examples": [
+                "2026-11-10T07:40:00+05:30"
+              ],
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arrive By"
+        },
+        "max_walk_m": {
+          "anyOf": [
+            {
+              "description": "distance in metres",
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Walk M"
+        },
+        "min_p_on_time": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min P On Time"
+        },
+        "modes_allowed": {
+          "items": {
+            "$ref": "#/$defs/Mode"
+          },
+          "minItems": 1,
+          "title": "Modes Allowed",
+          "type": "array"
+        }
+      },
+      "title": "Constraints",
+      "type": "object"
+    },
+    "Coordinates": {
+      "additionalProperties": false,
+      "properties": {
+        "lat": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "title": "Coordinates",
+      "type": "object"
+    },
+    "FormInput": {
+      "additionalProperties": false,
+      "description": "Open item O1: a ready request from the form screen; the LLM parse is skipped.",
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/Place"
+        },
+        "destination": {
+          "$ref": "#/$defs/Place"
+        },
+        "depart_after": {
+          "anyOf": [
+            {
+              "description": "ISO 8601 with timezone; normalised to +05:30",
+              "examples": [
+                "2026-11-10T07:40:00+05:30"
+              ],
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depart After"
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        }
+      },
+      "required": [
+        "origin",
+        "destination"
+      ],
+      "title": "FormInput",
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "en",
+        "hi",
+        "mr"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "Mode": {
+      "enum": [
+        "walk",
+        "bus",
+        "metro",
+        "train",
+        "auto",
+        "cab"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "Place": {
+      "additionalProperties": false,
+      "properties": {
+        "lat": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Lon",
+          "type": "number"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lat",
+        "lon",
+        "name"
+      ],
+      "title": "Place",
+      "type": "object"
+    },
+    "UiOverrides": {
+      "additionalProperties": false,
+      "properties": {
+        "weights": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Weights"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "slider values; win over parsed text"
+        },
+        "night_mode": {
+          "default": false,
+          "title": "Night Mode",
+          "type": "boolean"
+        }
+      },
+      "title": "UiOverrides",
+      "type": "object"
+    },
+    "Weights": {
+      "additionalProperties": false,
+      "description": "Soft preferences. Exactly six keys; they must sum to 1.",
+      "properties": {
+        "time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Time",
+          "type": "number"
+        },
+        "cost": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "safety": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Safety",
+          "type": "number"
+        },
+        "crowd": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Crowd",
+          "type": "number"
+        },
+        "walk": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Walk",
+          "type": "number"
+        },
+        "on_time": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "On Time",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time",
+        "cost",
+        "safety",
+        "crowd",
+        "walk",
+        "on_time"
+      ],
+      "title": "Weights",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "POST /v1/plan body = Orchestrator (Agent 1) input.",
+  "properties": {
+    "request_id": {
+      "examples": [
+        "r_8f21"
+      ],
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "ignored; the user comes from the token",
+      "title": "User Id"
+    },
+    "input_type": {
+      "enum": [
+        "text",
+        "voice",
+        "form"
+      ],
+      "title": "Input Type",
+      "type": "string"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Text"
+    },
+    "audio_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Audio Url"
+    },
+    "language_hint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Language"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "user_location": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Coordinates"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "now": {
+      "description": "ISO 8601 with timezone; normalised to +05:30",
+      "examples": [
+        "2026-11-10T07:40:00+05:30"
+      ],
+      "format": "date-time",
+      "title": "Now",
+      "type": "string"
+    },
+    "ui_overrides": {
+      "$ref": "#/$defs/UiOverrides"
+    },
+    "form": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FormInput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "request_id",
+    "input_type",
+    "now"
+  ],
+  "title": "PlanRequest",
+  "type": "object"
+}

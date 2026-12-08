@@ -1,0 +1,13 @@
+{
+  "booking_id": "b_pun_001",
+  "alerts": [
+    {
+      "alert_id": "al_001",
+      "type": "delay",
+      "message": "Bus 125 is delayed by 14 min near Tilak Road.",
+      "suggested_action": "rebook",
+      "created_at": "2026-11-26T08:06:00+05:30"
+    }
+  ]
+}
+

@@ -1,0 +1,12 @@
+{
+  "title": "Transcript",
+  "description": "What the voice note says. Sent to Gemini as the structured-output schema; app/clients/asr_client.py reads it (same fields as the ASR_URL contract).",
+  "type": "object",
+  "properties": {
+    "text": {"type": "string"},
+    "language": {"type": "string", "enum": ["en", "hi", "mr", "other"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "english": {"type": "string"}
+  },
+  "required": ["text", "language", "confidence", "english"]
+}

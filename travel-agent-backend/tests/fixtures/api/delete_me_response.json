@@ -1,0 +1,14 @@
+{
+  "deleted": true,
+  "removed": {
+    "bookings": 2,
+    "alerts": 3,
+    "trip_ratings": 1,
+    "plan_requests": 14,
+    "plan_results": 2,
+    "preferences": 1,
+    "device_tokens": 1,
+    "voice_files": 4,
+    "sessions": 1
+  }
+}

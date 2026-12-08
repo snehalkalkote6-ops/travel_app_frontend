@@ -1,0 +1,66 @@
+{
+  "request_id": "r_demo0004",
+  "language": "en",
+  "status": "ok",
+  "recommendations": [
+    {
+      "rank": 1,
+      "score": 0.61,
+      "journey": {
+        "journey_id": "j_101",
+        "legs": [
+          {
+            "mode": "auto",
+            "duration_min": 26,
+            "distance_m": 7800,
+            "depart_time": "2026-11-26T08:10:00+05:30",
+            "arrive_time": "2026-11-26T08:36:00+05:30",
+            "from_stop_id": "PUN:stop_swargate_01",
+            "from_stop_name": "स्वारगेट (Swargate)",
+            "to_stop_id": "PUN:place_coep",
+            "to_stop_name": "COEP Technological University",
+            "cost_inr": 120
+          }
+        ],
+        "first_mile": null,
+        "last_mile": null
+      },
+      "metrics": {
+        "time_min_p50": 26,
+        "time_min_p90": 35,
+        "total_cost_inr": 120,
+        "cost_is_estimate": true,
+        "crowd_level": "Low",
+        "crowd_score": 0.1,
+        "seat_chance": 1.0,
+        "walk_m": 40,
+        "safety_score": 0.80,
+        "p_on_time": 0.85,
+        "accessibility": "partial",
+        "model_versions": {
+          "crowd": "passthrough-v1",
+          "delay": "buffer-v1",
+          "eta": "osm-weights-v1",
+          "safety": "rules-v1",
+          "fare": "rto-rules-v1"
+        }
+      },
+      "reasons": ["fastest", "low_walk"]
+    }
+  ],
+  "removed": [
+    {
+      "journey_id": "j_101",
+      "summary": "Direct Auto",
+      "reason": "over_budget"
+    }
+  ],
+  "next_bus_advice": null,
+  "what_if": [],
+  "latest_safe_departure": "2026-11-26T08:25:00+05:30",
+  "explanation_text": "Cheapest route is Rs 120, over your Rs 100 limit. Showing closest options.",
+  "audio_url": null,
+  "warnings": ["fare_is_estimate"],
+  "latency_ms": 980
+}
+

@@ -1,0 +1,48 @@
+appId: com.travelapp.frontend
+---
+# Flow A: Start (S01 -> S02 -> S03 -> S04 -> Plan tab)
+# Run with USE_MOCK=true against the built-in mock server.
+- launchApp:
+    clearState: true
+
+# S01: Splash and onboarding (3 cards, Next, Skip)
+- assertVisible:
+    id: "onboarding-card-title"
+- tapOn:
+    id: "onboarding-next"
+- tapOn:
+    id: "onboarding-next"
+- tapOn:
+    id: "onboarding-next"
+
+# S02: Language selection (English, हिन्दी, मराठी)
+- tapOn:
+    id: "language-btn-en"
+
+# S03: Login (phone + 6-digit demo OTP)
+- assertVisible:
+    id: "demo-login-label"
+- tapOn:
+    id: "login-phone-input"
+- inputText: "9876543210"
+- tapOn:
+    id: "login-send-otp"
+- tapOn:
+    id: "login-otp-input"
+- inputText: "123456"
+- tapOn:
+    id: "login-verify-otp"
+
+# S04: Preferences setup (6 sliders + presets, max walk 800, night mode, permissions)
+- assertVisible:
+    id: "weights-total-pct"
+- tapOn:
+    id: "preset-cheapest"
+- tapOn:
+    id: "night-mode-auto"
+- tapOn:
+    id: "setup-save"
+
+# Lands on Plan tab and does not show Auth stack again
+- assertVisible: "S05"
+

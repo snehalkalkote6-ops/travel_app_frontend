@@ -1,0 +1,1844 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI Multimodal Travel Decision Agent (Pune, Mumbai, Nashik)",
+    "description": "Backend and LangGraph multi-agent workflow (Simulated MVP: uses deterministic sample routes, rule-based ML stubs, demo ticketing, and simulated monitoring events).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan": {
+      "post": {
+        "summary": "Plan Trip",
+        "operationId": "plan_trip_v1_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/book": {
+      "post": {
+        "summary": "Book Demo Ticket",
+        "operationId": "book_demo_ticket_v1_book_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "summary": "Submit Feedback",
+        "operationId": "submit_feedback_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrowdFeedback"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/monitor": {
+      "get": {
+        "summary": "Get Monitoring Report",
+        "operationId": "get_monitoring_report_v1_monitor_get",
+        "parameters": [
+          {
+            "name": "route_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route Id"
+            }
+          },
+          {
+            "name": "stop_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stop Id"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Monitor Events",
+        "operationId": "monitor_events_v1_monitor_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitoringInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessibilityInfo": {
+        "properties": {
+          "step_free": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Free",
+            "default": true
+          },
+          "footpath_quality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "good",
+                  "moderate",
+                  "poor"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ],
+            "title": "Footpath Quality",
+            "default": "good"
+          },
+          "accessibility_status": {
+            "type": "string",
+            "enum": [
+              "accessible",
+              "inaccessible",
+              "unknown"
+            ],
+            "title": "Accessibility Status",
+            "default": "accessible"
+          },
+          "wheelchair_accessible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wheelchair Accessible"
+          },
+          "has_footpath": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Footpath"
+          },
+          "has_stairs": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Stairs"
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "title": "Is Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "AccessibilityInfo"
+      },
+      "AlertItem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "suggested_action": {
+            "type": "string",
+            "title": "Suggested Action"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity",
+            "default": "medium"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "simulated_event",
+              "user_feedback"
+            ],
+            "title": "Source",
+            "default": "simulated_event"
+          },
+          "observation_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Count"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "message",
+          "suggested_action"
+        ],
+        "title": "AlertItem"
+      },
+      "BookingRequest": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "journey_id": {
+            "type": "string",
+            "title": "Journey Id"
+          },
+          "passengers": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Passengers",
+            "default": 1
+          },
+          "payment_mode": {
+            "type": "string",
+            "const": "demo",
+            "title": "Payment Mode",
+            "default": "demo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "journey_id"
+        ],
+        "title": "BookingRequest"
+      },
+      "BookingResponse": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "title": "Booking Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "failed"
+            ],
+            "title": "Status",
+            "default": "confirmed"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo",
+            "default": true
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/TicketInfo"
+          },
+          "total_cost_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Total Cost Inr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "ticket",
+          "total_cost_inr"
+        ],
+        "title": "BookingResponse"
+      },
+      "BusOptionAdvice": {
+        "properties": {
+          "trip_id": {
+            "type": "string",
+            "title": "Trip Id"
+          },
+          "arrives_in_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Arrives In Min"
+          },
+          "crowd_level": {
+            "type": "string",
+            "enum": [
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "title": "Crowd Level"
+          },
+          "seat_chance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Seat Chance"
+          },
+          "journey_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journey Id"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          },
+          "scheduled_depart": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Depart"
+          },
+          "expected_arrival": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Arrival"
+          },
+          "expected_travel_min": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Travel Min"
+          },
+          "is_live": {
+            "type": "boolean",
+            "title": "Is Live",
+            "default": false
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "title": "Is Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_id",
+          "arrives_in_min",
+          "crowd_level",
+          "seat_chance"
+        ],
+        "title": "BusOptionAdvice"
+      },
+      "Coords": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "Coords"
+      },
+      "CrowdFeedback": {
+        "properties": {
+          "route_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Route Id"
+          },
+          "stop_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Stop Id"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "crowd": {
+            "type": "string",
+            "enum": [
+              "Empty",
+              "Seated",
+              "Standing",
+              "Packed",
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "title": "Crowd"
+          },
+          "could_board": {
+            "type": "boolean",
+            "title": "Could Board"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "route_id",
+          "stop_id",
+          "time",
+          "crowd",
+          "could_board"
+        ],
+        "title": "CrowdFeedback",
+        "description": "Strictly anonymized passenger crowd & boarding report."
+      },
+      "FinalResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "clarify",
+              "error"
+            ],
+            "title": "Status",
+            "default": "ok"
+          },
+          "decision_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_feasible_routes",
+              "unavailable"
+            ],
+            "title": "Decision Status",
+            "default": "ok"
+          },
+          "clarification_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarification Question"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationItem"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "removed": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedJourney"
+            },
+            "type": "array",
+            "title": "Removed"
+          },
+          "next_bus_advice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextBusAdvice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "what_if": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfOption"
+            },
+            "type": "array",
+            "title": "What If"
+          },
+          "latest_safe_departure": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Safe Departure"
+          },
+          "explanation_text": {
+            "type": "string",
+            "title": "Explanation Text",
+            "default": ""
+          },
+          "facts": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Facts"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "model_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Model Versions"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Latency Ms",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id"
+        ],
+        "title": "FinalResponse"
+      },
+      "FirstLastMile": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "auto"
+            ],
+            "title": "Mode"
+          },
+          "distance_m": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Distance M"
+          },
+          "duration_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Duration Min"
+          },
+          "cost_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cost Inr",
+            "default": 0.0
+          },
+          "wait_p50_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wait P50 Min",
+            "default": 0.0
+          },
+          "availability_prob": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Prob"
+          },
+          "accessibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessibilityInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_estimate": {
+            "type": "boolean",
+            "title": "Is Estimate",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "distance_m",
+          "duration_min"
+        ],
+        "title": "FirstLastMile"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Journey": {
+        "properties": {
+          "journey_id": {
+            "type": "string",
+            "title": "Journey Id"
+          },
+          "city": {
+            "type": "string",
+            "enum": [
+              "pune",
+              "mumbai",
+              "nashik"
+            ],
+            "title": "City"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/Leg"
+            },
+            "type": "array",
+            "title": "Legs"
+          },
+          "transfers": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Transfers",
+            "default": 0
+          },
+          "scheduled_total_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Scheduled Total Min"
+          },
+          "first_mile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstLastMile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_mile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstLastMile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variants"
+          },
+          "model_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Model Versions"
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "title": "Is Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "journey_id",
+          "city",
+          "scheduled_total_min"
+        ],
+        "title": "Journey"
+      },
+      "JourneyMetrics": {
+        "properties": {
+          "time_min_p50": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Time Min P50"
+          },
+          "time_min_p90": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Time Min P90"
+          },
+          "p_on_time": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P On Time"
+          },
+          "total_cost_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Total Cost Inr"
+          },
+          "cost_is_estimate": {
+            "type": "boolean",
+            "title": "Cost Is Estimate",
+            "default": false
+          },
+          "crowd_level": {
+            "type": "string",
+            "enum": [
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "title": "Crowd Level"
+          },
+          "crowd_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Crowd Score"
+          },
+          "seat_chance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Seat Chance"
+          },
+          "safety_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Safety Score"
+          },
+          "walk_m": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Walk M"
+          },
+          "accessibility": {
+            "$ref": "#/components/schemas/AccessibilityInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_min_p50",
+          "time_min_p90",
+          "p_on_time",
+          "total_cost_inr",
+          "crowd_level",
+          "crowd_score",
+          "seat_chance",
+          "safety_score",
+          "walk_m"
+        ],
+        "title": "JourneyMetrics"
+      },
+      "Leg": {
+        "properties": {
+          "leg_id": {
+            "type": "string",
+            "title": "Leg Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "bus",
+              "metro",
+              "train",
+              "auto",
+              "cab"
+            ],
+            "title": "Mode"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "trip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id"
+          },
+          "from": {
+            "$ref": "#/components/schemas/LocationPoint"
+          },
+          "to": {
+            "$ref": "#/components/schemas/LocationPoint"
+          },
+          "depart": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Depart"
+          },
+          "arrive": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrive"
+          },
+          "distance_m": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Distance M"
+          },
+          "stop_sequence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Sequence"
+          },
+          "stops_total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stops Total"
+          },
+          "prev_bus_gap_min": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Bus Gap Min"
+          }
+        },
+        "type": "object",
+        "required": [
+          "leg_id",
+          "mode",
+          "from",
+          "to",
+          "depart",
+          "arrive",
+          "distance_m"
+        ],
+        "title": "Leg"
+      },
+      "LiveEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "delay",
+              "cancellation",
+              "crowd_surge"
+            ],
+            "title": "Type"
+          },
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "delay_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Min"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "route_id"
+        ],
+        "title": "LiveEvent"
+      },
+      "LocationPoint": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          }
+        },
+        "type": "object",
+        "title": "LocationPoint"
+      },
+      "MonitoringInput": {
+        "properties": {
+          "booking_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "live_events": {
+            "items": {
+              "$ref": "#/components/schemas/LiveEvent"
+            },
+            "type": "array",
+            "title": "Live Events"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrowdFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "MonitoringInput"
+      },
+      "MonitoringResponse": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertItem"
+            },
+            "type": "array",
+            "title": "Alerts"
+          },
+          "feedback_saved": {
+            "type": "boolean",
+            "title": "Feedback Saved",
+            "default": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "empty",
+              "degraded"
+            ],
+            "title": "Status",
+            "default": "ok"
+          },
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "is_live_transit": {
+            "type": "boolean",
+            "title": "Is Live Transit",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "MonitoringResponse"
+      },
+      "NextBusAdvice": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "take_now",
+              "wait"
+            ],
+            "title": "Decision"
+          },
+          "extra_wait_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Extra Wait Min",
+            "default": 0.0
+          },
+          "reason_code": {
+            "type": "string",
+            "title": "Reason Code"
+          },
+          "buses": {
+            "items": {
+              "$ref": "#/components/schemas/BusOptionAdvice"
+            },
+            "type": "array",
+            "title": "Buses"
+          },
+          "p_on_time_if_wait": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P On Time If Wait"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation",
+            "default": ""
+          },
+          "is_live": {
+            "type": "boolean",
+            "title": "Is Live",
+            "default": false
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "title": "Is Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "reason_code",
+          "p_on_time_if_wait"
+        ],
+        "title": "NextBusAdvice"
+      },
+      "PlanRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "default": "u_anon"
+          },
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "voice"
+            ],
+            "title": "Input Type",
+            "default": "text"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "language_hint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "hi",
+                  "mr"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language Hint",
+            "default": "en"
+          },
+          "user_location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Now"
+          },
+          "ui_overrides": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UIOverrides"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user_defaults": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserDefaults"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "now"
+        ],
+        "title": "PlanRequest"
+      },
+      "RecommendationItem": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "journey": {
+            "$ref": "#/components/schemas/Journey"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/JourneyMetrics"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "score",
+          "journey",
+          "metrics"
+        ],
+        "title": "RecommendationItem"
+      },
+      "RemovedJourney": {
+        "properties": {
+          "journey_id": {
+            "type": "string",
+            "title": "Journey Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "journey_id",
+          "reason"
+        ],
+        "title": "RemovedJourney"
+      },
+      "TicketInfo": {
+        "properties": {
+          "qr_payload": {
+            "type": "string",
+            "title": "Qr Payload"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qr_payload",
+          "valid_from",
+          "valid_to"
+        ],
+        "title": "TicketInfo"
+      },
+      "UIOverrides": {
+        "properties": {
+          "weights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weights"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "night_mode": {
+            "type": "boolean",
+            "title": "Night Mode",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "UIOverrides"
+      },
+      "UserDefaults": {
+        "properties": {
+          "weights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weights"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_walk_m": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Max Walk M",
+            "default": 800
+          }
+        },
+        "type": "object",
+        "title": "UserDefaults"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Weights": {
+        "properties": {
+          "time": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Time",
+            "default": 0.25
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cost",
+            "default": 0.25
+          },
+          "safety": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Safety",
+            "default": 0.1
+          },
+          "crowd": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Crowd",
+            "default": 0.15
+          },
+          "walk": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Walk",
+            "default": 0.15
+          },
+          "on_time": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "On Time",
+            "default": 0.1
+          }
+        },
+        "type": "object",
+        "title": "Weights"
+      },
+      "WhatIfOption": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "depart": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Depart"
+          },
+          "time_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Time Min"
+          },
+          "cost_inr": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cost Inr"
+          },
+          "crowd_level": {
+            "type": "string",
+            "enum": [
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "title": "Crowd Level"
+          },
+          "p_on_time": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P On Time"
+          },
+          "journey_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journey Id"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "wait_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wait Min",
+            "default": 0.0
+          },
+          "expected_arrival": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Arrival"
+          },
+          "expected_delay_min": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Expected Delay Min",
+            "default": 0.0
+          },
+          "meets_deadline": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meets Deadline"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "default": true
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "title": "Is Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "depart",
+          "time_min",
+          "cost_inr",
+          "crowd_level",
+          "p_on_time"
+        ],
+        "title": "WhatIfOption"
+      }
+    }
+  }
+}
