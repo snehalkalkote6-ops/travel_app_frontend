@@ -1,15 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
 import { CrowdBadge } from '@/components/CrowdBadge';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { EmptyState } from '@/components/EmptyState';
 import { LegTimeline } from '@/components/LegTimeline';
 import { MapView, type MapCoordinate } from '@/components/MapView';
 import { ModelTransparencySheet } from '@/components/ModelTransparencySheet';
 import { NextBusSheet } from '@/components/NextBusSheet';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { SafetyChip } from '@/components/SafetyChip';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { WhatIfSheet } from '@/components/WhatIfSheet';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
@@ -52,7 +56,7 @@ export default function RouteDetailScreen() {
 
   if (!lastResponse || !recommendation) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('routeDetail.notFoundTitle')}
         message={t('routeDetail.notFoundMessage')}
@@ -125,30 +129,15 @@ export default function RouteDetailScreen() {
           />
 
           {/* Route Overview Card */}
-          <View
-            testID="route-overview-card"
-            style={[
-              styles.card,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.lg,
-              },
-            ]}
-          >
+          <Card testID="route-overview-card" padding="lg" style={styles.card}>
             <View style={styles.rowInline}>
-              <Text style={[theme.typography.heading, { color: theme.colors.primary }]}>
-                #{rank}
-                {rank === 1 ? ` · ${t('results.bestOverall')}` : ''}
-              </Text>
+              <Badge
+                label={`#${rank}${rank === 1 ? ` · ${t('results.bestOverall')}` : ''}`}
+                variant="primary"
+                solid
+              />
               {translatedReasons.map((r) => (
-                <Text
-                  key={r.code}
-                  style={[theme.typography.caption, { color: theme.colors.primary }]}
-                >
-                  · {r.label}
-                </Text>
+                <Badge key={r.code} label={r.label} variant="primary" />
               ))}
             </View>
             {fromPlace || toPlace ? (
@@ -171,7 +160,7 @@ export default function RouteDetailScreen() {
                 {formatInr(metrics.total_cost_inr, false, language)}
               </Text>
             </View>
-          </View>
+          </Card>
 
           <View style={styles.section}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
@@ -181,17 +170,7 @@ export default function RouteDetailScreen() {
           </View>
 
           {/* Metrics section */}
-          <View
-            style={[
-              styles.card,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.lg,
-              },
-            ]}
-          >
+          <Card padding="lg" style={styles.card}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {t('routeDetail.metricsTitle')}
             </Text>
@@ -215,19 +194,19 @@ export default function RouteDetailScreen() {
             {metrics.cost_breakdown ? (
               <View style={styles.breakdownRow}>
                 {metrics.cost_breakdown.transit_inr !== undefined ? (
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {t('routeDetail.costTransit')}:{' '}
                     {formatInr(metrics.cost_breakdown.transit_inr, false, language)}
                   </Text>
                 ) : null}
                 {metrics.cost_breakdown.first_mile_inr !== undefined ? (
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {t('routeDetail.costFirstMile')}:{' '}
                     {formatInr(metrics.cost_breakdown.first_mile_inr, false, language)}
                   </Text>
                 ) : null}
                 {metrics.cost_breakdown.last_mile_inr !== undefined ? (
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {t('routeDetail.costLastMile')}:{' '}
                     {formatInr(metrics.cost_breakdown.last_mile_inr, false, language)}
                   </Text>
@@ -237,7 +216,7 @@ export default function RouteDetailScreen() {
 
             <View style={styles.rowInline}>
               <CrowdBadge level={metrics.crowd_level} />
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {t('results.seatChance', { pct: formatProbabilityPct(metrics.seat_chance) })}
               </Text>
             </View>
@@ -245,7 +224,7 @@ export default function RouteDetailScreen() {
             <SafetyChip score={metrics.safety_score} factors={metrics.safety_factors} />
 
             <View style={styles.rowInline}>
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {t('results.walkDistance', { metres: Math.round(metrics.walk_m) })}
               </Text>
               {showPOnTime ? (
@@ -263,26 +242,15 @@ export default function RouteDetailScreen() {
               ) : null}
             </View>
 
-            <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+            <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
               {t('routeDetail.accessibilityLabel')}:{' '}
               {renderAccessibilityLabel(metrics.accessibility, t)}
             </Text>
-          </View>
+          </Card>
 
           {/* Upcoming buses & crowd inline */}
           {lastResponse.next_bus_advice && lastResponse.next_bus_advice.buses.length > 0 ? (
-            <View
-              testID="route-upcoming-buses-card"
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.lg,
-                  padding: theme.spacing.lg,
-                },
-              ]}
-            >
+            <Card testID="route-upcoming-buses-card" padding="lg" style={styles.card}>
               <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
                 {t('routeDetail.upcomingBusesTitle')}
               </Text>
@@ -293,7 +261,12 @@ export default function RouteDetailScreen() {
                 return (
                   <View key={`detail-bus-${idx}`} style={{ gap: 4 }}>
                     <View style={styles.modelRow}>
-                      <Text style={[theme.typography.label, { color: theme.colors.text }]}>
+                      <Text
+                        style={[
+                          theme.typography.label,
+                          { color: theme.colors.text, flexShrink: 1 },
+                        ]}
+                      >
                         {t('feedback.busLegLabel', {
                           route: bus.route_short_name || bus.route_id,
                         })}{' '}
@@ -306,30 +279,19 @@ export default function RouteDetailScreen() {
                     </View>
                     <View style={styles.rowInline}>
                       <CrowdBadge level={bus.crowd_level} />
-                      <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                      <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                         {t('results.seatChance', { pct: formatProbabilityPct(bus.seat_chance) })}
                       </Text>
                     </View>
                   </View>
                 );
               })}
-            </View>
+            </Card>
           ) : null}
 
           {/* Last-mile card */}
           {lastMileSegments.length > 0 ? (
-            <View
-              testID="route-last-mile-card"
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.lg,
-                  padding: theme.spacing.lg,
-                },
-              ]}
-            >
+            <Card testID="route-last-mile-card" padding="lg" style={styles.card}>
               <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
                 {t('routeDetail.lastMileTitle')}
               </Text>
@@ -341,7 +303,7 @@ export default function RouteDetailScreen() {
                         {title}: {t(`modes.${segment.mode}`, { defaultValue: segment.mode })}
                       </Text>
                     </View>
-                    <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                       {formatDistance(segment.distance_m)} ·{' '}
                       {t('routeDetail.waitTime', { min: Math.round(segment.wait_min) })}
                       {segment.auto_availability_prob !== undefined
@@ -356,44 +318,22 @@ export default function RouteDetailScreen() {
                   </View>
                 );
               })}
-            </View>
+            </Card>
           ) : null}
 
           {/* How we estimated this */}
-          <View
-            testID="route-how-estimated-card"
-            style={[
-              styles.card,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.lg,
-              },
-            ]}
-          >
+          <Card testID="route-how-estimated-card" padding="lg" style={styles.card}>
             <View style={styles.modelRow}>
               <Text style={[theme.typography.heading, { color: theme.colors.text, flex: 1 }]}>
                 {t('routeDetail.howEstimatedTitle')}
               </Text>
-              <Pressable
+              <SecondaryButton
                 testID="route-model-transparency-btn"
-                accessibilityRole="button"
+                label={t('models.openTransparency')}
+                variant="primary"
                 accessibilityLabel={t('models.openTransparency')}
                 onPress={() => setTransparencyOpen(true)}
-                style={[
-                  styles.transparencyBtn,
-                  {
-                    backgroundColor: theme.colors.surfaceElevated,
-                    borderColor: theme.colors.primary,
-                    borderRadius: theme.radii.sm,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
-                  {t('models.openTransparency')}
-                </Text>
-              </Pressable>
+              />
             </View>
             {Object.entries(metrics.model_versions).map(([modelKey, version]) => {
               if (!version) return null;
@@ -411,89 +351,73 @@ export default function RouteDetailScreen() {
                       defaultValue: modelKey.replace(/_/g, ' '),
                     })}
                   </Text>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {label}
                   </Text>
                 </View>
               );
             })}
-          </View>
+          </Card>
 
           <View style={styles.actionsRow}>
             {lastResponse.next_bus_advice ? (
-              <Pressable
-                accessibilityRole="button"
+              <SecondaryButton
+                label={t('results.nextBusView')}
+                variant="primary"
                 onPress={() => setNextBusOpen(true)}
-                style={[
-                  styles.secondaryBtn,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.md,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-                  {t('results.nextBusView')}
-                </Text>
-              </Pressable>
+                style={{ flex: 1 }}
+              />
             ) : null}
 
             {lastResponse.what_if.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
+              <SecondaryButton
+                label={t('results.tabWhatIf')}
+                variant="primary"
                 onPress={() => setWhatIfOpen(true)}
-                style={[
-                  styles.secondaryBtn,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.md,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-                  {t('results.tabWhatIf')}
-                </Text>
-              </Pressable>
+                style={{ flex: 1 }}
+              />
             ) : null}
           </View>
 
-          <View style={styles.actionsRow}>
-            <Pressable
+            <SecondaryButton
               testID="route-compare-variants"
-              accessibilityRole="button"
+              label={t('routeDetail.compareButton')}
               onPress={() => setCompareOpen(true)}
-              style={[
-                styles.secondaryBtn,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-                {t('routeDetail.compareButton')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              testID="route-book-button"
-              accessibilityRole="button"
-              onPress={() => router.push(`/booking/${journey.journey_id}`)}
-              style={[
-                styles.primaryBtn,
-                { backgroundColor: theme.colors.primary, borderRadius: theme.radii.md },
-              ]}
-            >
-              <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-                {t('routeDetail.bookButton')}
-              </Text>
-            </Pressable>
-          </View>
+            />
         </View>
       </ScrollView>
+
+      {/* Sticky bottom bar with total price and Book button */}
+      <View
+        testID="route-sticky-book-bar"
+        style={[
+          styles.stickyBar,
+          theme.shadows.card,
+          {
+            backgroundColor: theme.colors.surface,
+            borderTopColor: theme.colors.border,
+            paddingHorizontal: theme.spacing.lg,
+            paddingVertical: theme.spacing.md,
+          },
+        ]}
+      >
+        <View style={styles.stickyBarInner}>
+          <View style={styles.stickyPriceCol}>
+            <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+              {t('routeDetail.totalFare')} · {formatDurationMin(metrics.time_min_p50, language)}
+            </Text>
+            <Text style={[theme.typography.title, { color: theme.colors.primary }]}>
+              {formatInr(metrics.total_cost_inr, false, language)}
+            </Text>
+          </View>
+          <PrimaryButton
+            testID="route-book-button"
+            label={t('routeDetail.bookButton')}
+            onPress={() => router.push(`/booking/${journey.journey_id}`)}
+            style={styles.stickyBookBtn}
+          />
+        </View>
+      </View>
 
       <Modal
         visible={compareOpen}
@@ -501,18 +425,8 @@ export default function RouteDetailScreen() {
         animationType="fade"
         onRequestClose={() => setCompareOpen(false)}
       >
-        <View style={styles.modalBackdrop}>
-          <View
-            style={[
-              styles.modalCard,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.xl,
-              },
-            ]}
-          >
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.colors.backdrop }]}>
+          <Card padding="xl" style={styles.modalCard}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {t('routeDetail.compareTitle')}
             </Text>
@@ -549,23 +463,13 @@ export default function RouteDetailScreen() {
               </Text>
             </View>
 
-            <Pressable
-              accessibilityRole="button"
+            <PrimaryButton
+              label={t('routeDetail.close')}
+              size="md"
               onPress={() => setCompareOpen(false)}
-              style={[
-                styles.closeBtn,
-                {
-                  backgroundColor: theme.colors.primary,
-                  borderRadius: theme.radii.md,
-                  marginTop: theme.spacing.lg,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                {t('routeDetail.close')}
-              </Text>
-            </Pressable>
-          </View>
+              style={{ marginTop: theme.spacing.lg }}
+            />
+          </Card>
         </View>
       </Modal>
       <NextBusSheet visible={nextBusOpen} onClose={() => setNextBusOpen(false)} />
@@ -597,7 +501,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   card: {
-    borderWidth: 1,
     gap: 10,
   },
   rowInline: {
@@ -613,36 +516,37 @@ const styles = StyleSheet.create({
   },
   modelRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
-  },
-  transparencyBtn: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    minHeight: 44,
-    justifyContent: 'center',
   },
   actionsRow: {
     flexDirection: 'row',
     gap: 10,
   },
-  secondaryBtn: {
-    flex: 1,
-    borderWidth: 1,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+  stickyBar: {
+    borderTopWidth: 1,
   },
-  primaryBtn: {
-    flex: 1,
-    paddingVertical: 14,
+  stickyBarInner: {
+    maxWidth: 600,
+    width: '100%',
+    alignSelf: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  stickyPriceCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  stickyBookBtn: {
+    minWidth: 140,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -650,10 +554,5 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 420,
-    borderWidth: 1,
-  },
-  closeBtn: {
-    paddingVertical: 10,
-    alignItems: 'center',
   },
 });

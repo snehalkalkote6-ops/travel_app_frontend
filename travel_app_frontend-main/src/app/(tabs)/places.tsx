@@ -1,19 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
+import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { suggestPlaces } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { LocationPermissionModal } from '@/components/LocationPermissionModal';
 import { MapView, type MapCoordinate } from '@/components/MapView';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
@@ -23,6 +22,7 @@ import {
   getDefaultCenterForCoords,
   isInsideSupportedCities,
 } from '@/utils/cities';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 import { detectCurrentGps, haversineDistanceM } from '@/utils/location';
 
 export default function PlacesScreen() {
@@ -39,9 +39,11 @@ export default function PlacesScreen() {
   const addRecentPlace = usePlanStore((s) => s.addRecentPlace);
   const mapDefaultCenter = getDefaultCenterForCoords(currentOrigin?.lat, currentOrigin?.lon);
 
+  const searchInputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
   const [queryText, setQueryText] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [showMapPicker, setShowMapPicker] = useState(false);
+  const [showLocationExplain, setShowLocationExplain] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const searchCenter =
@@ -53,6 +55,7 @@ export default function PlacesScreen() {
     setQueryText('');
     setDebouncedQuery('');
     setShowMapPicker(false);
+    setShowLocationExplain(false);
     setLocationNotice(null);
   }, [selectionTarget]);
 
@@ -90,7 +93,8 @@ export default function PlacesScreen() {
     returnToPlan();
   };
 
-  const handleUseMyLocation = async () => {
+  const runGpsDetection = async () => {
+    setShowLocationExplain(false);
     setLocationNotice(null);
     setLocating(true);
     try {
@@ -111,6 +115,25 @@ export default function PlacesScreen() {
     } finally {
       setLocating(false);
     }
+  };
+
+  const handleUseMyLocation = async () => {
+    setLocationNotice(null);
+    try {
+      const perm = await Location.getForegroundPermissionsAsync();
+      if (perm.status === 'granted') {
+        await runGpsDetection();
+        return;
+      }
+    } catch {
+      // Show explanation modal before requesting GPS
+    }
+    setShowLocationExplain(true);
+  };
+
+  const handleEnterManually = () => {
+    setShowLocationExplain(false);
+    searchInputRef.current?.focus();
   };
 
   const handleUseTypedAddress = async () => {
@@ -170,7 +193,7 @@ export default function PlacesScreen() {
   };
 
   if (locating) {
-    return <EmptyOrErrorState variant="loading" message={t('places.locating')} />;
+    return <LoadingSkeleton variant="screen" message={t('places.locating')} />;
   }
 
   const trimmedQuery = queryText.trim();
@@ -179,24 +202,25 @@ export default function PlacesScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={[styles.scroll, { padding: theme.spacing.lg }]}>
         <View style={styles.inner}>
-          <View style={styles.headerRow}>
-            <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-              {selectionTarget === 'origin' ? t('plan.originLabel') : t('plan.destinationLabel')} —{' '}
-              {t('places.title')}
-            </Text>
-            <Pressable testID="places-back-button" accessibilityRole="button" onPress={returnToPlan}>
-              <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-                {t('common.back')}
-              </Text>
-            </Pressable>
-          </View>
+          <ScreenHeader
+            title={`${selectionTarget === 'origin' ? t('plan.originLabel') : t('plan.destinationLabel')} — ${t('places.title')}`}
+            rightAction={
+              <SecondaryButton
+                testID="places-back-button"
+                label={t('common.back')}
+                variant="primary"
+                onPress={returnToPlan}
+              />
+            }
+          />
 
           <TextInput
+            ref={searchInputRef}
             testID="places-search-input"
             value={queryText}
             onChangeText={setQueryText}
             placeholder={t('places.searchPlaceholder')}
-            placeholderTextColor={theme.colors.textMuted}
+            placeholderTextColor={theme.colors.textSecondary}
             style={[
               styles.input,
               theme.typography.body,
@@ -204,99 +228,65 @@ export default function PlacesScreen() {
                 color: theme.colors.text,
                 backgroundColor: theme.colors.surface,
                 borderColor: theme.colors.border,
-                borderRadius: theme.radii.md,
+                borderRadius: theme.radii.card,
                 padding: theme.spacing.md,
               },
             ]}
           />
 
           {locationNotice ? (
-            <View
-              testID="places-location-error"
-              style={[
-                styles.actionRow,
-                {
-                  backgroundColor: theme.colors.warningBg,
-                  borderColor: theme.colors.warningBorder,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
-            >
+            <Card testID="places-location-error" variant="warning" padding="md">
               <Text style={[theme.typography.caption, { color: theme.colors.warningText }]}>
                 {locationNotice}
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           {trimmedQuery.length > 0 ? (
-            <Pressable
+            <Card
               testID="places-use-typed-address"
-              accessibilityRole="button"
+              variant="elevated"
+              padding="md"
               onPress={() => void handleUseTypedAddress()}
-              style={[
-                styles.actionRow,
-                {
-                  backgroundColor: theme.colors.surfaceElevated,
-                  borderColor: theme.colors.primary,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
+              style={[styles.actionRow, { borderColor: theme.colors.primary }]}
             >
               <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                 {t('places.useTypedAddress', { address: trimmedQuery })}
               </Text>
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {t('places.useTypedAddressSub')}
               </Text>
-            </Pressable>
+            </Card>
           ) : null}
 
           <View style={{ gap: theme.spacing.sm }}>
-            <Pressable
+            <Card
               testID="places-use-my-location"
-              accessibilityRole="button"
+              padding="md"
               onPress={() => void handleUseMyLocation()}
-              style={[
-                styles.actionRow,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
+              style={styles.actionRow}
             >
               <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                 {t('places.useMyLocation')}
               </Text>
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {t('places.useMyLocationSub')}
               </Text>
-            </Pressable>
+            </Card>
 
-            <Pressable
+            <Card
               testID="places-pick-on-map"
-              accessibilityRole="button"
+              padding="md"
               onPress={() => setShowMapPicker((prev) => !prev)}
-              style={[
-                styles.actionRow,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
+              style={styles.actionRow}
             >
               <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                 {t('places.pickOnMap')}
               </Text>
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {t('places.pickOnMapSub')}
               </Text>
-            </Pressable>
+            </Card>
           </View>
 
           {showMapPicker ? (
@@ -316,23 +306,23 @@ export default function PlacesScreen() {
             </Text>
 
             {isLoading ? (
-              <EmptyOrErrorState variant="loading" message={t('places.loading')} />
+              <LoadingSkeleton variant="inline" message={t('places.loading')} />
             ) : isError ? (
-              <EmptyOrErrorState
+              <EmptyState
                 variant="error"
                 title={t('places.errorTitle')}
-                message={error instanceof Error ? error.message : t('errors.generic')}
-                actionLabel={t('common.retry')}
+                message={getFriendlyErrorMessage(error, t)}
+                actionLabel={t('common.tryAgain')}
                 onAction={() => void refetch()}
               />
             ) : !data || data.suggestions.length === 0 ? (
-              <EmptyOrErrorState variant="empty" message={t('places.empty')} />
+              <EmptyState variant="empty" message={t('places.empty')} />
             ) : (
               data.suggestions.map((place, idx) => (
-                <Pressable
+                <Card
                   key={`${place.place_id}-${idx}`}
                   testID={`place-suggestion-${place.place_id}`}
-                  accessibilityRole="button"
+                  padding="md"
                   onPress={() =>
                     void commitPlace({
                       place_id: place.place_id,
@@ -341,23 +331,15 @@ export default function PlacesScreen() {
                       lon: place.lon,
                     })
                   }
-                  style={[
-                    styles.placeRow,
-                    {
-                      backgroundColor: theme.colors.surface,
-                      borderColor: theme.colors.border,
-                      borderRadius: theme.radii.md,
-                      padding: theme.spacing.md,
-                    },
-                  ]}
+                  style={styles.placeRow}
                 >
                   <Text style={[theme.typography.body, { color: theme.colors.text }]}>
                     {place.name}
                   </Text>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {place.place_id}
                   </Text>
-                </Pressable>
+                </Card>
               ))
             )}
           </View>
@@ -368,29 +350,28 @@ export default function PlacesScreen() {
                 {t('places.recentTitle')}
               </Text>
               {recentPlaces.map((recent) => (
-                <Pressable
+                <Card
                   key={`${recent.name}-${recent.lat}`}
-                  accessibilityRole="button"
+                  variant="elevated"
+                  padding="md"
                   onPress={() => void commitPlace(recent)}
-                  style={[
-                    styles.placeRow,
-                    {
-                      backgroundColor: theme.colors.surfaceElevated,
-                      borderColor: theme.colors.border,
-                      borderRadius: theme.radii.md,
-                      padding: theme.spacing.md,
-                    },
-                  ]}
+                  style={styles.placeRow}
                 >
                   <Text style={[theme.typography.body, { color: theme.colors.text }]}>
                     {recent.name}
                   </Text>
-                </Pressable>
+                </Card>
               ))}
             </View>
           ) : null}
         </View>
       </ScrollView>
+
+      <LocationPermissionModal
+        visible={showLocationExplain}
+        onAllowLocation={() => void runGpsDetection()}
+        onEnterManually={handleEnterManually}
+      />
     </SafeAreaView>
   );
 }
@@ -409,21 +390,18 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingBottom: 24,
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-  },
   input: {
     borderWidth: 1,
+    minHeight: 48,
   },
   actionRow: {
-    borderWidth: 1,
+    minHeight: 48,
     gap: 2,
+    justifyContent: 'center',
   },
   placeRow: {
-    borderWidth: 1,
+    minHeight: 48,
     gap: 2,
+    justifyContent: 'center',
   },
 });

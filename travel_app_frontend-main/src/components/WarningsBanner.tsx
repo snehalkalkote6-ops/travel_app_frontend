@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { Card } from '@/components/Card';
 import { useAppTheme } from '@/theme';
 
 export const ESTIMATE_WARNING_CODES = new Set([
@@ -49,30 +50,18 @@ export function WarningsBanner({ warnings }: WarningsBannerProps) {
   if (messages.length === 0) return null;
 
   return (
-    <View
-      testID="warnings-banner"
-      style={[
-        styles.banner,
-        {
-          backgroundColor: theme.colors.warningBg,
-          borderColor: theme.colors.warningBorder,
-          borderRadius: theme.radii.md,
-          padding: theme.spacing.md,
-        },
-      ]}
-    >
+    <Card testID="warnings-banner" variant="warning" padding="md" style={styles.banner}>
       {messages.map((msg) => (
         <Text key={msg} style={[theme.typography.label, { color: theme.colors.warningText }]}>
           {msg}
         </Text>
       ))}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   banner: {
-    borderWidth: 1,
     gap: 4,
   },
 });

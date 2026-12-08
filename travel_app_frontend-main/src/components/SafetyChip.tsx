@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
+import { Badge } from '@/components/Badge';
 import { useAppTheme } from '@/theme';
 
 export interface SafetyChipProps {
@@ -24,29 +25,15 @@ export function SafetyChip({ score, factors }: SafetyChipProps) {
       }`}
     >
       <View style={styles.row}>
-        <View
-          style={[
-            styles.chip,
-            {
-              borderColor: theme.colors.border,
-              backgroundColor: theme.colors.surfaceElevated,
-              borderRadius: theme.radii.pill,
-            },
-          ]}
-        >
-          <Text
-            accessibilityElementsHidden
-            style={[theme.typography.caption, { color: theme.colors.text }]}
-          >
-            {iconGlyph}
-          </Text>
-          <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
-            {labelText}
-          </Text>
-        </View>
+        <Badge
+          icon={iconGlyph}
+          label={labelText}
+          variant={score >= 0.75 ? 'primary' : 'neutral'}
+          textStyle={{ color: theme.colors.text }}
+        />
       </View>
       {factors && factors.length > 0 ? (
-        <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+        <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
           {factors.map((f) => f.replace(/_/g, ' ')).join(' · ')}
         </Text>
       ) : null}
@@ -63,13 +50,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 4,
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
   },
 });

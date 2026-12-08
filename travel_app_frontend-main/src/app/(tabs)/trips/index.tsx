@@ -5,11 +5,18 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { listBookings } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { BookingDetail } from '@/types';
 import { formatInr } from '@/utils/format';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 import { cacheBookingsList, getCachedBookingsList } from '@/utils/ticketCache';
 import { formatIstTime } from '@/utils/time';
 
@@ -28,7 +35,7 @@ export default function TripsScreen() {
   const theme = useAppTheme();
   const language = usePrefsStore((s) => s.language);
 
-  const { data, isLoading, isError, refetch } = useQuery<TripsQueryResult>({
+  const { data, isLoading, isError, error, refetch } = useQuery<TripsQueryResult>({
     queryKey: ['bookings'],
     networkMode: 'always',
     queryFn: async () => {
@@ -48,16 +55,16 @@ export default function TripsScreen() {
   });
 
   if (isLoading) {
-    return <EmptyOrErrorState variant="loading" message={t('trips.loading')} />;
+    return <LoadingSkeleton variant="list" message={t('trips.loading')} />;
   }
 
   if (isError) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('trips.errorTitle')}
-        message={t('errors.generic')}
-        actionLabel={t('common.retry')}
+        message={getFriendlyErrorMessage(error, t)}
+        actionLabel={t('common.tryAgain')}
         onAction={() => void refetch()}
       />
     );
@@ -66,7 +73,7 @@ export default function TripsScreen() {
   const bookings = data?.bookings ?? [];
   if (bookings.length === 0) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('trips.emptyTitle')}
         message={t('trips.emptyMessage')}
@@ -88,18 +95,7 @@ export default function TripsScreen() {
   };
 
   const renderBookingCard = (booking: BookingDetail, allowLiveTrip: boolean) => (
-    <View
-      key={booking.booking_id}
-      style={[
-        styles.card,
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radii.md,
-          padding: theme.spacing.md,
-        },
-      ]}
-    >
+    <Card key={booking.booking_id} padding="md" style={styles.card}>
       <Pressable
         testID={`trip-card-${booking.booking_id}`}
         accessibilityRole="button"
@@ -107,35 +103,26 @@ export default function TripsScreen() {
         style={styles.cardBodyPressable}
       >
         <View style={styles.rowBetween}>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
             {booking.booking_id}
           </Text>
-          <View
-            style={[
-              styles.statusBadge,
-              {
-                backgroundColor: theme.colors.surfaceElevated,
-                borderRadius: theme.radii.sm,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                theme.typography.caption,
-                { color: allowLiveTrip ? theme.colors.primary : theme.colors.textMuted },
-              ]}
-            >
-              {renderStatusLabel(booking.status)}
-            </Text>
-          </View>
+          <Badge
+            label={renderStatusLabel(booking.status)}
+            variant={allowLiveTrip ? 'primary' : 'neutral'}
+          />
         </View>
 
-        <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+        <Text style={[theme.typography.heading, { color: theme.colors.text, flexShrink: 1 }]}>
           {booking.route_summary}
         </Text>
 
         <View style={styles.rowBetween}>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          <Text
+            style={[
+              theme.typography.caption,
+              { color: theme.colors.textSecondary, flexShrink: 1 },
+            ]}
+          >
             {formatIstTime(booking.depart_time, language)}
           </Text>
           <Text style={[theme.typography.label, { color: theme.colors.text }]}>
@@ -145,67 +132,31 @@ export default function TripsScreen() {
       </Pressable>
 
       <View style={styles.actionsRow}>
-        <Pressable
-          accessibilityRole="button"
+        <SecondaryButton
+          label={t('trips.openTicket')}
           onPress={() => router.push(`/ticket/${booking.booking_id}`)}
-          style={[
-            styles.actionBtn,
-            {
-              borderColor: theme.colors.border,
-              backgroundColor: theme.colors.surface,
-              borderRadius: theme.radii.sm,
-            },
-          ]}
-        >
-          <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
-            {t('trips.openTicket')}
-          </Text>
-        </Pressable>
+        />
 
         {allowLiveTrip ? (
-          <Pressable
-            accessibilityRole="button"
+          <SecondaryButton
+            label={t('trips.openActiveTrip')}
+            variant="primary"
             onPress={() => router.push(`/trip/${booking.booking_id}`)}
-            style={[
-              styles.actionBtn,
-              {
-                borderColor: theme.colors.primary,
-                backgroundColor: theme.colors.surfaceElevated,
-                borderRadius: theme.radii.sm,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
-              {t('trips.openActiveTrip')}
-            </Text>
-          </Pressable>
+          />
         ) : null}
 
         {!booking.has_feedback ? (
-          <Pressable
+          <PrimaryButton
             testID={`rate-ride-${booking.booking_id}`}
-            accessibilityRole="button"
+            label={t('trips.rateThisRide')}
+            size="md"
             onPress={() => router.push(`/feedback/${booking.booking_id}`)}
-            style={[
-              styles.actionBtn,
-              {
-                borderColor: theme.colors.primary,
-                backgroundColor: theme.colors.primary,
-                borderRadius: theme.radii.sm,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.caption, { color: theme.colors.primaryText }]}>
-              {t('trips.rateThisRide')}
-            </Text>
-          </Pressable>
+          />
         ) : (
-          <Text style={[theme.typography.caption, { color: theme.colors.success }]}>
-            {t('trips.feedbackDone')}
-          </Text>
+          <Badge label={t('trips.feedbackDone')} variant="success" />
         )}
       </View>
-    </View>
+    </Card>
   );
 
   return (
@@ -214,50 +165,37 @@ export default function TripsScreen() {
       style={[styles.safe, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { padding: theme.spacing.md, gap: theme.spacing.md },
-        ]}
+        contentContainerStyle={[styles.content, { padding: theme.spacing.lg }]}
       >
-        <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-          {t('trips.title')}
-        </Text>
+        <View style={[styles.inner, { gap: theme.spacing.md }]}>
+          <ScreenHeader title={t('trips.title')} />
 
-        {data?.fromCache ? (
-          <View
-            style={[
-              styles.offlineBanner,
-              {
-                backgroundColor: theme.colors.warningBg,
-                borderColor: theme.colors.warningBorder,
-                borderRadius: theme.radii.sm,
-                padding: theme.spacing.sm,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.caption, { color: theme.colors.warningText }]}>
-              {t('trips.offlineBanner')}
-            </Text>
-          </View>
-        ) : null}
+          {data?.fromCache ? (
+            <Card variant="warning" padding="sm">
+              <Text style={[theme.typography.caption, { color: theme.colors.warningText }]}>
+                {t('trips.offlineBanner')}
+              </Text>
+            </Card>
+          ) : null}
 
-        {upcoming.length > 0 ? (
-          <View style={{ gap: theme.spacing.sm }}>
-            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-              {t('trips.upcomingSection')}
-            </Text>
-            {upcoming.map((item) => renderBookingCard(item, true))}
-          </View>
-        ) : null}
+          {upcoming.length > 0 ? (
+            <View style={{ gap: theme.spacing.sm }}>
+              <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+                {t('trips.upcomingSection')}
+              </Text>
+              {upcoming.map((item) => renderBookingCard(item, true))}
+            </View>
+          ) : null}
 
-        {past.length > 0 ? (
-          <View style={{ gap: theme.spacing.sm }}>
-            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-              {t('trips.pastSection')}
-            </Text>
-            {past.map((item) => renderBookingCard(item, false))}
-          </View>
-        ) : null}
+          {past.length > 0 ? (
+            <View style={{ gap: theme.spacing.sm }}>
+              <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+                {t('trips.pastSection')}
+              </Text>
+              {past.map((item) => renderBookingCard(item, false))}
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -268,27 +206,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flexGrow: 1,
     paddingBottom: 32,
   },
-  offlineBanner: {
-    borderWidth: 1,
+  inner: {
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
   },
   card: {
-    borderWidth: 1,
     gap: 8,
   },
   cardBodyPressable: {
     gap: 6,
+    minHeight: 48,
+    justifyContent: 'center',
   },
   rowBetween: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -296,11 +235,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     marginTop: 4,
-  },
-  actionBtn: {
-    borderWidth: 1,
-    minHeight: 36,
-    paddingHorizontal: 10,
-    justifyContent: 'center',
   },
 });

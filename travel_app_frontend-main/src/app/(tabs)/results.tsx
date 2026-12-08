@@ -1,13 +1,18 @@
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, planTrip, updatePreferences } from '@/api';
 import { deriveEndpointsFromPlan } from '@/api/adapter';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { EmptyState } from '@/components/EmptyState';
 import { JourneyCard } from '@/components/JourneyCard';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { NextBusSheet } from '@/components/NextBusSheet';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { WarningsBanner } from '@/components/WarningsBanner';
 import { WeightsSheet } from '@/components/WeightsSheet';
 import { WhatIfSheet } from '@/components/WhatIfSheet';
@@ -15,20 +20,43 @@ import { env } from '@/config/env';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
-import type { Language, Recommendation, Weights } from '@/types';
+import type { CrowdLevel, Language, Recommendation, Weights } from '@/types';
 import { playRemoteAudio, type SafeAudioPlayer } from '@/utils/audio';
 import { DEFAULT_CITY_LOCATION } from '@/utils/cities';
 import { formatInr, mapRemovedReasonCode } from '@/utils/format';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 import { buildFormPlanRequest } from '@/utils/planRequest';
 import { formatDurationMin } from '@/utils/time';
 
 type ResultsTab = 'ranked' | 'removed';
+type SortKey = 'recommended' | 'cheapest' | 'fastest' | 'least_crowded';
+
+const CROWD_RANK: Record<CrowdLevel, number> = {
+  Low: 0,
+  Medium: 1,
+  High: 2,
+};
+
+const SORT_OPTIONS: Array<{ key: SortKey; labelKey: string }> = [
+  { key: 'recommended', labelKey: 'results.sortRecommended' },
+  { key: 'cheapest', labelKey: 'results.sortCheapest' },
+  { key: 'fastest', labelKey: 'results.sortFastest' },
+  { key: 'least_crowded', labelKey: 'results.sortLeastCrowded' },
+];
 
 const LANGUAGES: Array<{ code: Language; label: string }> = [
   { code: 'en', label: 'EN' },
   { code: 'hi', label: 'हिं' },
   { code: 'mr', label: 'मर' },
 ];
+
+function extractFirstSentence(text?: string | null): string | undefined {
+  if (!text) return undefined;
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  const match = trimmed.match(/^.+?[.!?।](?=\s|$)/);
+  return match ? match[0].trim() : trimmed;
+}
 
 export default function ResultsScreen() {
   const { t } = useTranslation();
@@ -53,6 +81,7 @@ export default function ResultsScreen() {
   const setLastResponse = usePlanStore((s) => s.setLastResponse);
 
   const [activeTab, setActiveTab] = useState<ResultsTab>('ranked');
+  const [sortBy, setSortBy] = useState<SortKey>('recommended');
   const [weightsOpen, setWeightsOpen] = useState(false);
   const [nextBusOpen, setNextBusOpen] = useState(false);
   const [whatIfOpen, setWhatIfOpen] = useState(false);
@@ -71,6 +100,36 @@ export default function ResultsScreen() {
   }, []);
 
   const showPOnTime = config?.feature_flags.show_p_on_time ?? true;
+  const isNoRouteState = useMemo(() => {
+    if (!lastResponse) return false;
+    const recs = lastResponse.recommendations;
+    const rem = lastResponse.removed;
+    return (
+      recs.length === 0 ||
+      recs.some((rec) => rem.some((r) => r.journey_id === rec.journey.journey_id))
+    );
+  }, [lastResponse]);
+  const topOneSentenceReason = useMemo(
+    () => (isNoRouteState ? undefined : extractFirstSentence(lastResponse?.explanation_text)),
+    [isNoRouteState, lastResponse?.explanation_text]
+  );
+
+  const sortedRecommendations = useMemo(() => {
+    const recs = lastResponse?.recommendations ?? [];
+    if (sortBy === 'recommended') return recs;
+    const copy = [...recs];
+    if (sortBy === 'cheapest') {
+      return copy.sort((a, b) => a.metrics.total_cost_inr - b.metrics.total_cost_inr);
+    }
+    if (sortBy === 'fastest') {
+      return copy.sort((a, b) => a.metrics.time_min_p50 - b.metrics.time_min_p50);
+    }
+    return copy.sort((a, b) => {
+      const crowdA = a.metrics.crowd_score ?? CROWD_RANK[a.metrics.crowd_level];
+      const crowdB = b.metrics.crowd_score ?? CROWD_RANK[b.metrics.crowd_level];
+      return crowdA - crowdB;
+    });
+  }, [lastResponse?.recommendations, sortBy]);
 
   const handleSelectJourney = useCallback(
     (journeyId: string) => {
@@ -81,25 +140,32 @@ export default function ResultsScreen() {
   );
 
   const renderRankedItem = useCallback(
-    ({ item }: { item: Recommendation }) => (
-      <JourneyCard
-        recommendation={item}
-        warnings={lastResponse?.warnings ?? []}
-        showPOnTime={showPOnTime}
-        latestSafeDeparture={lastResponse?.latest_safe_departure ?? null}
-        language={language}
-        originLabel={origin?.name}
-        destinationLabel={destination?.name}
-        onSelect={handleSelectJourney}
-      />
-    ),
+    ({ item }: { item: Recommendation }) => {
+      const isTopPick = !isNoRouteState && item.rank === 1;
+      return (
+        <JourneyCard
+          recommendation={item}
+          warnings={lastResponse?.warnings ?? []}
+          showPOnTime={showPOnTime}
+          latestSafeDeparture={lastResponse?.latest_safe_departure ?? null}
+          language={language}
+          originLabel={origin?.name}
+          destinationLabel={destination?.name}
+          isTopPick={isTopPick}
+          topReason={isTopPick ? topOneSentenceReason : undefined}
+          onSelect={handleSelectJourney}
+        />
+      );
+    },
     [
+      isNoRouteState,
       lastResponse?.warnings,
       lastResponse?.latest_safe_departure,
       showPOnTime,
       language,
       origin?.name,
       destination?.name,
+      topOneSentenceReason,
       handleSelectJourney,
     ]
   );
@@ -145,7 +211,7 @@ export default function ResultsScreen() {
       if (err instanceof ApiError && err.status === 429) {
         setReplanError(t('errors.rateLimited'));
       } else {
-        setReplanError(err instanceof Error ? err.message : t('errors.generic'));
+        setReplanError(getFriendlyErrorMessage(err, t));
       }
     } finally {
       setIsReplanning(false);
@@ -177,12 +243,12 @@ export default function ResultsScreen() {
   };
 
   if (isReplanning) {
-    return <EmptyOrErrorState variant="loading" message={t('results.replanning')} />;
+    return <LoadingSkeleton variant="list" count={3} message={t('results.replanning')} />;
   }
 
   if (replanError) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('screens.S07')}
         message={replanError}
@@ -199,7 +265,7 @@ export default function ResultsScreen() {
 
   if (!lastResponse) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('results.emptyTitle')}
         message={t('results.emptyMessage')}
@@ -211,7 +277,7 @@ export default function ResultsScreen() {
 
   if (lastResponse.status === 'error') {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('screens.S07')}
         message={lastResponse.error_message ?? t('errors.generic')}
@@ -247,11 +313,6 @@ export default function ResultsScreen() {
           : t(`modes.${l.mode}`, { defaultValue: l.mode })
       )
       .join(' + ') || t('modes.walk');
-  const isNoRouteState =
-    recommendations.length === 0 ||
-    recommendations.some((rec) =>
-      removed.some((rem) => rem.journey_id === rec.journey.journey_id)
-    );
 
   const summaryChips: string[] = [];
   if (constraints.max_cost_inr !== undefined) {
@@ -270,19 +331,7 @@ export default function ResultsScreen() {
       <View style={styles.headerRow}>
         <View style={styles.chipsWrap}>
           {summaryChips.map((chip) => (
-            <View
-              key={chip}
-              style={[
-                styles.summaryChip,
-                {
-                  backgroundColor: theme.colors.surfaceElevated,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.pill,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.caption, { color: theme.colors.text }]}>{chip}</Text>
-            </View>
+            <Chip key={chip} label={chip} />
           ))}
         </View>
 
@@ -298,18 +347,19 @@ export default function ResultsScreen() {
                   onPress={() => {
                     void setLanguage(lang.code).then(() => {
                       if (!env.USE_MOCK) {
-                        void updatePreferences(usePrefsStore.getState().toPreferencesPayload()).catch(() => { });
+                        void updatePreferences(usePrefsStore.getState().toPreferencesPayload()).catch(() => {});
                       }
                     });
                   }}
                   style={[
                     styles.langPill,
                     {
+                      minHeight: theme.minTapTarget,
                       backgroundColor: active
                         ? theme.colors.primary
                         : theme.colors.surfaceElevated,
                       borderColor: active ? theme.colors.primary : theme.colors.border,
-                      borderRadius: theme.radii.sm,
+                      borderRadius: theme.radii.pill,
                     },
                   ]}
                 >
@@ -326,140 +376,87 @@ export default function ResultsScreen() {
             })}
           </View>
 
-          <Pressable
+          <SecondaryButton
             testID="results-weights-button"
-            accessibilityRole="button"
+            label={t('plan.weightsButton')}
+            variant="primary"
             onPress={() => setWeightsOpen(true)}
-            style={[
-              styles.weightsBtn,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-              {t('plan.weightsButton')}
-            </Text>
-          </Pressable>
+          />
         </View>
       </View>
+
+      {/* Client-side sort/filter chip row */}
+      {activeTab === 'ranked' && recommendations.length > 1 ? (
+        <View testID="results-sort-row" style={styles.sortRow}>
+          {SORT_OPTIONS.map((opt) => (
+            <Chip
+              key={opt.key}
+              testID={`results-sort-${opt.key}`}
+              compact
+              label={t(opt.labelKey)}
+              selected={sortBy === opt.key}
+              onPress={() => setSortBy(opt.key)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {/* WarningsBanner at top of list */}
       <WarningsBanner warnings={lastResponse.warnings} />
 
       {/* Explanation card */}
       {lastResponse.explanation_text ? (
-        <View
-          testID="results-explanation-card"
-          style={[
-            styles.explanationCard,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
+        <Card testID="results-explanation-card" padding="md" style={styles.explanationCard}>
           <Text style={[theme.typography.body, { color: theme.colors.text, flex: 1 }]}>
             {lastResponse.explanation_text}
           </Text>
 
           {lastResponse.audio_url ? (
-            <Pressable
+            <PrimaryButton
               testID="results-audio-button"
-              accessibilityRole="button"
+              label={isPlayingAudio ? t('results.stopAudio') : t('results.playAudio')}
+              size="md"
               onPress={() => void handleToggleAudio(lastResponse.audio_url!)}
-              style={[
-                styles.audioBtn,
-                {
-                  backgroundColor: theme.colors.primary,
-                  borderRadius: theme.radii.md,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.caption, { color: theme.colors.primaryText }]}>
-                {isPlayingAudio ? t('results.stopAudio') : t('results.playAudio')}
-              </Text>
-            </Pressable>
+            />
           ) : null}
-        </View>
+        </Card>
       ) : null}
 
       {/* No-route actions */}
       {isNoRouteState ? (
-        <View
+        <Card
           testID="results-no-route-actions"
-          style={[
-            styles.noRouteActions,
-            {
-              backgroundColor: theme.colors.surfaceElevated,
-              borderColor: theme.colors.warningBorder,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
+          variant="elevated"
+          padding="md"
+          style={[styles.noRouteActions, { borderColor: theme.colors.warningBorder }]}
         >
-          <Pressable
+          <PrimaryButton
             testID="results-raise-budget"
-            accessibilityRole="button"
+            label={t('results.raiseBudget')}
+            size="md"
             onPress={() => {
               const raised = (constraints.max_cost_inr ?? 100) + 50;
               setConstraints({ ...constraints, max_cost_inr: raised });
               void replanWithOverrides(weights, raised);
             }}
-            style={[
-              styles.actionBtn,
-              { backgroundColor: theme.colors.primary, borderRadius: theme.radii.md },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-              {t('results.raiseBudget')}
-            </Text>
-          </Pressable>
+            style={{ flex: 1 }}
+          />
 
-          <Pressable
+          <SecondaryButton
             testID="results-edit-weights"
-            accessibilityRole="button"
+            label={t('results.editWeights')}
             onPress={() => setWeightsOpen(true)}
-            style={[
-              styles.actionBtn,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderWidth: 1,
-                borderRadius: theme.radii.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-              {t('results.editWeights')}
-            </Text>
-          </Pressable>
-        </View>
+            style={{ flex: 1 }}
+          />
+        </Card>
       ) : null}
 
       {/* Quick comparison strip: Best overall, Cheapest, Fastest */}
       {bestRec && cheapestRec && fastestRec ? (
-        <View
-          testID="results-quick-picks"
-          style={[
-            styles.explanationCard,
-            {
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-              gap: 6,
-            },
-          ]}
-        >
+        <Card testID="results-quick-picks" padding="md" style={styles.quickPicksCard}>
           <Pressable
             accessibilityRole="button"
+            style={styles.quickPickRow}
             onPress={() => handleSelectJourney(bestRec.journey.journey_id)}
           >
             <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
@@ -472,6 +469,7 @@ export default function ResultsScreen() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
+            style={styles.quickPickRow}
             onPress={() => handleSelectJourney(cheapestRec.journey.journey_id)}
           >
             <Text style={[theme.typography.caption, { color: theme.colors.success }]}>
@@ -484,6 +482,7 @@ export default function ResultsScreen() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
+            style={styles.quickPickRow}
             onPress={() => handleSelectJourney(fastestRec.journey.journey_id)}
           >
             <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
@@ -494,24 +493,17 @@ export default function ResultsScreen() {
               })}
             </Text>
           </Pressable>
-        </View>
+        </Card>
       ) : null}
 
       {/* Next-bus strip when next_bus_advice exists */}
       {lastResponse.next_bus_advice ? (
-        <Pressable
+        <Card
           testID="results-next-bus-strip"
-          accessibilityRole="button"
+          variant="elevated"
+          padding="md"
           onPress={() => setNextBusOpen(true)}
-          style={[
-            styles.nextBusStrip,
-            {
-              backgroundColor: theme.colors.surfaceElevated,
-              borderColor: theme.colors.primary,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
+          style={[styles.nextBusStrip, { borderColor: theme.colors.primary }]}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
             <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
@@ -523,10 +515,27 @@ export default function ResultsScreen() {
           <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
             {t('results.nextBusView')} →
           </Text>
-        </Pressable>
+        </Card>
       ) : null}
     </View>
   );
+
+  const renderFooter = () =>
+    env.SHOW_DEMO_HELPERS ? (
+      <Text
+        testID="results-sample-data-footer"
+        style={[
+          theme.typography.caption,
+          {
+            color: theme.colors.textSecondary,
+            textAlign: 'center',
+            paddingVertical: theme.spacing.sm,
+          },
+        ]}
+      >
+        {t('results.sampleTransitData')}
+      </Text>
+    ) : null;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
@@ -534,10 +543,19 @@ export default function ResultsScreen() {
         {activeTab === 'ranked' ? (
           <FlatList<Recommendation>
             testID="results-ranked-list"
-            data={recommendations}
+            data={sortedRecommendations}
             keyExtractor={(item) => `${item.rank}-${item.journey.journey_id}`}
             ListHeaderComponent={renderHeader}
-            ListEmptyComponent={<EmptyOrErrorState variant="empty" message={t('results.noRanked')} />}
+            ListFooterComponent={renderFooter}
+            ListEmptyComponent={
+              <EmptyState
+                variant="empty"
+                title={t('results.emptyTitle')}
+                message={t('results.noRanked')}
+                actionLabel={t('results.goToPlan')}
+                onAction={() => router.navigate('/plan')}
+              />
+            }
             contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
             initialNumToRender={8}
             maxToRenderPerBatch={10}
@@ -551,29 +569,22 @@ export default function ResultsScreen() {
             data={removed}
             keyExtractor={(item) => item.journey_id}
             ListHeaderComponent={renderHeader}
+            ListFooterComponent={renderFooter}
             ListEmptyComponent={
-              <EmptyOrErrorState variant="empty" message={t('results.noRemoved')} />
+              <EmptyState variant="empty" message={t('results.noRemoved')} />
             }
             contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.sm }}
             renderItem={({ item }) => (
-              <View
-                style={[
-                  styles.removedCard,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.md,
-                    padding: theme.spacing.md,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.body, { color: theme.colors.text }]}>
+              <Card padding="md" style={styles.removedCard}>
+                <Text
+                  style={[theme.typography.body, { color: theme.colors.text, flexShrink: 1 }]}
+                >
                   {item.summary ?? item.journey_id}
                 </Text>
                 <Text style={[theme.typography.label, { color: theme.colors.danger }]}>
                   {mapRemovedReasonCode(item.reason, t)}
                 </Text>
-              </View>
+              </Card>
             )}
           />
         )}
@@ -599,7 +610,7 @@ export default function ResultsScreen() {
                 theme.typography.label,
                 {
                   color:
-                    activeTab === 'ranked' ? theme.colors.primary : theme.colors.textMuted,
+                    activeTab === 'ranked' ? theme.colors.primary : theme.colors.textSecondary,
                 },
               ]}
             >
@@ -618,7 +629,7 @@ export default function ResultsScreen() {
                 theme.typography.label,
                 {
                   color:
-                    activeTab === 'removed' ? theme.colors.primary : theme.colors.textMuted,
+                    activeTab === 'removed' ? theme.colors.primary : theme.colors.textSecondary,
                 },
               ]}
             >
@@ -632,7 +643,7 @@ export default function ResultsScreen() {
             onPress={() => setWhatIfOpen(true)}
             style={styles.subTabBtn}
           >
-            <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
+            <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
               {t('results.tabWhatIf')}
             </Text>
           </Pressable>
@@ -678,11 +689,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
     flex: 1,
-  },
-  summaryChip: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    minWidth: 0,
   },
   headerActions: {
     flexDirection: 'row',
@@ -695,51 +702,42 @@ const styles = StyleSheet.create({
   },
   langPill: {
     borderWidth: 1,
-    paddingHorizontal: 10,
-    minHeight: 44,
+    paddingHorizontal: 12,
     justifyContent: 'center',
   },
-  weightsBtn: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    minHeight: 44,
-    justifyContent: 'center',
+  sortRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   explanationCard: {
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-  },
-  audioBtn: {
-    paddingHorizontal: 14,
-    minHeight: 44,
-    justifyContent: 'center',
   },
   noRouteActions: {
-    borderWidth: 1,
     flexDirection: 'row',
     gap: 10,
   },
-  actionBtn: {
-    flex: 1,
+  quickPicksCard: {
+    gap: 4,
+  },
+  quickPickRow: {
     minHeight: 48,
-    paddingVertical: 10,
-    alignItems: 'center',
     justifyContent: 'center',
   },
   nextBusStrip: {
-    borderWidth: 1,
     minHeight: 48,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   removedCard: {
-    borderWidth: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   bottomSubTabs: {
     flexDirection: 'row',

@@ -2,6 +2,9 @@ import Slider from '@react-native-community/slider';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { useAppTheme } from '@/theme';
 import type { Weights } from '@/types';
 import {
@@ -47,7 +50,7 @@ export function WeightsSlidersPanel({ weights, onChange }: WeightsSlidersPanelPr
   return (
     <View style={{ gap: theme.spacing.md }}>
       <View style={styles.headerRow}>
-        <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
+        <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
           {t('weights.presetsLabel')}
         </Text>
         <Text
@@ -63,36 +66,18 @@ export function WeightsSlidersPanel({ weights, onChange }: WeightsSlidersPanelPr
           const presetWeights = WEIGHT_PRESETS[preset.key];
           const active = isPresetActive(safeWeights, presetWeights);
           return (
-            <Pressable
+            <Chip
               key={preset.key}
               testID={`preset-${preset.key}`}
-              accessibilityRole="button"
+              label={t(preset.i18nKey)}
+              selected={active}
               onPress={() => onChange(normaliseWeights(presetWeights))}
-              style={[
-                styles.presetChip,
-                {
-                  backgroundColor: active ? theme.colors.primary : theme.colors.surfaceElevated,
-                  borderColor: active ? theme.colors.primary : theme.colors.border,
-                  borderRadius: theme.radii.pill,
-                  paddingVertical: theme.spacing.sm,
-                  paddingHorizontal: theme.spacing.md,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.typography.label,
-                  { color: active ? theme.colors.primaryText : theme.colors.text },
-                ]}
-              >
-                {t(preset.i18nKey)}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </View>
 
-      <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+      <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
         {t('weights.subtitle')}
       </Text>
 
@@ -101,18 +86,7 @@ export function WeightsSlidersPanel({ weights, onChange }: WeightsSlidersPanelPr
           const label = t(`weights.${key}`);
           const pct = Math.round(safeWeights[key] * 100);
           return (
-            <View
-              key={key}
-              style={[
-                styles.sliderCard,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
-            >
+            <Card key={key} padding="md" style={styles.sliderCard}>
               <View style={styles.sliderHeader}>
                 <Text style={[theme.typography.body, { color: theme.colors.text }]}>{label}</Text>
                 <Text
@@ -134,7 +108,9 @@ export function WeightsSlidersPanel({ weights, onChange }: WeightsSlidersPanelPr
                     {
                       borderColor: theme.colors.border,
                       backgroundColor: theme.colors.surfaceElevated,
-                      borderRadius: theme.radii.sm,
+                      borderRadius: theme.radii.pill,
+                      minWidth: theme.minTapTarget,
+                      minHeight: theme.minTapTarget,
                     },
                   ]}
                 >
@@ -165,14 +141,16 @@ export function WeightsSlidersPanel({ weights, onChange }: WeightsSlidersPanelPr
                     {
                       borderColor: theme.colors.border,
                       backgroundColor: theme.colors.surfaceElevated,
-                      borderRadius: theme.radii.sm,
+                      borderRadius: theme.radii.pill,
+                      minWidth: theme.minTapTarget,
+                      minHeight: theme.minTapTarget,
                     },
                   ]}
                 >
                   <Text style={[theme.typography.label, { color: theme.colors.text }]}>+</Text>
                 </Pressable>
               </View>
-            </View>
+            </Card>
           );
         })}
       </View>
@@ -200,15 +178,15 @@ export function WeightsSheet({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}>
         <View
           style={[
             styles.sheet,
             {
               backgroundColor: theme.colors.background,
               borderColor: theme.colors.border,
-              borderTopLeftRadius: theme.radii.lg,
-              borderTopRightRadius: theme.radii.lg,
+              borderTopLeftRadius: theme.radii.card,
+              borderTopRightRadius: theme.radii.card,
               padding: theme.spacing.lg,
             },
           ]}
@@ -217,27 +195,15 @@ export function WeightsSheet({
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {t('weights.title')}
             </Text>
-            <Pressable
+            <PrimaryButton
               testID="weights-sheet-done"
-              accessibilityRole="button"
+              label={t('common.done')}
+              size="md"
               onPress={() => {
                 onApply?.(normaliseWeights(weights));
                 onClose();
               }}
-              style={[
-                styles.doneBtn,
-                {
-                  backgroundColor: theme.colors.primary,
-                  borderRadius: theme.radii.md,
-                  paddingHorizontal: theme.spacing.md,
-                  paddingVertical: theme.spacing.sm,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                {t('common.done')}
-              </Text>
-            </Pressable>
+            />
           </View>
 
           <ScrollView contentContainerStyle={{ paddingBottom: theme.spacing.xl }}>
@@ -259,11 +225,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  presetChip: {
-    borderWidth: 1,
-  },
   sliderCard: {
-    borderWidth: 1,
     gap: 8,
   },
   sliderHeader: {
@@ -278,18 +240,15 @@ const styles = StyleSheet.create({
   },
   slider: {
     flex: 1,
-    height: 36,
+    height: 40,
   },
   stepBtn: {
-    width: 34,
-    height: 34,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -301,9 +260,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  doneBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

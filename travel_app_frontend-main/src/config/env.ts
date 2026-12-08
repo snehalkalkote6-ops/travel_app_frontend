@@ -5,6 +5,7 @@ export interface AppEnv {
   MAP_STYLE_URL: string;
   SENTRY_DSN: string;
   USE_MOCK: boolean;
+  SHOW_DEMO_HELPERS: boolean;
 }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as Partial<Record<keyof AppEnv, unknown>>;
@@ -20,5 +21,5 @@ export const env: AppEnv = {
   MAP_STYLE_URL: String(extra.MAP_STYLE_URL ?? process.env.MAP_STYLE_URL ?? ''),
   SENTRY_DSN: String(extra.SENTRY_DSN ?? process.env.SENTRY_DSN ?? ''),
   USE_MOCK: readBoolean(extra.USE_MOCK ?? process.env.USE_MOCK, true),
+  SHOW_DEMO_HELPERS: readBoolean(extra.SHOW_DEMO_HELPERS ?? process.env.SHOW_DEMO_HELPERS, true),
 };
-

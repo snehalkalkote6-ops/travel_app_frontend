@@ -4,14 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ApiError, planTrip } from '@/api';
 import { deriveEndpointsFromPlan } from '@/api/adapter';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
 import { CrowdBadge } from '@/components/CrowdBadge';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { CrowdLevel, WhatIfOption } from '@/types';
 import { DEFAULT_CITY_LOCATION } from '@/utils/cities';
 import { formatInr, formatProbabilityPct } from '@/utils/format';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 import { buildFormPlanRequest } from '@/utils/planRequest';
 import { formatDurationMin, formatIstTime } from '@/utils/time';
 
@@ -67,7 +72,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
 
   if (!lastResponse || scenarios.length === 0) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('whatif.emptyTitle')}
         message={t('whatif.emptyMessage')}
@@ -168,7 +173,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
       if (err instanceof ApiError && err.status === 429) {
         setErrorMsg(t('errors.rateLimited'));
       } else {
-        setErrorMsg(err instanceof Error ? err.message : t('errors.generic'));
+        setErrorMsg(getFriendlyErrorMessage(err, t));
       }
     } finally {
       setIsSubmitting(false);
@@ -176,16 +181,16 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
   };
 
   if (isSubmitting) {
-    return <EmptyOrErrorState variant="loading" message={t('results.replanning')} />;
+    return <LoadingSkeleton variant="screen" message={t('results.replanning')} />;
   }
 
   if (errorMsg) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('screens.S10')}
         message={errorMsg}
-        actionLabel={t('common.retry')}
+        actionLabel={t('common.tryAgain')}
         onAction={() => void handleUseTime(true)}
       />
     );
@@ -197,47 +202,19 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
         {scenarios.map((item) => {
           const active = item.scenario === activeItem.scenario;
           return (
-            <Pressable
+            <Chip
               key={item.scenario}
               testID={`whatif-tab-${item.scenario}`}
               accessibilityRole="tab"
+              label={t(SCENARIO_LABEL_KEYS[item.scenario])}
+              selected={active}
               onPress={() => setSelectedScenario(item.scenario)}
-              style={[
-                styles.tabPill,
-                {
-                  backgroundColor: active
-                    ? theme.colors.primary
-                    : theme.colors.surfaceElevated,
-                  borderColor: active ? theme.colors.primary : theme.colors.border,
-                  borderRadius: theme.radii.pill,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.typography.label,
-                  { color: active ? theme.colors.primaryText : theme.colors.text },
-                ]}
-              >
-                {t(SCENARIO_LABEL_KEYS[item.scenario])}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </View>
 
-      <View
-        testID="whatif-detail-card"
-        style={[
-          styles.card,
-          {
-            backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.border,
-            borderRadius: theme.radii.lg,
-            padding: theme.spacing.lg,
-          },
-        ]}
-      >
+      <Card testID="whatif-detail-card" padding="lg" style={styles.card}>
         <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
           {t('whatif.departAt', { time: formatIstTime(activeItem.depart_time, language) })}
         </Text>
@@ -276,7 +253,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
               {
                 backgroundColor: theme.colors.surfaceElevated,
                 borderColor: theme.colors.border,
-                borderRadius: theme.radii.md,
+                borderRadius: theme.radii.card,
                 padding: theme.spacing.sm,
               },
             ]}
@@ -290,7 +267,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
                       ? theme.colors.success
                       : activeDeltas.timeDelta > 0
                         ? theme.colors.warningText
-                        : theme.colors.textMuted,
+                        : theme.colors.textSecondary,
                 },
               ]}
             >
@@ -305,7 +282,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
                       ? theme.colors.success
                       : activeDeltas.costDelta > 0
                         ? theme.colors.warningText
-                        : theme.colors.textMuted,
+                        : theme.colors.textSecondary,
                 },
               ]}
             >
@@ -320,7 +297,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
                       ? theme.colors.success
                       : activeDeltas.crowdDelta > 0
                         ? theme.colors.danger
-                        : theme.colors.textMuted,
+                        : theme.colors.textSecondary,
                 },
               ]}
             >
@@ -328,21 +305,10 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
             </Text>
           </View>
         ) : null}
-      </View>
+      </Card>
 
       {scenarios.length > 1 ? (
-        <View
-          testID="whatif-comparison-list"
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.lg,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
+        <Card testID="whatif-comparison-list" padding="md" style={styles.card}>
           <Text style={[theme.typography.label, { color: theme.colors.text }]}>
             {t('whatif.compareAllTitle')}
           </Text>
@@ -358,11 +324,12 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
                 style={[
                   styles.compareRow,
                   {
+                    minHeight: theme.minTapTarget,
                     backgroundColor: isSelected
                       ? theme.colors.surfaceElevated
                       : theme.colors.background,
                     borderColor: isSelected ? theme.colors.primary : theme.colors.border,
-                    borderRadius: theme.radii.md,
+                    borderRadius: theme.radii.card,
                     padding: theme.spacing.sm,
                   },
                 ]}
@@ -377,7 +344,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
                     {formatDurationMin(item.time_min)} · {formatInr(item.cost_inr, false, language)}
                   </Text>
                 </View>
-                <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                   {t(`crowd.${item.crowd_level}`)} ·{' '}
                   {t('results.onTime', { pct: formatProbabilityPct(item.p_on_time) })}
                   {item.scenario !== baselineItem.scenario
@@ -387,7 +354,7 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
               </Pressable>
             );
           })}
-        </View>
+        </Card>
       ) : null}
 
       {lastResponse.latest_safe_departure ? (
@@ -401,19 +368,11 @@ export function WhatIfPanel({ onApplied }: WhatIfPanelProps) {
         </Text>
       ) : null}
 
-      <Pressable
+      <PrimaryButton
         testID="whatif-use-this-time"
-        accessibilityRole="button"
+        label={t('whatif.useThisTime')}
         onPress={() => void handleUseTime(false)}
-        style={[
-          styles.useBtn,
-          { backgroundColor: theme.colors.primary, borderRadius: theme.radii.md },
-        ]}
-      >
-        <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-          {t('whatif.useThisTime')}
-        </Text>
-      </Pressable>
+      />
     </View>
   );
 }
@@ -429,15 +388,15 @@ export function WhatIfSheet({ visible, onClose }: WhatIfSheetProps) {
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}>
         <View
           style={[
             styles.sheet,
             {
               backgroundColor: theme.colors.background,
               borderColor: theme.colors.border,
-              borderTopLeftRadius: theme.radii.lg,
-              borderTopRightRadius: theme.radii.lg,
+              borderTopLeftRadius: theme.radii.card,
+              borderTopRightRadius: theme.radii.card,
               padding: theme.spacing.lg,
             },
           ]}
@@ -446,7 +405,11 @@ export function WhatIfSheet({ visible, onClose }: WhatIfSheetProps) {
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {t('screens.S10')}
             </Text>
-            <Pressable accessibilityRole="button" onPress={onClose}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onClose}
+              style={{ minHeight: theme.minTapTarget, justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
+            >
               <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                 {t('common.done')}
               </Text>
@@ -468,13 +431,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  tabPill: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
   card: {
-    borderWidth: 1,
     gap: 10,
   },
   rowInline: {
@@ -490,6 +447,7 @@ const styles = StyleSheet.create({
   compareRow: {
     borderWidth: 1,
     gap: 4,
+    justifyContent: 'center',
   },
   compareRowTop: {
     flexDirection: 'row',
@@ -498,14 +456,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
   },
-  useBtn: {
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -519,4 +471,3 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
-

@@ -37,6 +37,15 @@ npx expo start --web
 
 ---
 
+## Demo script
+
+When `SHOW_DEMO_HELPERS` is enabled (`true` by default; override via `EXPO_PUBLIC_SHOW_DEMO_HELPERS=false`), judges and testers can walk through the full flow in four quick steps:
+
+1. **Demo login:** On the login screen, tap **Use demo login** to auto-fill the sample phone number and demo OTP (`123456`) and sign in.
+2. **Demo trip:** On the home screen (`Plan`), optionally switch language (**English / हिन्दी / मराठी**) and tap **Try demo trip** to prefill `From = Hinjewadi Phase 1`, `To = COEP`, `Budget = Rs 100` and run the route search.
+3. **Route & booking:** Inspect the **Best for you** pick and route breakdown on Results, open **Route detail**, tap **Book** in the sticky bottom bar, and tap **Confirm demo booking**.
+4. **Demo ticket & reset:** View the animated confirmation checkmark and **Demo ticket** card with route, fare, ticket ID, and QR-style block. To clear cached demo trips and tickets before re-running, open **Profile** and tap **Reset demo** at the bottom.
+
 ---
 
 ## HANDOVER (For the Backend Developer)

@@ -2,7 +2,10 @@ import * as Location from 'expo-location';
 import type * as NotificationsTypes from 'expo-notifications';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { useAppTheme } from '@/theme';
 import { getMicPermissionStatus, requestMicPermissionStatus } from '@/utils/audio';
 
@@ -156,26 +159,15 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
             ? theme.colors.success
             : status === 'denied'
               ? theme.colors.danger
-              : theme.colors.textMuted;
+              : theme.colors.textSecondary;
 
         return (
-          <View
-            key={item.kind}
-            style={[
-              styles.row,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.md,
-                padding: theme.spacing.md,
-              },
-            ]}
-          >
+          <Card key={item.kind} padding="md" style={styles.row}>
             <View style={styles.rowText}>
               <Text style={[theme.typography.label, { color: theme.colors.text }]}>
                 {item.title}
               </Text>
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {item.desc}
               </Text>
               <Text style={[theme.typography.caption, { color: statusColor, marginTop: 4 }]}>
@@ -183,33 +175,22 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
               </Text>
             </View>
 
-            <Pressable
-              testID={`permission-enable-${item.kind}`}
-              accessibilityRole="button"
-              onPress={() => setActivePrompt(item.kind)}
-              style={[
-                styles.enableBtn,
-                {
-                  backgroundColor:
-                    status === 'granted' ? theme.colors.surfaceElevated : theme.colors.primary,
-                  borderRadius: theme.radii.md,
-                  paddingHorizontal: theme.spacing.md,
-                  paddingVertical: theme.spacing.sm,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.typography.label,
-                  {
-                    color: status === 'granted' ? theme.colors.text : theme.colors.primaryText,
-                  },
-                ]}
-              >
-                {status === 'granted' ? t('common.granted') : t('permissions.requestButton')}
-              </Text>
-            </Pressable>
-          </View>
+            {status === 'granted' ? (
+              <SecondaryButton
+                testID={`permission-enable-${item.kind}`}
+                label={t('common.granted')}
+                variant="primary"
+                onPress={() => setActivePrompt(item.kind)}
+              />
+            ) : (
+              <PrimaryButton
+                testID={`permission-enable-${item.kind}`}
+                label={t('permissions.requestButton')}
+                size="md"
+                onPress={() => setActivePrompt(item.kind)}
+              />
+            )}
+          </Card>
         );
       })}
 
@@ -219,18 +200,8 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
         animationType="fade"
         onRequestClose={() => setActivePrompt(null)}
       >
-        <View style={styles.modalBackdrop}>
-          <View
-            style={[
-              styles.modalCard,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.xl,
-              },
-            ]}
-          >
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.colors.backdrop }]}>
+          <Card padding="xl" style={styles.modalCard}>
             {activeItem ? (
               <>
                 <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
@@ -239,7 +210,7 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
                 <Text
                   style={[
                     theme.typography.body,
-                    { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+                    { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
                   ]}
                 >
                   {activeItem.desc}
@@ -248,7 +219,7 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
                   <Text
                     style={[
                       theme.typography.caption,
-                      { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
+                      { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
                     ]}
                   >
                     {t('permissions.webFallbackNote')}
@@ -256,44 +227,22 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
                 ) : null}
 
                 <View style={[styles.modalActions, { marginTop: theme.spacing.lg }]}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => setActivePrompt(null)}
+                  <SecondaryButton
+                    label={t('common.notNow')}
                     disabled={requesting}
-                    style={[
-                      styles.modalBtn,
-                      {
-                        borderColor: theme.colors.border,
-                        borderWidth: 1,
-                        borderRadius: theme.radii.md,
-                      },
-                    ]}
-                  >
-                    <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-                      {t('common.notNow')}
-                    </Text>
-                  </Pressable>
-                  <Pressable
+                    onPress={() => setActivePrompt(null)}
+                  />
+                  <PrimaryButton
                     testID="permission-dialog-allow"
-                    accessibilityRole="button"
+                    label={t('common.allow')}
+                    size="md"
                     disabled={requesting}
                     onPress={() => void requestPermission(activeItem.kind)}
-                    style={[
-                      styles.modalBtn,
-                      {
-                        backgroundColor: theme.colors.primary,
-                        borderRadius: theme.radii.md,
-                      },
-                    ]}
-                  >
-                    <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                      {t('common.allow')}
-                    </Text>
-                  </Pressable>
+                  />
                 </View>
               </>
             ) : null}
-          </View>
+          </Card>
         </View>
       </Modal>
     </View>
@@ -302,7 +251,6 @@ export function PermissionDialogs({ onStatusChange }: PermissionDialogsProps) {
 
 const styles = StyleSheet.create({
   row: {
-    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -311,13 +259,8 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
   },
-  enableBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -325,16 +268,10 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 400,
-    borderWidth: 1,
   },
   modalActions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: 10,
-  },
-  modalBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    alignItems: 'center',
   },
 });

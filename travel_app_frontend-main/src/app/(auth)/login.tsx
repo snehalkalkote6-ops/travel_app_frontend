@@ -12,11 +12,19 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, getPreferences, requestOtp, verifyOtp } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { env } from '@/config/env';
 import { usePrefsStore } from '@/store/prefs';
 import { useSessionStore } from '@/store/session';
 import { useAppTheme } from '@/theme';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -50,11 +58,20 @@ export default function LoginScreen() {
       if (err instanceof ApiError && err.status === 429) {
         setApiErrorMsg(t('errors.rateLimited'));
       } else {
-        setApiErrorMsg(err instanceof Error ? err.message : t('errors.generic'));
+        setApiErrorMsg(getFriendlyErrorMessage(err, t));
       }
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleUseDemoLogin = () => {
+    setValidationMsg(null);
+    setApiErrorMsg(null);
+    setPhone('9876543210');
+    setOtp('123456');
+    setIsDemoMode(true);
+    setStep('otp');
   };
 
   const handleVerifyOtp = async () => {
@@ -81,12 +98,18 @@ export default function LoginScreen() {
           // Keep user's onboarding language/default weights if offline or new profile
         }
       }
-      router.replace('/setup');
+      const hasCompletedOnboarding = useSessionStore.getState().hasCompletedOnboarding;
+      const hasSeenPreferencesSetup = usePrefsStore.getState().hasSeenPreferencesSetup;
+      if (hasCompletedOnboarding || hasSeenPreferencesSetup) {
+        router.replace('/plan');
+      } else {
+        router.replace('/setup');
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
         setApiErrorMsg(t('errors.rateLimited'));
       } else {
-        setApiErrorMsg(err instanceof Error ? err.message : t('errors.generic'));
+        setApiErrorMsg(getFriendlyErrorMessage(err, t));
       }
     } finally {
       setIsLoading(false);
@@ -95,8 +118,8 @@ export default function LoginScreen() {
 
   if (isLoading) {
     return (
-      <EmptyOrErrorState
-        variant="loading"
+      <LoadingSkeleton
+        variant="screen"
         message={step === 'phone' ? t('login.sendingOtp') : t('login.verifyingOtp')}
       />
     );
@@ -104,11 +127,11 @@ export default function LoginScreen() {
 
   if (apiErrorMsg) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('login.title')}
         message={apiErrorMsg}
-        actionLabel={t('common.retry')}
+        actionLabel={t('common.tryAgain')}
         onAction={() => setApiErrorMsg(null)}
       />
     );
@@ -118,35 +141,19 @@ export default function LoginScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[styles.container, { padding: theme.spacing.xl }]}
+        style={[styles.container, { padding: theme.spacing.xl, gap: theme.spacing.md }]}
       >
-        <View style={{ gap: theme.spacing.md }}>
-          <View style={styles.titleRow}>
-            <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-              {t('login.title')}
-            </Text>
-            {isDemoMode ? (
-              <View
-                testID="demo-login-label"
-                style={[
-                  styles.demoBadge,
-                  {
-                    backgroundColor: theme.colors.warningBg,
-                    borderColor: theme.colors.warningBorder,
-                    borderRadius: theme.radii.pill,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.caption, { color: theme.colors.warningText }]}>
-                  {t('login.demoBadge')}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-
-          <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
-            {t('login.subtitle')}
-          </Text>
+        <LanguageSwitcher testIDPrefix="login-lang" />
+        <Card padding="xl" style={{ gap: theme.spacing.md }}>
+          <ScreenHeader
+            title={t('login.title')}
+            subtitle={t('login.subtitle')}
+            rightAction={
+              isDemoMode ? (
+                <Badge testID="demo-login-label" label={t('login.demoBadge')} variant="warning" />
+              ) : undefined
+            }
+          />
 
           {step === 'phone' ? (
             <View style={{ gap: theme.spacing.md }}>
@@ -160,22 +167,22 @@ export default function LoginScreen() {
                 keyboardType="phone-pad"
                 maxLength={14}
                 placeholder={t('login.phonePlaceholder')}
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={theme.colors.textSecondary}
                 style={[
                   styles.input,
                   theme.typography.body,
                   {
                     color: theme.colors.text,
-                    backgroundColor: theme.colors.surface,
+                    backgroundColor: theme.colors.background,
                     borderColor: theme.colors.border,
-                    borderRadius: theme.radii.md,
+                    borderRadius: theme.radii.card,
                     padding: theme.spacing.md,
                   },
                 ]}
               />
 
               {normalizedPhone.length === 0 ? (
-                <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                   {t('login.emptyStateMessage')}
                 </Text>
               ) : null}
@@ -186,26 +193,26 @@ export default function LoginScreen() {
                 </Text>
               ) : null}
 
-              <Pressable
+              <PrimaryButton
                 testID="login-send-otp"
-                accessibilityRole="button"
+                label={t('login.sendOtp')}
                 onPress={() => void handleRequestOtp()}
-                style={[
-                  styles.primaryBtn,
-                  {
-                    backgroundColor: theme.colors.primary,
-                    borderRadius: theme.radii.md,
-                    paddingVertical: theme.spacing.md,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-                  {t('login.sendOtp')}
-                </Text>
-              </Pressable>
+              />
+
+              {env.SHOW_DEMO_HELPERS ? (
+                <SecondaryButton
+                  testID="login-use-demo"
+                  label={t('login.useDemoLogin')}
+                  variant="primary"
+                  onPress={handleUseDemoLogin}
+                />
+              ) : null}
             </View>
           ) : (
             <View style={{ gap: theme.spacing.md }}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+                {t('login.phoneLabel')}: {normalizedPhone}
+              </Text>
               <Text style={[theme.typography.label, { color: theme.colors.text }]}>
                 {t('login.otpLabel')}
               </Text>
@@ -216,22 +223,22 @@ export default function LoginScreen() {
                 keyboardType="number-pad"
                 maxLength={6}
                 placeholder={t('login.otpPlaceholder')}
-                placeholderTextColor={theme.colors.textMuted}
+                placeholderTextColor={theme.colors.textSecondary}
                 style={[
                   styles.input,
                   theme.typography.body,
                   {
                     color: theme.colors.text,
-                    backgroundColor: theme.colors.surface,
+                    backgroundColor: theme.colors.background,
                     borderColor: theme.colors.border,
-                    borderRadius: theme.radii.md,
+                    borderRadius: theme.radii.card,
                     padding: theme.spacing.md,
                   },
                 ]}
               />
 
               {isDemoMode ? (
-                <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                   {t('login.demoHint')}
                 </Text>
               ) : null}
@@ -242,27 +249,25 @@ export default function LoginScreen() {
                 </Text>
               ) : null}
 
-              <Pressable
+              <PrimaryButton
                 testID="login-verify-otp"
-                accessibilityRole="button"
+                label={t('login.verifyOtp')}
                 onPress={() => void handleVerifyOtp()}
-                style={[
-                  styles.primaryBtn,
-                  {
-                    backgroundColor: theme.colors.primary,
-                    borderRadius: theme.radii.md,
-                    paddingVertical: theme.spacing.md,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-                  {t('login.verifyOtp')}
-                </Text>
-              </Pressable>
+              />
+
+              {env.SHOW_DEMO_HELPERS ? (
+                <SecondaryButton
+                  testID="login-use-demo"
+                  label={t('login.useDemoLogin')}
+                  variant="primary"
+                  onPress={handleUseDemoLogin}
+                />
+              ) : null}
 
               <View style={styles.secondaryRow}>
                 <Pressable
                   accessibilityRole="button"
+                  style={{ minHeight: theme.minTapTarget, justifyContent: 'center' }}
                   onPress={() => {
                     setStep('phone');
                     setOtp('');
@@ -273,7 +278,11 @@ export default function LoginScreen() {
                     {t('login.changePhone')}
                   </Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" onPress={() => void handleRequestOtp()}>
+                <Pressable
+                  accessibilityRole="button"
+                  style={{ minHeight: theme.minTapTarget, justifyContent: 'center' }}
+                  onPress={() => void handleRequestOtp()}
+                >
                   <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                     {t('login.resendOtp')}
                   </Text>
@@ -281,7 +290,7 @@ export default function LoginScreen() {
               </View>
             </View>
           )}
-        </View>
+        </Card>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -298,23 +307,9 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  demoBadge: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
   input: {
     borderWidth: 1,
-  },
-  primaryBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    minHeight: 48,
   },
   secondaryRow: {
     flexDirection: 'row',

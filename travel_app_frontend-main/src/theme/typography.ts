@@ -21,8 +21,8 @@ export function createTypography(allowFontScaling = true) {
   return {
     title: {
       fontFamily: fontFamilies.bold,
-      fontSize: scale(22),
-      lineHeight: scale(30),
+      fontSize: scale(24),
+      lineHeight: scale(32),
     },
     heading: {
       fontFamily: fontFamilies.bold,
@@ -31,19 +31,18 @@ export function createTypography(allowFontScaling = true) {
     },
     body: {
       fontFamily: fontFamilies.regular,
-      fontSize: scale(15),
-      lineHeight: scale(22),
+      fontSize: scale(16),
+      lineHeight: scale(24),
     },
     label: {
       fontFamily: fontFamilies.medium,
-      fontSize: scale(13),
-      lineHeight: scale(19),
+      fontSize: scale(14),
+      lineHeight: scale(20),
     },
     caption: {
       fontFamily: fontFamilies.regular,
-      fontSize: scale(12),
-      lineHeight: scale(17),
+      fontSize: scale(13),
+      lineHeight: scale(18),
     },
   } as const;
 }
-

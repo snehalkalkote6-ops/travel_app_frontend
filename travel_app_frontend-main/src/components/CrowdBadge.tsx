@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
-import { useAppTheme } from '@/theme';
+import { StyleSheet, View } from 'react-native';
+import { Badge, type BadgeVariant } from '@/components/Badge';
 import type { CrowdLevel } from '@/types';
 
 export interface CrowdBadgeProps {
@@ -15,16 +15,14 @@ const CROWD_ICONS: Record<CrowdLevel, string> = {
   High: '●',
 };
 
+const CROWD_VARIANT: Record<CrowdLevel, BadgeVariant> = {
+  Low: 'success',
+  Medium: 'warning',
+  High: 'danger',
+};
+
 export function CrowdBadge({ level }: CrowdBadgeProps) {
   const { t } = useTranslation();
-  const theme = useAppTheme();
-
-  const color =
-    level === 'Low'
-      ? theme.colors.crowdLow
-      : level === 'Medium'
-        ? theme.colors.crowdMedium
-        : theme.colors.crowdHigh;
 
   return (
     <View
@@ -33,21 +31,11 @@ export function CrowdBadge({ level }: CrowdBadgeProps) {
       accessible
       accessibilityLabel={t('results.crowdA11y', { level: t(`crowd.${level}`) })}
     >
-      <View
-        style={[
-          styles.badge,
-          {
-            borderColor: color,
-            backgroundColor: theme.colors.surfaceElevated,
-            borderRadius: theme.radii.pill,
-          },
-        ]}
-      >
-        <Text style={[theme.typography.caption, { color }]} accessibilityElementsHidden>
-          {CROWD_ICONS[level]}
-        </Text>
-        <Text style={[theme.typography.caption, { color }]}>{t(`crowd.${level}`)}</Text>
-      </View>
+      <Badge
+        icon={CROWD_ICONS[level]}
+        label={t(`crowd.${level}`)}
+        variant={CROWD_VARIANT[level]}
+      />
     </View>
   );
 }
@@ -57,14 +45,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 4,
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
     gap: 4,
   },
 });

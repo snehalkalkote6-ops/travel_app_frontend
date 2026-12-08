@@ -5,12 +5,19 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getBooking, submitFeedback } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useAppTheme } from '@/theme';
 import {
   buildFeedbackPayload,
   type FeedbackCrowdChoice,
 } from '@/utils/feedbackPayload';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 
 const CROWD_BUTTONS: Array<{ value: FeedbackCrowdChoice; labelKey: string }> = [
   { value: 'Empty', labelKey: 'feedback.crowdEmpty' },
@@ -43,32 +50,32 @@ export default function FeedbackScreen() {
   const [submitted, setSubmitted] = useState(false);
 
   if (isLoading) {
-    return <EmptyOrErrorState variant="loading" message={t('feedback.loading')} />;
+    return <LoadingSkeleton variant="screen" message={t('feedback.loading')} />;
   }
 
   if (isError) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('feedback.errorTitle')}
-        message={error instanceof Error ? error.message : t('errors.generic')}
-        actionLabel={t('common.retry')}
+        message={getFriendlyErrorMessage(error, t)}
+        actionLabel={t('common.tryAgain')}
         onAction={() => void refetch()}
       />
     );
   }
 
   if (isSubmitting) {
-    return <EmptyOrErrorState variant="loading" message={t('feedback.submitting')} />;
+    return <LoadingSkeleton variant="screen" message={t('feedback.submitting')} />;
   }
 
   if (submitError) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('feedback.submitErrorTitle')}
         message={submitError}
-        actionLabel={t('common.retry')}
+        actionLabel={t('common.tryAgain')}
         onAction={() => setSubmitError(null)}
       />
     );
@@ -76,7 +83,7 @@ export default function FeedbackScreen() {
 
   if (submitted) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         testID="feedback-thank-you"
         variant="empty"
         title={t('feedback.thankYouTitle')}
@@ -91,7 +98,7 @@ export default function FeedbackScreen() {
 
   if (busLegs.length === 0) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('feedback.emptyTitle')}
         message={t('feedback.emptyBody')}
@@ -132,7 +139,7 @@ export default function FeedbackScreen() {
         setSubmitted(true);
       }
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : t('errors.generic'));
+      setSubmitError(getFriendlyErrorMessage(err, t));
     } finally {
       setIsSubmitting(false);
     }
@@ -142,46 +149,23 @@ export default function FeedbackScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={[styles.scroll, { padding: theme.spacing.lg }]}>
         <View style={styles.inner}>
-          <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-            {t('feedback.title')}
-          </Text>
-          <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
-            {t('feedback.subtitle')}
-          </Text>
+          <ScreenHeader title={t('feedback.title')} subtitle={t('feedback.subtitle')} />
 
           <View style={{ gap: theme.spacing.xs }}>
-            <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
+            <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
               {t('feedback.ratingLabel')}
             </Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((n) => {
                 const active = stars === n;
                 return (
-                  <Pressable
+                  <Chip
                     key={n}
                     testID={`feedback-star-${n}`}
-                    accessibilityRole="button"
+                    label={`${n} ★`}
+                    selected={active}
                     onPress={() => setStars(active ? undefined : n)}
-                    style={[
-                      styles.starBtn,
-                      {
-                        backgroundColor: active
-                          ? theme.colors.primary
-                          : theme.colors.surfaceElevated,
-                        borderColor: active ? theme.colors.primary : theme.colors.border,
-                        borderRadius: theme.radii.md,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        theme.typography.label,
-                        { color: active ? theme.colors.primaryText : theme.colors.text },
-                      ]}
-                    >
-                      {n} ★
-                    </Text>
-                  </Pressable>
+                  />
                 );
               })}
             </View>
@@ -191,34 +175,27 @@ export default function FeedbackScreen() {
             const selectedCrowd = selectedCrowdByLeg[index];
             const legSubmitted = Boolean(submittedByLeg[index]);
             return (
-              <View
+              <Card
                 key={`${leg.route_id ?? 'bus'}-${index}`}
-                style={[
-                  styles.legCard,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: legSubmitted ? theme.colors.success : theme.colors.border,
-                    borderRadius: theme.radii.lg,
-                    padding: theme.spacing.lg,
-                  },
-                ]}
+                variant={legSubmitted ? 'success' : 'default'}
+                padding="lg"
+                style={styles.legCard}
               >
                 <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
                   {t('feedback.busLegLabel', {
                     route: leg.route_short_name ?? leg.route_id ?? 'Bus',
                   })}
                 </Text>
-                <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                   {t('feedback.stopLabel', { stop: leg.stop_name ?? leg.stop_id ?? '' })}
                 </Text>
 
                 {legSubmitted ? (
-                  <Text
+                  <Badge
                     testID={`feedback-leg-submitted-${index}`}
-                    style={[theme.typography.label, { color: theme.colors.success }]}
-                  >
-                    {t('trips.feedbackDone')}
-                  </Text>
+                    label={t('trips.feedbackDone')}
+                    variant="success"
+                  />
                 ) : (
                   <>
                     {/* Tap 1: Choose crowd level */}
@@ -239,11 +216,12 @@ export default function FeedbackScreen() {
                             style={[
                               styles.crowdBtn,
                               {
+                                minHeight: theme.minTapTarget,
                                 backgroundColor: active
                                   ? theme.colors.primary
                                   : theme.colors.surfaceElevated,
                                 borderColor: active ? theme.colors.primary : theme.colors.border,
-                                borderRadius: theme.radii.md,
+                                borderRadius: theme.radii.card,
                               },
                             ]}
                           >
@@ -268,61 +246,27 @@ export default function FeedbackScreen() {
                       {t('feedback.couldBoardQuestion')}
                     </Text>
                     <View style={styles.boardRow}>
-                      <Pressable
+                      <PrimaryButton
                         testID={`feedback-board-yes-${index}`}
-                        accessibilityRole="button"
+                        label={t('common.yes')}
+                        variant="success"
                         disabled={!selectedCrowd}
                         onPress={() => void handleTwoTapSubmit(index, true)}
-                        style={[
-                          styles.boardBtn,
-                          {
-                            backgroundColor: selectedCrowd
-                              ? theme.colors.success
-                              : theme.colors.surfaceElevated,
-                            borderRadius: theme.radii.md,
-                            opacity: selectedCrowd ? 1 : 0.5,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            theme.typography.heading,
-                            { color: selectedCrowd ? '#FFFFFF' : theme.colors.textMuted },
-                          ]}
-                        >
-                          {t('common.yes')}
-                        </Text>
-                      </Pressable>
+                        style={{ flex: 1 }}
+                      />
 
-                      <Pressable
+                      <PrimaryButton
                         testID={`feedback-board-no-${index}`}
-                        accessibilityRole="button"
+                        label={t('common.no')}
+                        variant="danger"
                         disabled={!selectedCrowd}
                         onPress={() => void handleTwoTapSubmit(index, false)}
-                        style={[
-                          styles.boardBtn,
-                          {
-                            backgroundColor: selectedCrowd
-                              ? theme.colors.danger
-                              : theme.colors.surfaceElevated,
-                            borderRadius: theme.radii.md,
-                            opacity: selectedCrowd ? 1 : 0.5,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            theme.typography.heading,
-                            { color: selectedCrowd ? '#FFFFFF' : theme.colors.textMuted },
-                          ]}
-                        >
-                          {t('common.no')}
-                        </Text>
-                      </Pressable>
+                        style={{ flex: 1 }}
+                      />
                     </View>
                   </>
                 )}
-              </View>
+              </Card>
             );
           })}
         </View>
@@ -347,15 +291,10 @@ const styles = StyleSheet.create({
   },
   starsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
-  starBtn: {
-    borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
   legCard: {
-    borderWidth: 1,
     gap: 12,
   },
   crowdGrid: {
@@ -364,7 +303,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   crowdBtn: {
-    width: '48%',
+    flexGrow: 1,
+    minWidth: '45%',
+    maxWidth: '49%',
     borderWidth: 1,
     paddingVertical: 18,
     paddingHorizontal: 10,
@@ -374,11 +315,5 @@ const styles = StyleSheet.create({
   boardRow: {
     flexDirection: 'row',
     gap: 10,
-  },
-  boardBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

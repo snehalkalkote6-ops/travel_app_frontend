@@ -3,7 +3,9 @@ import * as maplibregl from 'maplibre-gl';
 import type { MapMouseEvent, StyleSpecification } from 'maplibre-gl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Chip } from '@/components/Chip';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { env } from '@/config/env';
 import { useAppTheme } from '@/theme';
 import { CITY_MAP_CENTERS, type SupportedCity } from '@/utils/cities';
@@ -206,7 +208,7 @@ export function MapView({
             'line-cap': 'round',
           },
           paint: {
-            'line-color': isDark ? '#4589FF' : '#0F62FE',
+            'line-color': theme.colors.primary,
             'line-width': 4,
           },
         });
@@ -225,7 +227,7 @@ export function MapView({
 
       for (const markerCoord of displayMarkers) {
         const marker = new maplibregl.Marker({
-          color: isDark ? '#4589FF' : '#0F62FE',
+          color: theme.colors.primary,
         }).setLngLat([markerCoord.lon, markerCoord.lat]);
 
         if (markerCoord.label) {
@@ -244,7 +246,7 @@ export function MapView({
     } catch {
       // Safe no-op if style is still reloading
     }
-  }, [mapReady, decodedCoords, markers, pin, onSelectLocation, isDark]);
+  }, [mapReady, decodedCoords, markers, pin, onSelectLocation, theme.colors.primary]);
 
   return (
     <View
@@ -253,6 +255,8 @@ export function MapView({
         {
           backgroundColor: theme.colors.surfaceElevated,
           borderColor: theme.colors.border,
+          borderRadius: theme.radii.card,
+          padding: theme.spacing.md,
         },
         style,
       ]}
@@ -264,14 +268,14 @@ export function MapView({
         style={{
           width: '100%',
           height: 220,
-          borderRadius: 8,
+          borderRadius: theme.radii.sm,
           overflow: 'hidden',
-          backgroundColor: isDark ? '#0B0F17' : '#E2E8F0',
+          backgroundColor: isDark ? theme.colors.background : theme.colors.border,
           filter: isDark ? 'invert(90%) hue-rotate(180deg) brightness(0.92)' : undefined,
         }}
       />
 
-      <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+      <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
         {t('map.pinSummary', {
           lat: pin.lat.toFixed(4),
           lon: pin.lon.toFixed(4),
@@ -286,10 +290,11 @@ export function MapView({
             Math.abs(pin.lat - cityCenter.lat) < 0.01 &&
             Math.abs(pin.lon - cityCenter.lon) < 0.01;
           return (
-            <Pressable
+            <Chip
               key={cityKey}
               testID={`map-city-center-${cityKey}`}
-              accessibilityRole="button"
+              label={cityCenter.label}
+              selected={active}
               accessibilityLabel={t('map.centerCityLabel', { city: cityCenter.label })}
               onPress={() =>
                 setPin({
@@ -298,24 +303,7 @@ export function MapView({
                   label: cityCenter.label,
                 })
               }
-              style={[
-                styles.cityBtn,
-                {
-                  backgroundColor: active ? theme.colors.primary : theme.colors.surface,
-                  borderColor: active ? theme.colors.primary : theme.colors.border,
-                  borderRadius: theme.radii.pill,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.typography.caption,
-                  { color: active ? theme.colors.primaryText : theme.colors.text },
-                ]}
-              >
-                {cityCenter.label}
-              </Text>
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -324,40 +312,21 @@ export function MapView({
         <View style={styles.pickerArea}>
           <View style={styles.quickPinsRow}>
             {QUICK_PINS.map((q) => (
-              <Pressable
+              <Chip
                 key={q.label}
-                accessibilityRole="button"
+                label={q.label ?? ''}
                 accessibilityLabel={q.label}
                 onPress={() => setPin(q)}
-                style={[
-                  styles.quickPinBtn,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.pill,
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
-                  {q.label}
-                </Text>
-              </Pressable>
+              />
             ))}
           </View>
-          <Pressable
+          <PrimaryButton
             testID="mapview-confirm-pin"
-            accessibilityRole="button"
+            label={t('map.confirmPin')}
+            size="md"
             accessibilityLabel={t('map.confirmPin')}
             onPress={() => onSelectLocation(pin)}
-            style={[
-              styles.confirmBtn,
-              { backgroundColor: theme.colors.primary, borderRadius: theme.radii.md },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-              {t('map.confirmPin')}
-            </Text>
-          </Pressable>
+          />
         </View>
       ) : null}
     </View>
@@ -366,9 +335,7 @@ export function MapView({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 12,
     borderWidth: 1,
-    padding: 12,
     alignItems: 'center',
     gap: 8,
   },
@@ -378,12 +345,6 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: 'center',
   },
-  cityBtn: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    minHeight: 44,
-    justifyContent: 'center',
-  },
   pickerArea: {
     width: '100%',
     gap: 8,
@@ -391,20 +352,7 @@ const styles = StyleSheet.create({
   quickPinsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    justifyContent: 'center',
-  },
-  quickPinBtn: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  confirmBtn: {
-    minHeight: 48,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    alignItems: 'center',
+    gap: 8,
     justifyContent: 'center',
   },
 });

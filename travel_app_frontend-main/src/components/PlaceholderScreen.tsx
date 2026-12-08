@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { useAppTheme } from '@/theme';
 
 export interface PlaceholderScreenProps {
@@ -35,27 +36,17 @@ export function PlaceholderScreen({ screenId, routePath }: PlaceholderScreenProp
         { backgroundColor: theme.colors.background, padding: theme.spacing.lg },
       ]}
     >
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.border,
-            borderRadius: theme.radii.lg,
-            padding: theme.spacing.xl,
-          },
-        ]}
-      >
+      <Card padding="xl" style={styles.card}>
         <Text style={[theme.typography.title, { color: theme.colors.text }]}>
           {t(`screens.${screenId}`)}
         </Text>
         <Text style={[theme.typography.label, { color: theme.colors.primary, marginTop: 8 }]}>
           {routePath}
         </Text>
-        <Text style={[theme.typography.body, { color: theme.colors.textMuted, marginTop: 12 }]}>
+        <Text style={[theme.typography.body, { color: theme.colors.textSecondary, marginTop: 12 }]}>
           {t('common.placeholderNotice')}
         </Text>
-      </View>
+      </Card>
     </View>
   );
 }
@@ -69,6 +60,5 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    borderWidth: 1,
   },
 });

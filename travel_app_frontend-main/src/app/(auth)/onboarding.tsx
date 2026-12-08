@@ -5,14 +5,19 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getConfig } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 
 const CARDS = [
-  { titleKey: 'onboarding.card1Title', bodyKey: 'onboarding.card1Body' },
-  { titleKey: 'onboarding.card2Title', bodyKey: 'onboarding.card2Body' },
-  { titleKey: 'onboarding.card3Title', bodyKey: 'onboarding.card3Body' },
+  { icon: '💬', titleKey: 'onboarding.card1Title', bodyKey: 'onboarding.card1Body' },
+  { icon: '🚌', titleKey: 'onboarding.card2Title', bodyKey: 'onboarding.card2Body' },
+  { icon: '🎫', titleKey: 'onboarding.card3Title', bodyKey: 'onboarding.card3Body' },
 ] as const;
 
 export default function OnboardingScreen() {
@@ -35,16 +40,16 @@ export default function OnboardingScreen() {
   }, [data, applyConfig]);
 
   if (isLoading) {
-    return <EmptyOrErrorState variant="loading" message={t('onboarding.loadingConfig')} />;
+    return <LoadingSkeleton variant="screen" message={t('onboarding.loadingConfig')} />;
   }
 
   if (isError) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('onboarding.configErrorTitle')}
-        message={error instanceof Error ? error.message : t('errors.generic')}
-        actionLabel={t('common.retry')}
+        message={getFriendlyErrorMessage(error, t)}
+        actionLabel={t('common.tryAgain')}
         onAction={() => {
           void refetch();
         }}
@@ -54,11 +59,11 @@ export default function OnboardingScreen() {
 
   if (!data || data.supported_cities.length === 0) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('onboarding.configEmptyTitle')}
         message={t('onboarding.configEmptyMessage')}
-        actionLabel={t('common.retry')}
+        actionLabel={t('common.tryAgain')}
         onAction={() => {
           void refetch();
         }}
@@ -81,13 +86,18 @@ export default function OnboardingScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <View style={[styles.container, { padding: theme.spacing.xl }]}>
         <View style={styles.topRow}>
-          <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
+          <Text style={[theme.typography.label, { color: theme.colors.textSecondary }]}>
             {t('onboarding.stepCounter', { current: cardIndex + 1, total: CARDS.length })}
           </Text>
           <Pressable
             testID="onboarding-skip"
             accessibilityRole="button"
             onPress={() => router.push('/language')}
+            style={{
+              minHeight: theme.minTapTarget,
+              justifyContent: 'center',
+              paddingHorizontal: theme.spacing.sm,
+            }}
           >
             <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
               {t('common.skip')}
@@ -95,30 +105,34 @@ export default function OnboardingScreen() {
           </Pressable>
         </View>
 
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.lg,
-              padding: theme.spacing.xl,
-            },
-          ]}
-        >
-          <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
-            {t('app.name')}
-          </Text>
+        <Card padding="xl" style={styles.card}>
+          <View style={styles.cardTopRow}>
+            <Badge label={t('app.name')} variant="primary" />
+            <View
+              style={[
+                styles.slideIcon,
+                {
+                  backgroundColor: theme.colors.primarySubtle,
+                  borderColor: theme.colors.primary,
+                  borderRadius: theme.radii.pill,
+                },
+              ]}
+            >
+              <Text accessibilityElementsHidden style={theme.typography.title}>
+                {currentCard.icon}
+              </Text>
+            </View>
+          </View>
           <Text
             testID="onboarding-card-title"
-            style={[theme.typography.title, { color: theme.colors.text, marginTop: theme.spacing.sm }]}
+            style={[theme.typography.title, { color: theme.colors.text, marginTop: theme.spacing.xs }]}
           >
             {t(currentCard.titleKey)}
           </Text>
           <Text
             style={[
               theme.typography.body,
-              { color: theme.colors.textMuted, marginTop: theme.spacing.md },
+              { color: theme.colors.textSecondary, marginTop: theme.spacing.sm },
             ]}
           >
             {t(currentCard.bodyKey)}
@@ -126,47 +140,51 @@ export default function OnboardingScreen() {
 
           <View style={[styles.dots, { marginTop: theme.spacing.xl }]}>
             {CARDS.map((card, idx) => (
-              <View
+              <Pressable
                 key={card.titleKey}
-                style={[
-                  styles.dot,
-                  {
-                    backgroundColor:
-                      idx === cardIndex ? theme.colors.primary : theme.colors.border,
-                  },
-                ]}
-              />
+                accessibilityRole="button"
+                accessibilityLabel={t('onboarding.stepCounter', {
+                  current: idx + 1,
+                  total: CARDS.length,
+                })}
+                onPress={() => setCardIndex(idx)}
+                style={styles.dotHit}
+              >
+                <View
+                  style={[
+                    styles.dot,
+                    {
+                      width: idx === cardIndex ? 24 : 10,
+                      backgroundColor:
+                        idx === cardIndex ? theme.colors.primary : theme.colors.border,
+                      borderRadius: theme.radii.pill,
+                    },
+                  ]}
+                />
+              </Pressable>
             ))}
           </View>
-        </View>
+        </Card>
 
         <View style={styles.footer}>
           <Text
             style={[
               theme.typography.caption,
-              { color: theme.colors.textMuted, textAlign: 'center', marginBottom: theme.spacing.md },
+              {
+                color: theme.colors.textSecondary,
+                textAlign: 'center',
+                marginBottom: theme.spacing.md,
+              },
             ]}
           >
             {t('onboarding.citiesLabel', { cities: data.supported_cities.join(', ') })}
           </Text>
 
-          <Pressable
+          <PrimaryButton
             testID="onboarding-next"
-            accessibilityRole="button"
+            label={isLast ? t('common.continue') : t('common.next')}
             onPress={handleNext}
-            style={[
-              styles.nextBtn,
-              {
-                backgroundColor: theme.colors.primary,
-                borderRadius: theme.radii.md,
-                paddingVertical: theme.spacing.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-              {t('common.next')}
-            </Text>
-          </Pressable>
+          />
         </View>
       </View>
     </SafeAreaView>
@@ -190,22 +208,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   card: {
+    gap: 8,
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  slideIcon: {
+    width: 52,
+    height: 52,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dots: {
     flexDirection: 'row',
     gap: 8,
   },
+  dotHit: {
+    minHeight: 48,
+    justifyContent: 'center',
+  },
   dot: {
-    width: 10,
     height: 10,
-    borderRadius: 5,
   },
   footer: {
     width: '100%',
-  },
-  nextBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

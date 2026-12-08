@@ -2,18 +2,33 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getBooking } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { BookingSuccessCheck } from '@/components/BookingSuccessCheck';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { QrTicket } from '@/components/QrTicket';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { BookingDetail } from '@/types';
-import { cacheBookingDetail, getCachedBooking } from '@/utils/ticketCache';
+import {
+  cacheBookingDetail,
+  getBookingClientMeta,
+  getCachedBooking,
+  getCachedBookingsList,
+  mergeBookingWithClientMeta,
+  type PassengerInfo,
+} from '@/utils/ticketCache';
 
 interface TicketQueryResult {
   detail: BookingDetail;
+  passengerDetails: PassengerInfo[];
+  unitCostInr?: number;
   fromCache: boolean;
 }
 
@@ -28,20 +43,41 @@ export default function TicketScreen() {
     queryKey: ['ticket', resolvedBookingId],
     networkMode: 'always',
     queryFn: async () => {
+      const [clientMeta, cachedList] = await Promise.all([
+        getBookingClientMeta(resolvedBookingId),
+        getCachedBookingsList(),
+      ]);
+      const summaryMatch = cachedList.find((b) => b.booking_id === resolvedBookingId);
+
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         const cachedOffline = await getCachedBooking(resolvedBookingId);
         if (cachedOffline) {
-          return { detail: cachedOffline, fromCache: true };
+          const merged = mergeBookingWithClientMeta(
+            cachedOffline,
+            clientMeta,
+            summaryMatch?.passengers
+          );
+          return { ...merged, fromCache: true };
         }
       }
       try {
         const detail = await getBooking(resolvedBookingId);
         await cacheBookingDetail(detail);
-        return { detail, fromCache: false };
+        const merged = mergeBookingWithClientMeta(
+          detail,
+          clientMeta,
+          summaryMatch?.passengers
+        );
+        return { ...merged, fromCache: false };
       } catch (err) {
         const cached = await getCachedBooking(resolvedBookingId);
         if (cached) {
-          return { detail: cached, fromCache: true };
+          const merged = mergeBookingWithClientMeta(
+            cached,
+            clientMeta,
+            summaryMatch?.passengers
+          );
+          return { ...merged, fromCache: true };
         }
         throw err;
       }
@@ -50,22 +86,25 @@ export default function TicketScreen() {
   });
 
   if (isLoading) {
-    return <EmptyOrErrorState variant="loading" message={t('ticket.loading')} />;
+    return <LoadingSkeleton variant="screen" message={t('ticket.loading')} />;
   }
 
   if (isError || !data) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('ticket.notFoundTitle')}
         message={t('ticket.notFoundMessage')}
-        actionLabel={t('common.retry')}
+        actionLabel={t('common.tryAgain')}
         onAction={() => void refetch()}
       />
     );
   }
 
-  const { detail, fromCache } = data;
+  const { detail, passengerDetails, unitCostInr, fromCache } = data;
+  const isConfirmedStatus =
+    detail.status.toLowerCase() === 'confirmed' ||
+    detail.status.toLowerCase() === 'upcoming';
 
   return (
     <SafeAreaView
@@ -75,95 +114,52 @@ export default function TicketScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { padding: theme.spacing.md, gap: theme.spacing.md },
+          { padding: theme.spacing.lg, gap: theme.spacing.md },
         ]}
       >
-        <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-          {t('ticket.title')}
-        </Text>
+        <View style={styles.inner}>
+          <ScreenHeader title={t('ticket.title')} />
 
-        {fromCache ? (
-          <View
-            testID="ticket-offline-banner"
-            style={[
-              styles.offlineBanner,
-              {
-                backgroundColor: theme.colors.warningBg,
-                borderColor: theme.colors.warningBorder,
-                borderRadius: theme.radii.sm,
-                padding: theme.spacing.sm,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.caption, { color: theme.colors.warningText }]}>
-              {t('ticket.offlineNotice')}
-            </Text>
+          {isConfirmedStatus && !fromCache ? <BookingSuccessCheck /> : null}
+
+          {fromCache ? (
+            <Card testID="ticket-offline-banner" variant="warning" padding="sm">
+              <Text style={[theme.typography.caption, { color: theme.colors.warningText }]}>
+                {t('ticket.offlineNotice')}
+              </Text>
+            </Card>
+          ) : null}
+
+          <QrTicket
+            bookingId={detail.booking_id}
+            ticket={detail.ticket}
+            totalCostInr={detail.total_cost_inr}
+            unitCostInr={unitCostInr}
+            language={language}
+            routeSummary={detail.route_summary}
+            passengers={detail.passengers}
+            passengerDetails={passengerDetails}
+            status={detail.status}
+          />
+
+          <View style={{ gap: theme.spacing.sm }}>
+            <PrimaryButton
+              label={t('ticket.trackTripButton')}
+              onPress={() => router.push(`/trip/${detail.booking_id}`)}
+            />
+
+            <SecondaryButton
+              label={t('ticket.viewTripsButton')}
+              size="lg"
+              onPress={() => router.navigate('/trips')}
+            />
+
+            <SecondaryButton
+              label={t('ticket.planAnotherButton')}
+              size="lg"
+              onPress={() => router.navigate('/plan')}
+            />
           </View>
-        ) : null}
-
-        <QrTicket
-          bookingId={detail.booking_id}
-          ticket={detail.ticket}
-          totalCostInr={detail.total_cost_inr}
-          language={language}
-          routeSummary={detail.route_summary}
-          passengers={detail.passengers}
-          status={detail.status}
-        />
-
-        <View style={{ gap: theme.spacing.sm }}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push(`/trip/${detail.booking_id}`)}
-            style={[
-              styles.primaryBtn,
-              {
-                backgroundColor: theme.colors.primary,
-                borderRadius: theme.radii.md,
-                paddingVertical: theme.spacing.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-              {t('ticket.trackTripButton')}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.navigate('/trips')}
-            style={[
-              styles.secondaryBtn,
-              {
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surface,
-                borderRadius: theme.radii.md,
-                paddingVertical: theme.spacing.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-              {t('ticket.viewTripsButton')}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.navigate('/plan')}
-            style={[
-              styles.secondaryBtn,
-              {
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surface,
-                borderRadius: theme.radii.md,
-                paddingVertical: theme.spacing.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-              {t('ticket.planAnotherButton')}
-            </Text>
-          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -175,20 +171,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flexGrow: 1,
     paddingBottom: 32,
   },
-  offlineBanner: {
-    borderWidth: 1,
-  },
-  primaryBtn: {
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryBtn: {
-    minHeight: 46,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  inner: {
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+    gap: 16,
   },
 });

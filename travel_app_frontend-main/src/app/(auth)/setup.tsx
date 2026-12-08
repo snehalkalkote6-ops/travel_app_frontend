@@ -1,236 +1,249 @@
-import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { updatePreferences } from '@/api';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
-import { PermissionDialogs } from '@/components/PermissionDialogs';
-import { WeightsSlidersPanel } from '@/components/WeightsSheet';
-import { usePrefsStore, type NightModePref } from '@/store/prefs';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { usePrefsStore, type TransportPref } from '@/store/prefs';
 import { useSessionStore } from '@/store/session';
 import { useAppTheme } from '@/theme';
+import type { Weights } from '@/types';
+import { DEFAULT_WEIGHTS, WEIGHT_KEYS, WEIGHT_PRESETS } from '@/utils/weights';
 
-const WALK_PRESETS = [400, 800, 1200] as const;
-const NIGHT_MODES: Array<{ value: NightModePref; labelKey: string }> = [
-  { value: 'auto', labelKey: 'setup.nightAuto' },
-  { value: 'on', labelKey: 'setup.nightOn' },
-  { value: 'off', labelKey: 'setup.nightOff' },
+const PRIORITY_OPTIONS: Array<{
+  key: 'balanced' | 'cheapest' | 'fastest' | 'most_comfortable' | 'safest';
+  labelKey: string;
+  weights: Weights;
+}> = [
+  { key: 'balanced', labelKey: 'setup.priorityBalanced', weights: { ...DEFAULT_WEIGHTS } },
+  { key: 'cheapest', labelKey: 'weights.presetCheapest', weights: { ...WEIGHT_PRESETS.cheapest } },
+  { key: 'fastest', labelKey: 'weights.presetFastest', weights: { ...WEIGHT_PRESETS.fastest } },
+  {
+    key: 'most_comfortable',
+    labelKey: 'plan.presetLeastCrowded',
+    weights: { ...WEIGHT_PRESETS.most_comfortable },
+  },
+  { key: 'safest', labelKey: 'weights.presetSafest', weights: { ...WEIGHT_PRESETS.safest } },
 ];
+
+const TRANSPORT_OPTIONS: Array<{ key: TransportPref; labelKey: string }> = [
+  { key: 'any', labelKey: 'setup.transportAny' },
+  { key: 'bus', labelKey: 'modes.bus' },
+  { key: 'metro_train', labelKey: 'setup.transportMetroTrain' },
+  { key: 'auto', labelKey: 'modes.auto' },
+];
+
+const BUDGET_OPTIONS: Array<number | null> = [null, 50, 100, 200];
+
+function weightsMatch(a: Weights, b: Weights): boolean {
+  return WEIGHT_KEYS.every((k) => Math.abs(a[k] - b[k]) < 0.015);
+}
 
 export default function SetupScreen() {
   const { t } = useTranslation();
   const theme = useAppTheme();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const openedFromSettings = from === 'settings';
 
   const isHydrated = usePrefsStore((s) => s.isHydrated);
-  const config = usePrefsStore((s) => s.config);
-  const weights = usePrefsStore((s) => s.weights);
-  const maxWalkM = usePrefsStore((s) => s.maxWalkM);
-  const nightMode = usePrefsStore((s) => s.nightMode);
-  const setWeights = usePrefsStore((s) => s.setWeights);
-  const setMaxWalkM = usePrefsStore((s) => s.setMaxWalkM);
-  const setNightMode = usePrefsStore((s) => s.setNightMode);
+  const language = usePrefsStore((s) => s.language);
+  const storedWeights = usePrefsStore((s) => s.weights);
+  const storedTransport = usePrefsStore((s) => s.preferredTransport);
+  const storedBudget = usePrefsStore((s) => s.defaultBudgetInr);
+  const setQuickTravelDefaults = usePrefsStore((s) => s.setQuickTravelDefaults);
+  const setPreferencesSetupSeen = usePrefsStore((s) => s.setPreferencesSetupSeen);
   const applyRemotePreferences = usePrefsStore((s) => s.applyRemotePreferences);
-  const toPreferencesPayload = usePrefsStore((s) => s.toPreferencesPayload);
   const setOnboardingComplete = useSessionStore((s) => s.setOnboardingComplete);
 
+  const [selectedWeights, setSelectedWeights] = useState<Weights>(() =>
+    openedFromSettings ? { ...storedWeights } : { ...DEFAULT_WEIGHTS }
+  );
+  const [selectedTransport, setSelectedTransport] = useState<TransportPref>(() =>
+    openedFromSettings ? storedTransport : 'any'
+  );
+  const [selectedBudget, setSelectedBudget] = useState<number | null>(() =>
+    openedFromSettings ? storedBudget : null
+  );
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Mark setup as shown on first launch so closing/restarting never traps the user here
+  useEffect(() => {
+    if (!openedFromSettings) {
+      void setPreferencesSetupSeen(true);
+    }
+  }, [openedFromSettings, setPreferencesSetupSeen]);
 
   if (!isHydrated) {
-    return <EmptyOrErrorState variant="loading" message={t('setup.loading')} />;
+    return <LoadingSkeleton variant="screen" message={t('setup.loading')} />;
   }
 
   if (isSaving) {
-    return <EmptyOrErrorState variant="loading" message={t('setup.saving')} />;
+    return <LoadingSkeleton variant="screen" message={t('setup.saving')} />;
   }
+
+  const languageName =
+    language === 'hi'
+      ? t('language.hindi')
+      : language === 'mr'
+        ? t('language.marathi')
+        : t('language.english');
+
+  const navigateNext = () => {
+    if (openedFromSettings) {
+      if (typeof router.canGoBack === 'function' && router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/profile');
+      }
+      return;
+    }
+    router.replace('/plan');
+  };
+
+  const handleSkip = async () => {
+    if (!openedFromSettings) {
+      await setQuickTravelDefaults({
+        weights: { ...DEFAULT_WEIGHTS },
+        preferredTransport: 'any',
+        defaultBudgetInr: null,
+      });
+      await setOnboardingComplete(true);
+    }
+    navigateNext();
+  };
 
   const handleSave = async () => {
     setIsSaving(true);
-    setErrorMsg(null);
     try {
-      const payload = toPreferencesPayload();
-      const saved = await updatePreferences(payload);
-      await applyRemotePreferences(saved);
-      await setOnboardingComplete(true);
-      router.replace('/plan');
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t('errors.generic'));
+      await setQuickTravelDefaults({
+        weights: selectedWeights,
+        preferredTransport: selectedTransport,
+        defaultBudgetInr: selectedBudget,
+      });
+      try {
+        const payload = usePrefsStore.getState().toPreferencesPayload();
+        const saved = await updatePreferences(payload);
+        await applyRemotePreferences(saved);
+      } catch {
+        // Local defaults are already saved; best-effort backend sync
+      }
+      if (!openedFromSettings) {
+        await setOnboardingComplete(true);
+      }
+      navigateNext();
     } finally {
       setIsSaving(false);
     }
   };
 
-  if (errorMsg) {
-    return (
-      <EmptyOrErrorState
-        variant="error"
-        title={t('setup.saveErrorTitle')}
-        message={errorMsg}
-        actionLabel={t('common.retry')}
-        onAction={() => void handleSave()}
-      />
-    );
-  }
-
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={[styles.scroll, { padding: theme.spacing.lg }]}>
         <View style={styles.inner}>
-          <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-            {t('setup.title')}
-          </Text>
-          <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
-            {t('setup.subtitle')}
-          </Text>
+          <ScreenHeader
+            title={t('setup.title')}
+            subtitle={t('setup.subtitle')}
+            rightAction={
+              <Pressable
+                testID="setup-skip"
+                accessibilityRole="button"
+                onPress={() => void handleSkip()}
+                style={styles.skipBtn}
+              >
+                <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
+                  {t('common.skip')}
+                </Text>
+              </Pressable>
+            }
+          />
 
-          {!config ? (
-            <View
-              style={[
-                styles.notice,
-                {
-                  backgroundColor: theme.colors.surfaceElevated,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-                {t('setup.emptyConfigMessage')}
-              </Text>
-            </View>
-          ) : null}
-
-          <WeightsSlidersPanel weights={weights} onChange={setWeights} />
-
-          <View style={{ gap: theme.spacing.sm }}>
-            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-              {t('setup.maxWalkTitle')}
-            </Text>
-            <View style={styles.chipRow}>
-              {WALK_PRESETS.map((metres) => {
-                const active = maxWalkM === metres;
-                return (
-                  <Pressable
-                    key={metres}
-                    testID={`walk-preset-${metres}`}
-                    accessibilityRole="button"
-                    onPress={() => setMaxWalkM(metres)}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active
-                          ? theme.colors.primary
-                          : theme.colors.surfaceElevated,
-                        borderColor: active ? theme.colors.primary : theme.colors.border,
-                        borderRadius: theme.radii.pill,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        theme.typography.label,
-                        { color: active ? theme.colors.primaryText : theme.colors.text },
-                      ]}
-                    >
-                      {t('setup.maxWalkUnit', { metres })}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <TextInput
-              testID="setup-max-walk-input"
-              value={String(maxWalkM)}
-              onChangeText={(txt) => {
-                const parsed = Number(txt.replace(/\D/g, ''));
-                setMaxWalkM(Number.isFinite(parsed) ? parsed : 0);
-              }}
-              keyboardType="number-pad"
-              style={[
-                styles.input,
-                theme.typography.body,
-                {
-                  color: theme.colors.text,
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
+          <View style={styles.langBadgeRow}>
+            <Badge
+              testID="setup-language-badge"
+              label={t('setup.languageBadge', { lang: languageName })}
+              variant="neutral"
             />
           </View>
 
-          <View style={{ gap: theme.spacing.sm }}>
+          {/* Question 1: Priority */}
+          <Card padding="lg" style={styles.questionCard}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-              {t('setup.nightModeTitle')}
+              {t('setup.priorityQuestion')}
             </Text>
             <View style={styles.chipRow}>
-              {NIGHT_MODES.map((mode) => {
-                const active = nightMode === mode.value;
+              {PRIORITY_OPTIONS.map((opt) => {
+                const selected = weightsMatch(selectedWeights, opt.weights);
                 return (
-                  <Pressable
-                    key={mode.value}
-                    testID={`night-mode-${mode.value}`}
-                    accessibilityRole="button"
-                    onPress={() => setNightMode(mode.value)}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active
-                          ? theme.colors.primary
-                          : theme.colors.surfaceElevated,
-                        borderColor: active ? theme.colors.primary : theme.colors.border,
-                        borderRadius: theme.radii.pill,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        theme.typography.label,
-                        { color: active ? theme.colors.primaryText : theme.colors.text },
-                      ]}
-                    >
-                      {t(mode.labelKey)}
-                    </Text>
-                  </Pressable>
+                  <Chip
+                    key={opt.key}
+                    testID={`setup-priority-${opt.key}`}
+                    label={t(opt.labelKey)}
+                    selected={selected}
+                    onPress={() => setSelectedWeights({ ...opt.weights })}
+                    style={styles.bigChip}
+                  />
                 );
               })}
             </View>
-          </View>
+          </Card>
 
-          <View style={{ gap: theme.spacing.sm }}>
+          {/* Question 2: Preferred transport */}
+          <Card padding="lg" style={styles.questionCard}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-              {t('setup.permissionsTitle')}
+              {t('setup.transportQuestion')}
             </Text>
-            <PermissionDialogs />
-          </View>
+            <View style={styles.chipRow}>
+              {TRANSPORT_OPTIONS.map((opt) => {
+                const selected = selectedTransport === opt.key;
+                return (
+                  <Chip
+                    key={opt.key}
+                    testID={`setup-transport-${opt.key}`}
+                    label={t(opt.labelKey)}
+                    selected={selected}
+                    onPress={() => setSelectedTransport(opt.key)}
+                    style={styles.bigChip}
+                  />
+                );
+              })}
+            </View>
+          </Card>
 
-          <Pressable
-            testID="setup-save"
-            accessibilityRole="button"
-            onPress={() => void handleSave()}
-            style={[
-              styles.saveBtn,
-              {
-                backgroundColor: theme.colors.primary,
-                borderRadius: theme.radii.md,
-                paddingVertical: theme.spacing.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.heading, { color: theme.colors.primaryText }]}>
-              {t('setup.saveButton')}
+          {/* Question 3: Typical budget */}
+          <Card padding="lg" style={styles.questionCard}>
+            <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
+              {t('setup.budgetQuestion')}
             </Text>
-          </Pressable>
+            <View style={styles.chipRow}>
+              {BUDGET_OPTIONS.map((amount) => {
+                const selected = selectedBudget === amount;
+                const label =
+                  amount === null ? t('plan.budgetNoLimit') : t('plan.budgetRs', { amount });
+                return (
+                  <Chip
+                    key={amount ?? 'no_limit'}
+                    testID={`setup-budget-${amount ?? 'no-limit'}`}
+                    label={label}
+                    selected={selected}
+                    onPress={() => setSelectedBudget(amount)}
+                    style={styles.bigChip}
+                  />
+                );
+              })}
+            </View>
+          </Card>
+
+          <PrimaryButton
+            testID="setup-save"
+            label={openedFromSettings ? t('setup.saveSettingsButton') : t('setup.saveButton')}
+            onPress={() => void handleSave()}
+          />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -248,27 +261,30 @@ const styles = StyleSheet.create({
     maxWidth: 540,
     width: '100%',
     alignSelf: 'center',
-    gap: 20,
+    gap: 16,
     paddingBottom: 32,
   },
-  notice: {
-    borderWidth: 1,
+  skipBtn: {
+    minHeight: 48,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  langBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  questionCard: {
+    gap: 12,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
   },
-  chip: {
-    borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-  },
-  input: {
-    borderWidth: 1,
-  },
-  saveBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  bigChip: {
+    minHeight: 48,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
   },
 });

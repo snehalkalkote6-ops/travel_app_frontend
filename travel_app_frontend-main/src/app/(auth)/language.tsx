@@ -1,9 +1,12 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { Language } from '@/types';
@@ -37,12 +40,12 @@ export default function LanguageScreen() {
   };
 
   if (isSaving) {
-    return <EmptyOrErrorState variant="loading" message={t('language.saving')} />;
+    return <LoadingSkeleton variant="screen" message={t('language.saving')} />;
   }
 
   if (errorMsg) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="error"
         title={t('language.title')}
         message={errorMsg}
@@ -53,43 +56,29 @@ export default function LanguageScreen() {
   }
 
   if (LANGUAGES.length === 0) {
-    return <EmptyOrErrorState variant="empty" title={t('language.emptyTitle')} />;
+    return <EmptyState variant="empty" title={t('language.emptyTitle')} />;
   }
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <View style={[styles.container, { padding: theme.spacing.xl }]}>
-        <View>
-          <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-            {t('language.title')}
-          </Text>
-          <Text
-            style={[
-              theme.typography.body,
-              { color: theme.colors.textMuted, marginTop: theme.spacing.sm },
-            ]}
-          >
-            {t('language.subtitle')}
-          </Text>
-        </View>
+        <ScreenHeader title={t('language.title')} subtitle={t('language.subtitle')} />
 
         <View style={{ gap: theme.spacing.md }}>
           {LANGUAGES.map((item) => {
             const active = currentLang === item.code;
             return (
-              <Pressable
+              <Card
                 key={item.code}
                 testID={`language-btn-${item.code}`}
-                accessibilityRole="button"
+                padding="xl"
                 onPress={() => void handleSelect(item.code)}
                 style={[
                   styles.langBtn,
                   {
+                    minHeight: theme.minTapTarget,
                     backgroundColor: active ? theme.colors.primary : theme.colors.surface,
                     borderColor: active ? theme.colors.primary : theme.colors.border,
-                    borderRadius: theme.radii.lg,
-                    paddingVertical: theme.spacing.xl,
-                    paddingHorizontal: theme.spacing.lg,
                   },
                 ]}
               >
@@ -101,7 +90,7 @@ export default function LanguageScreen() {
                 >
                   {t(item.labelKey)}
                 </Text>
-              </Pressable>
+              </Card>
             );
           })}
         </View>
@@ -124,7 +113,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   langBtn: {
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

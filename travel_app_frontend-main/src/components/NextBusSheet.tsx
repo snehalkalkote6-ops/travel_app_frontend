@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { CrowdBadge } from '@/components/CrowdBadge';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { EmptyState } from '@/components/EmptyState';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
@@ -43,7 +46,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
 
   if (!advice || advice.buses.length === 0) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('nextbus.emptyTitle')}
         message={t('nextbus.emptyMessage')}
@@ -66,15 +69,14 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
 
   return (
     <View style={{ gap: theme.spacing.md }}>
-      <View
+      <Card
         testID="nextbus-decision-banner"
+        variant="elevated"
+        padding="lg"
         style={[
           styles.banner,
           {
-            backgroundColor: theme.colors.surfaceElevated,
             borderColor: isScheduleBased ? theme.colors.warningBorder : theme.colors.primary,
-            borderRadius: theme.radii.lg,
-            padding: theme.spacing.lg,
           },
         ]}
       >
@@ -84,7 +86,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
           </Text>
         </View>
 
-        <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
+        <Text style={[theme.typography.body, { color: theme.colors.textSecondary }]}>
           {getReasonLabel(advice.reason_code, advice.wait_min, t)}
         </Text>
 
@@ -97,7 +99,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
             </Text>
           </View>
         ) : null}
-      </View>
+      </Card>
 
       <View style={{ gap: theme.spacing.sm }}>
         {advice.buses.slice(0, 4).map((bus, idx) => {
@@ -105,18 +107,11 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
             Date.now() + Math.round(bus.arrives_in_min) * 60000
           ).toISOString();
           return (
-            <View
+            <Card
               key={`${bus.route_id}-${bus.stop_id}-${idx}`}
               testID={`nextbus-item-${idx}`}
-              style={[
-                styles.busCard,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
+              padding="md"
+              style={styles.busCard}
             >
               <View style={styles.busTop}>
                 <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
@@ -130,7 +125,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
                 </View>
               </View>
 
-              <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                 {bus.stop_name ?? bus.stop_id}
               </Text>
 
@@ -142,7 +137,7 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
                   </Text>
                 </View>
               </View>
-            </View>
+            </Card>
           );
         })}
       </View>
@@ -157,41 +152,20 @@ export function NextBusPanel({ onClose }: NextBusPanelProps) {
       ) : null}
 
       <View style={styles.actionsRow}>
-        <Pressable
+        <SecondaryButton
           testID="nextbus-take-btn"
-          accessibilityRole="button"
+          label={t('nextbus.takeThisBus')}
           onPress={() => setSelectedAction('take')}
-          style={[
-            styles.actionBtn,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderWidth: 1,
-              borderRadius: theme.radii.md,
-            },
-          ]}
-        >
-          <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-            {t('nextbus.takeThisBus')}
-          </Text>
-        </Pressable>
+          style={{ flex: 1 }}
+        />
 
-        <Pressable
+        <PrimaryButton
           testID="nextbus-wait-btn"
-          accessibilityRole="button"
+          label={t('nextbus.waitForNext')}
+          size="md"
           onPress={() => setSelectedAction('wait')}
-          style={[
-            styles.actionBtn,
-            {
-              backgroundColor: theme.colors.primary,
-              borderRadius: theme.radii.md,
-            },
-          ]}
-        >
-          <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-            {t('nextbus.waitForNext')}
-          </Text>
-        </Pressable>
+          style={{ flex: 1 }}
+        />
       </View>
     </View>
   );
@@ -208,15 +182,15 @@ export function NextBusSheet({ visible, onClose }: NextBusSheetProps) {
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}>
         <View
           style={[
             styles.sheet,
             {
               backgroundColor: theme.colors.background,
               borderColor: theme.colors.border,
-              borderTopLeftRadius: theme.radii.lg,
-              borderTopRightRadius: theme.radii.lg,
+              borderTopLeftRadius: theme.radii.card,
+              borderTopRightRadius: theme.radii.card,
               padding: theme.spacing.lg,
             },
           ]}
@@ -225,7 +199,11 @@ export function NextBusSheet({ visible, onClose }: NextBusSheetProps) {
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {t('screens.S09')}
             </Text>
-            <Pressable accessibilityRole="button" onPress={onClose}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onClose}
+              style={{ minHeight: theme.minTapTarget, justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
+            >
               <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
                 {t('common.done')}
               </Text>
@@ -243,7 +221,6 @@ export function NextBusSheet({ visible, onClose }: NextBusSheetProps) {
 
 const styles = StyleSheet.create({
   banner: {
-    borderWidth: 1,
     gap: 8,
   },
   bannerTop: {
@@ -259,7 +236,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   busCard: {
-    borderWidth: 1,
     gap: 6,
   },
   busTop: {
@@ -279,15 +255,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  actionBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'flex-end',
   },
   sheet: {

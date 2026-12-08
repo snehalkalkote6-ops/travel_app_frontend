@@ -1,6 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { useAppTheme } from '@/theme';
 import { classifyModelVersion } from '@/utils/model_labels';
 
@@ -28,7 +31,7 @@ export function ModelTransparencySheet({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}>
         <View
           testID="model-transparency-sheet"
           style={[
@@ -36,8 +39,8 @@ export function ModelTransparencySheet({
             {
               backgroundColor: theme.colors.background,
               borderColor: theme.colors.border,
-              borderTopLeftRadius: theme.radii.lg,
-              borderTopRightRadius: theme.radii.lg,
+              borderTopLeftRadius: theme.radii.card,
+              borderTopRightRadius: theme.radii.card,
               padding: theme.spacing.lg,
             },
           ]}
@@ -46,28 +49,17 @@ export function ModelTransparencySheet({
             <Text style={[theme.typography.heading, { color: theme.colors.text, flex: 1 }]}>
               {t('models.transparencyTitle')}
             </Text>
-            <Pressable
+            <PrimaryButton
               testID="model-transparency-close"
-              accessibilityRole="button"
+              label={t('common.done')}
+              size="md"
               accessibilityLabel={t('common.done')}
               onPress={onClose}
-              style={[
-                styles.closeBtn,
-                {
-                  backgroundColor: theme.colors.primary,
-                  borderRadius: theme.radii.md,
-                  paddingHorizontal: theme.spacing.md,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                {t('common.done')}
-              </Text>
-            </Pressable>
+            />
           </View>
 
           <ScrollView contentContainerStyle={{ gap: theme.spacing.md, paddingBottom: 24 }}>
-            <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
+            <Text style={[theme.typography.body, { color: theme.colors.textSecondary }]}>
               {t('models.transparencyIntro')}
             </Text>
 
@@ -90,45 +82,25 @@ export function ModelTransparencySheet({
               });
 
               return (
-                <View
+                <Card
                   key={modelKey}
                   testID={`model-transparency-item-${modelKey}`}
-                  style={[
-                    styles.itemCard,
-                    {
-                      backgroundColor: theme.colors.surface,
-                      borderColor: theme.colors.border,
-                      borderRadius: theme.radii.md,
-                      padding: theme.spacing.md,
-                    },
-                  ]}
+                  padding="md"
+                  style={styles.itemCard}
                 >
                   <View style={styles.itemHeader}>
                     <Text style={[theme.typography.label, { color: theme.colors.text }]}>
                       {modelName}
                     </Text>
-                    <View
-                      style={[
-                        styles.kindPill,
-                        {
-                          backgroundColor: theme.colors.surfaceElevated,
-                          borderColor: theme.colors.border,
-                          borderRadius: theme.radii.pill,
-                        },
-                      ]}
-                    >
-                      <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
-                        {kindLabel}
-                      </Text>
-                    </View>
+                    <Badge label={kindLabel} variant="primary" />
                   </View>
                   <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
                     {description}
                   </Text>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {t('models.versionTag', { version })}
                   </Text>
-                </View>
+                </Card>
               );
             })}
           </ScrollView>
@@ -141,7 +113,6 @@ export function ModelTransparencySheet({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -155,14 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  closeBtn: {
-    minHeight: 48,
-    minWidth: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   itemCard: {
-    borderWidth: 1,
     gap: 6,
   },
   itemHeader: {
@@ -171,10 +135,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  kindPill: {
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
   },
 });

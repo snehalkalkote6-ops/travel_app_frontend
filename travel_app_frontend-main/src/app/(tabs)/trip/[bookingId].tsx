@@ -3,17 +3,24 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getBooking, getBookingAlerts, markAlertRead, planTrip } from '@/api';
 import { deriveEndpointsFromPlan } from '@/api/adapter';
-import { EmptyOrErrorState } from '@/components/EmptyOrErrorState';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
 import { LegTimeline } from '@/components/LegTimeline';
+import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { usePlanStore } from '@/store/plan';
 import { usePrefsStore } from '@/store/prefs';
 import { useAppTheme } from '@/theme';
 import type { AlertItem, BookingDetail, PlaceRef } from '@/types';
 import { buildFormPlanRequest } from '@/utils/planRequest';
+import { getFriendlyErrorMessage } from '@/utils/friendlyError';
 import {
   registerForPushNotificationsAsync,
   scheduleDelayAlertNotification,
@@ -182,19 +189,19 @@ export default function ActiveTripScreen() {
       await setLastResponse(response);
       router.push('/results');
     } catch (err) {
-      setRebookError(err instanceof Error ? err.message : t('errors.generic'));
+      setRebookError(getFriendlyErrorMessage(err, t));
     } finally {
       setRebooking(false);
     }
   };
 
   if (bookingQuery.isLoading) {
-    return <EmptyOrErrorState variant="loading" message={t('activeTrip.loading')} />;
+    return <LoadingSkeleton variant="screen" message={t('activeTrip.loading')} />;
   }
 
   if (bookingQuery.isError || !bookingQuery.data) {
     return (
-      <EmptyOrErrorState
+      <EmptyState
         variant="empty"
         title={t('activeTrip.emptyTitle')}
         message={t('activeTrip.emptyMessage')}
@@ -205,7 +212,7 @@ export default function ActiveTripScreen() {
   }
 
   if (rebooking) {
-    return <EmptyOrErrorState variant="loading" message={t('activeTrip.rebooking')} />;
+    return <LoadingSkeleton variant="screen" message={t('activeTrip.rebooking')} />;
   }
 
   const booking = bookingQuery.data;
@@ -217,61 +224,39 @@ export default function ActiveTripScreen() {
       style={[styles.safe, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { padding: theme.spacing.md, gap: theme.spacing.md },
-        ]}
+        contentContainerStyle={[styles.content, { padding: theme.spacing.lg }]}
       >
-        <View style={styles.headerRow}>
-          <Text style={[theme.typography.title, { color: theme.colors.text, flex: 1 }]}>
-            {t('activeTrip.title')}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push(`/ticket/${booking.booking_id}`)}
-            style={[
-              styles.ticketBtn,
-              {
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surface,
-                borderRadius: theme.radii.sm,
-                paddingHorizontal: theme.spacing.sm,
-                paddingVertical: theme.spacing.xs,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-              {t('activeTrip.viewTicketButton')}
-            </Text>
-          </Pressable>
-        </View>
+        <View style={[styles.inner, { gap: theme.spacing.md }]}>
+          <ScreenHeader
+          title={t('activeTrip.title')}
+          rightAction={
+            <SecondaryButton
+              label={t('activeTrip.viewTicketButton')}
+              variant="primary"
+              onPress={() => router.push(`/ticket/${booking.booking_id}`)}
+            />
+          }
+        />
 
-        <View
-          style={[
-            styles.summaryCard,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
+        <Card padding="md" style={styles.summaryCard}>
           <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
             {booking.route_summary}
           </Text>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-            {booking.booking_id} · {booking.status} · {formatIstTime(booking.depart_time, language)}
-          </Text>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          <View style={styles.metaRow}>
+            <Badge label={booking.status} variant="primary" />
+            <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+              {booking.booking_id} · {formatIstTime(booking.depart_time, language)}
+            </Text>
+          </View>
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
             {t('activeTrip.pollNote')}
           </Text>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
             {notifReady || notificationsEnabled
               ? t('activeTrip.notificationsActive')
               : t('activeTrip.notificationsOff')}
           </Text>
-        </View>
+        </Card>
 
         {booking.legs && booking.legs.length > 0 ? (
           <LegTimeline
@@ -288,95 +273,57 @@ export default function ActiveTripScreen() {
           </Text>
 
           {rebookError ? (
-            <View
-              style={[
-                styles.alertCard,
-                {
-                  backgroundColor: theme.colors.warningBg,
-                  borderColor: theme.colors.danger,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
-            >
+            <Card variant="danger" padding="md" style={styles.alertCard}>
               <Text style={[theme.typography.caption, { color: theme.colors.danger }]}>
                 {rebookError}
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           {alerts.length === 0 ? (
-            <View
-              style={[
-                styles.alertCard,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
-                  padding: theme.spacing.md,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
+            <Card padding="md" style={styles.alertCard}>
+              <Text style={[theme.typography.body, { color: theme.colors.textSecondary }]}>
                 {t('activeTrip.noAlerts')}
               </Text>
-            </View>
+            </Card>
           ) : (
             alerts.map((alert) => {
               const isRebook = alert.suggested_action === 'rebook';
               return (
-                <View
+                <Card
                   key={alert.alert_id}
                   testID={`alert-card-${alert.alert_id}`}
-                  style={[
-                    styles.alertCard,
-                    {
-                      backgroundColor: theme.colors.warningBg,
-                      borderColor: theme.colors.warningBorder,
-                      borderRadius: theme.radii.md,
-                      padding: theme.spacing.md,
-                    },
-                  ]}
+                  variant="warning"
+                  padding="md"
+                  style={styles.alertCard}
                 >
                   <View style={styles.alertHeader}>
                     <Text style={[theme.typography.label, { color: theme.colors.text }]}>
                       {alert.type}
                     </Text>
-                    <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                    <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                       {formatIstTime(alert.created_at, language)}
                     </Text>
                   </View>
                   <Text style={[theme.typography.body, { color: theme.colors.text }]}>
                     {alert.message}
                   </Text>
-                  <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+                  <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
                     {t('activeTrip.suggestedActionLabel', { action: alert.suggested_action })}
                   </Text>
 
                   <View style={styles.actionsWrap}>
                     {isRebook ? (
-                      <Pressable
+                      <PrimaryButton
                         testID={`rebook-button-${alert.alert_id}`}
-                        accessibilityRole="button"
+                        label={t('activeTrip.rebookButton')}
+                        size="md"
                         onPress={() => void handleRebookFromCurrentLocation()}
-                        style={[
-                          styles.rebookBtn,
-                          {
-                            backgroundColor: theme.colors.primary,
-                            borderRadius: theme.radii.md,
-                            paddingVertical: theme.spacing.sm,
-                            paddingHorizontal: theme.spacing.md,
-                          },
-                        ]}
-                      >
-                        <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                          {t('activeTrip.rebookButton')}
-                        </Text>
-                      </Pressable>
+                      />
                     ) : null}
-                    <Pressable
+                    <SecondaryButton
                       testID={`dismiss-alert-button-${alert.alert_id}`}
-                      accessibilityRole="button"
+                      label={t('common.done')}
                       onPress={() => {
                         void markAlertRead(alert.alert_id)
                           .then(() =>
@@ -386,26 +333,13 @@ export default function ActiveTripScreen() {
                           )
                           .catch(() => {});
                       }}
-                      style={[
-                        styles.dismissBtn,
-                        {
-                          borderColor: theme.colors.border,
-                          backgroundColor: theme.colors.surface,
-                          borderRadius: theme.radii.md,
-                          paddingVertical: theme.spacing.xs,
-                          paddingHorizontal: theme.spacing.md,
-                        },
-                      ]}
-                    >
-                      <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
-                        {t('common.done')}
-                      </Text>
-                    </Pressable>
+                    />
                   </View>
-                </View>
+                </Card>
               );
             })
           )}
+        </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -417,29 +351,29 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flexGrow: 1,
     paddingBottom: 32,
   },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  ticketBtn: {
-    borderWidth: 1,
-    minHeight: 40,
-    justifyContent: 'center',
+  inner: {
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
   },
   summaryCard: {
-    borderWidth: 1,
-    gap: 4,
+    gap: 6,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   alertCard: {
-    borderWidth: 1,
     gap: 6,
   },
   alertHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
@@ -450,16 +384,5 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 4,
     alignItems: 'center',
-  },
-  rebookBtn: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dismissBtn: {
-    minHeight: 36,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

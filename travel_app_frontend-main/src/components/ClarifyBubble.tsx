@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { Badge } from '@/components/Badge';
+import { Card } from '@/components/Card';
 import { useAppTheme } from '@/theme';
 
 export interface ClarifyBubbleProps {
@@ -12,37 +14,31 @@ export function ClarifyBubble({ question }: ClarifyBubbleProps) {
   const theme = useAppTheme();
 
   return (
-    <View
+    <Card
       testID="clarify-bubble"
+      variant="elevated"
+      padding="md"
       style={[
         styles.bubble,
         {
-          backgroundColor: theme.colors.surfaceElevated,
           borderColor: theme.colors.primary,
-          borderRadius: theme.radii.lg,
-          padding: theme.spacing.md,
         },
       ]}
     >
-      <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
-        {t('plan.clarifyBadge')}
-      </Text>
-      <Text
-        testID="clarify-question-text"
-        style={[theme.typography.body, { color: theme.colors.text, marginTop: 4 }]}
-      >
+      <Badge label={t('plan.clarifyBadge')} variant="primary" />
+      <Text testID="clarify-question-text" style={[theme.typography.body, { color: theme.colors.text }]}>
         {question}
       </Text>
-      <Text style={[theme.typography.caption, { color: theme.colors.textMuted, marginTop: 4 }]}>
+      <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
         {t('plan.clarifyReplyHint')}
       </Text>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   bubble: {
-    borderWidth: 1,
     alignSelf: 'stretch',
+    gap: 6,
   },
 });

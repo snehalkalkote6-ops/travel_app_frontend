@@ -5,7 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { deleteAccount, updatePreferences } from '@/api';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
 import { PermissionDialogs } from '@/components/PermissionDialogs';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { WeightsSheet } from '@/components/WeightsSheet';
 import { env } from '@/config/env';
 import {
@@ -13,11 +18,13 @@ import {
   type DistanceUnitPref,
   type NightModePref,
 } from '@/store/prefs';
+import { usePlanStore } from '@/store/plan';
 import { useSessionStore } from '@/store/session';
 import { useAppTheme } from '@/theme';
 import type { Language } from '@/types';
-import { deleteAllLocalData } from '@/utils/localData';
 import { formatDistance, formatProbabilityPct } from '@/utils/format';
+import { deleteAllLocalData } from '@/utils/localData';
+import { clearTicketCache } from '@/utils/ticketCache';
 
 const LANGUAGES: Array<{ code: Language; labelKey: string }> = [
   { code: 'en', labelKey: 'language.english' },
@@ -60,6 +67,7 @@ export default function ProfileScreen() {
   const [weightsOpen, setWeightsOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [syncState, setSyncState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [demoResetDone, setDemoResetDone] = useState(false);
 
   const syncPreferences = async () => {
     setSyncState('saving');
@@ -116,33 +124,35 @@ export default function ProfileScreen() {
     router.replace('/onboarding');
   };
 
+  const handleResetDemo = async () => {
+    await Promise.all([
+      clearTicketCache(),
+      usePlanStore.getState().resetPlanState(),
+    ]);
+    queryClient.removeQueries({ queryKey: ['bookings'] });
+    queryClient.removeQueries({ queryKey: ['ticket'] });
+    queryClient.removeQueries({ queryKey: ['booking'] });
+    setDemoResetDone(true);
+  };
+
   return (
     <SafeAreaView
       edges={['bottom']}
       style={[styles.safe, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { padding: theme.spacing.md, gap: theme.spacing.md },
-        ]}
+        contentContainerStyle={[styles.content, { padding: theme.spacing.lg }]}
       >
-        <Text style={[theme.typography.title, { color: theme.colors.text }]}>
-          {t('profile.title')}
-        </Text>
+        <View style={[styles.inner, { gap: theme.spacing.md }]}>
+          <ScreenHeader title={t('profile.title')} />
 
         {syncState !== 'idle' ? (
-          <View
-            style={[
-              styles.banner,
-              {
-                backgroundColor:
-                  syncState === 'error' ? theme.colors.warningBg : theme.colors.surfaceElevated,
-                borderColor: syncState === 'error' ? theme.colors.danger : theme.colors.primary,
-                borderRadius: theme.radii.sm,
-                padding: theme.spacing.sm,
-              },
-            ]}
+          <Card
+            variant={syncState === 'error' ? 'danger' : 'elevated'}
+            padding="sm"
+            style={
+              syncState !== 'error' ? { borderColor: theme.colors.primary } : undefined
+            }
           >
             <Text style={[theme.typography.caption, { color: theme.colors.text }]}>
               {syncState === 'saving'
@@ -151,24 +161,22 @@ export default function ProfileScreen() {
                   ? t('profile.saved')
                   : t('profile.saveError')}
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         {/* Travel Preferences */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
-          <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
-            {t('profile.preferencesSection')}
-          </Text>
+        <Card padding="md" style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={[theme.typography.heading, { color: theme.colors.text, flex: 1 }]}>
+              {t('profile.preferencesSection')}
+            </Text>
+            <SecondaryButton
+              testID="profile-open-setup"
+              label={t('profile.quickSetupButton')}
+              variant="primary"
+              onPress={() => router.push('/setup?from=settings')}
+            />
+          </View>
 
           <Text style={[theme.typography.label, { color: theme.colors.text }]}>
             {t('profile.languageLabel')}
@@ -177,31 +185,13 @@ export default function ProfileScreen() {
             {LANGUAGES.map((lang) => {
               const selected = language === lang.code;
               return (
-                <Pressable
+                <Chip
                   key={lang.code}
                   testID={`profile-lang-${lang.code}`}
-                  accessibilityRole="button"
+                  label={t(lang.labelKey)}
+                  selected={selected}
                   onPress={() => void handleLanguageChange(lang.code)}
-                  style={[
-                    styles.chip,
-                    {
-                      borderColor: selected ? theme.colors.primary : theme.colors.border,
-                      backgroundColor: selected
-                        ? theme.colors.surfaceElevated
-                        : theme.colors.surface,
-                      borderRadius: theme.radii.md,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      theme.typography.label,
-                      { color: selected ? theme.colors.primary : theme.colors.text },
-                    ]}
-                  >
-                    {t(lang.labelKey)}
-                  </Text>
-                </Pressable>
+                />
               );
             })}
           </View>
@@ -210,25 +200,14 @@ export default function ProfileScreen() {
             <Text style={[theme.typography.label, { color: theme.colors.text, flex: 1 }]}>
               {t('profile.weightsLabel')}
             </Text>
-            <Pressable
+            <SecondaryButton
               testID="profile-edit-weights"
-              accessibilityRole="button"
+              label={t('profile.editWeights')}
+              variant="primary"
               onPress={() => setWeightsOpen(true)}
-              style={[
-                styles.smallBtn,
-                {
-                  borderColor: theme.colors.primary,
-                  backgroundColor: theme.colors.surfaceElevated,
-                  borderRadius: theme.radii.sm,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.caption, { color: theme.colors.primary }]}>
-                {t('profile.editWeights')}
-              </Text>
-            </Pressable>
+            />
           </View>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
             {t('weights.time')} {formatProbabilityPct(weights.time, language)} · {t('weights.cost')}{' '}
             {formatProbabilityPct(weights.cost, language)} · {t('weights.safety')}{' '}
             {formatProbabilityPct(weights.safety, language)}
@@ -241,30 +220,12 @@ export default function ProfileScreen() {
             {WALK_PRESETS.map((metres) => {
               const selected = maxWalkM === metres;
               return (
-                <Pressable
+                <Chip
                   key={metres}
-                  accessibilityRole="button"
+                  label={formatDistance(metres, { units, lang: language })}
+                  selected={selected}
                   onPress={() => void handleWalkChange(metres)}
-                  style={[
-                    styles.chip,
-                    {
-                      borderColor: selected ? theme.colors.primary : theme.colors.border,
-                      backgroundColor: selected
-                        ? theme.colors.surfaceElevated
-                        : theme.colors.surface,
-                      borderRadius: theme.radii.md,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      theme.typography.caption,
-                      { color: selected ? theme.colors.primary : theme.colors.text },
-                    ]}
-                  >
-                    {formatDistance(metres, { units, lang: language })}
-                  </Text>
-                </Pressable>
+                />
               );
             })}
           </View>
@@ -276,47 +237,19 @@ export default function ProfileScreen() {
             {NIGHT_MODES.map((item) => {
               const selected = nightMode === item.value;
               return (
-                <Pressable
+                <Chip
                   key={item.value}
-                  accessibilityRole="button"
+                  label={t(item.labelKey)}
+                  selected={selected}
                   onPress={() => void handleNightModeChange(item.value)}
-                  style={[
-                    styles.chip,
-                    {
-                      borderColor: selected ? theme.colors.primary : theme.colors.border,
-                      backgroundColor: selected
-                        ? theme.colors.surfaceElevated
-                        : theme.colors.surface,
-                      borderRadius: theme.radii.md,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      theme.typography.caption,
-                      { color: selected ? theme.colors.primary : theme.colors.text },
-                    ]}
-                  >
-                    {t(item.labelKey)}
-                  </Text>
-                </Pressable>
+                />
               );
             })}
           </View>
-        </View>
+        </Card>
 
         {/* App settings */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
+        <Card padding="md" style={styles.card}>
           <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
             {t('profile.appSettingsSection')}
           </Text>
@@ -347,132 +280,76 @@ export default function ProfileScreen() {
             {t('profile.unitsLabel')}
           </Text>
           <View style={styles.chipRow}>
-            <Pressable
-              accessibilityRole="button"
+            <Chip
+              label={t('profile.unitsAuto')}
+              selected={units === 'auto_km_m'}
               onPress={() => void handleUnitsChange('auto_km_m')}
-              style={[
-                styles.chip,
-                {
-                  borderColor:
-                    units === 'auto_km_m' ? theme.colors.primary : theme.colors.border,
-                  backgroundColor:
-                    units === 'auto_km_m' ? theme.colors.surfaceElevated : theme.colors.surface,
-                  borderRadius: theme.radii.md,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.typography.caption,
-                  { color: units === 'auto_km_m' ? theme.colors.primary : theme.colors.text },
-                ]}
-              >
-                {t('profile.unitsAuto')}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
+            />
+            <Chip
+              label={t('profile.unitsMetres')}
+              selected={units === 'metres_only'}
               onPress={() => void handleUnitsChange('metres_only')}
-              style={[
-                styles.chip,
-                {
-                  borderColor:
-                    units === 'metres_only' ? theme.colors.primary : theme.colors.border,
-                  backgroundColor:
-                    units === 'metres_only' ? theme.colors.surfaceElevated : theme.colors.surface,
-                  borderRadius: theme.radii.md,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.typography.caption,
-                  { color: units === 'metres_only' ? theme.colors.primary : theme.colors.text },
-                ]}
-              >
-                {t('profile.unitsMetres')}
-              </Text>
-            </Pressable>
+            />
           </View>
 
           <PermissionDialogs />
-        </View>
+        </Card>
 
         {/* Account & Data */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
+        <Card padding="md" style={styles.card}>
           <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
             {t('profile.accountSection')}
           </Text>
 
-          <Pressable
+          <SecondaryButton
             testID="profile-logout-button"
-            accessibilityRole="button"
+            label={t('profile.logOutButton')}
             onPress={() => void handleLogout()}
-            style={[
-              styles.secondaryBtn,
-              {
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surface,
-                borderRadius: theme.radii.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-              {t('profile.logOutButton')}
-            </Text>
-          </Pressable>
+          />
 
-          <Pressable
+          <SecondaryButton
             testID="profile-delete-data-button"
-            accessibilityRole="button"
+            label={t('profile.deleteDataButton')}
+            variant="danger"
             onPress={() => setConfirmDeleteOpen(true)}
-            style={[
-              styles.secondaryBtn,
-              {
-                borderColor: theme.colors.danger,
-                backgroundColor: theme.colors.warningBg,
-                borderRadius: theme.radii.md,
-              },
-            ]}
-          >
-            <Text style={[theme.typography.label, { color: theme.colors.danger }]}>
-              {t('profile.deleteDataButton')}
-            </Text>
-          </Pressable>
-        </View>
+          />
+        </Card>
 
         {/* About */}
-        <View
-          testID="profile-about-card"
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radii.md,
-              padding: theme.spacing.md,
-            },
-          ]}
-        >
+        <Card testID="profile-about-card" padding="md" style={styles.card}>
           <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
             {t('profile.aboutSection')}
           </Text>
           <Text style={[theme.typography.body, { color: theme.colors.text }]}>
             {t('profile.aboutDisclaimer')}
           </Text>
-          <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+          <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
             {t('profile.aboutCoverage')}
           </Text>
+        </Card>
+
+        {env.SHOW_DEMO_HELPERS ? (
+          <View style={styles.hiddenDemoFooter}>
+            <Pressable
+              testID="profile-reset-demo-button"
+              accessibilityRole="button"
+              onPress={() => void handleResetDemo()}
+              style={styles.hiddenDemoBtn}
+            >
+              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary, opacity: 0.7 }]}>
+                {t('profile.resetDemoButton')}
+              </Text>
+            </Pressable>
+            {demoResetDone ? (
+              <Text
+                testID="profile-reset-demo-done"
+                style={[theme.typography.caption, { color: theme.colors.success }]}
+              >
+                {t('profile.resetDemoDone')}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         </View>
       </ScrollView>
 
@@ -493,63 +370,30 @@ export default function ProfileScreen() {
         animationType="fade"
         onRequestClose={() => setConfirmDeleteOpen(false)}
       >
-        <View style={[styles.modalBackdrop, { backgroundColor: 'rgba(0,0,0,0.45)' }]}>
-          <View
-            style={[
-              styles.modalCard,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.lg,
-              },
-            ]}
-          >
+        <View style={[styles.modalBackdrop, { backgroundColor: theme.colors.backdrop }]}>
+          <Card padding="lg" style={styles.modalCard}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {t('profile.deleteConfirmTitle')}
             </Text>
-            <Text style={[theme.typography.body, { color: theme.colors.textMuted }]}>
+            <Text style={[theme.typography.body, { color: theme.colors.textSecondary }]}>
               {t('profile.deleteConfirmMessage')}
             </Text>
             <View style={styles.modalActions}>
-              <Pressable
-                accessibilityRole="button"
+              <SecondaryButton
+                label={t('common.cancel')}
                 onPress={() => setConfirmDeleteOpen(false)}
-                style={[
-                  styles.smallBtn,
-                  {
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.sm,
-                    flex: 1,
-                    alignItems: 'center',
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.label, { color: theme.colors.text }]}>
-                  {t('common.cancel')}
-                </Text>
-              </Pressable>
-              <Pressable
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
                 testID="confirm-delete-data-button"
-                accessibilityRole="button"
+                label={t('profile.deleteConfirmButton')}
+                variant="danger"
+                size="md"
                 onPress={() => void handleDeleteAllData()}
-                style={[
-                  styles.smallBtn,
-                  {
-                    borderColor: theme.colors.danger,
-                    backgroundColor: theme.colors.danger,
-                    borderRadius: theme.radii.sm,
-                    flex: 1,
-                    alignItems: 'center',
-                  },
-                ]}
-              >
-                <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                  {t('profile.deleteConfirmButton')}
-                </Text>
-              </Pressable>
+                style={{ flex: 1 }}
+              />
             </View>
-          </View>
+          </Card>
         </View>
       </Modal>
     </SafeAreaView>
@@ -561,13 +405,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flexGrow: 1,
     paddingBottom: 32,
   },
-  banner: {
-    borderWidth: 1,
+  inner: {
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
   },
   card: {
-    borderWidth: 1,
     gap: 10,
   },
   rowBetween: {
@@ -581,39 +427,31 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  chip: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    minHeight: 40,
-    justifyContent: 'center',
-  },
-  smallBtn: {
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    minHeight: 40,
-    justifyContent: 'center',
-  },
-  secondaryBtn: {
-    borderWidth: 1,
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-  },
   modalBackdrop: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
   },
   modalCard: {
-    borderWidth: 1,
+    width: '100%',
+    maxWidth: 420,
     gap: 12,
   },
   modalActions: {
     flexDirection: 'row',
     gap: 10,
     marginTop: 4,
+  },
+  hiddenDemoFooter: {
+    alignItems: 'center',
+    gap: 4,
+    paddingTop: 4,
+  },
+  hiddenDemoBtn: {
+    minHeight: 48,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

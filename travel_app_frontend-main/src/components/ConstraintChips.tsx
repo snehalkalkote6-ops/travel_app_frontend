@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import { useAppTheme } from '@/theme';
 
 export interface ConstraintValues {
@@ -91,35 +95,28 @@ export function ConstraintChips({ constraints, onChange }: ConstraintChipsProps)
 
   return (
     <View style={{ gap: theme.spacing.xs }}>
-      <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+      <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
         {t('plan.chips.title')}
       </Text>
 
       {chips.length === 0 ? (
-        <Text style={[theme.typography.caption, { color: theme.colors.textMuted }]}>
+        <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
           {t('plan.chips.none')}
         </Text>
       ) : (
         <View style={[styles.chipRow, { gap: theme.spacing.sm }]}>
           {chips.map((chip) => (
-            <Pressable
+            <Chip
               key={chip.key}
               testID={`constraint-chip-${chip.key}`}
-              accessibilityRole="button"
+              label={chip.label}
               onPress={() => openEditor(chip.key, chip.raw)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: theme.colors.surfaceElevated,
-                  borderColor: theme.colors.primary,
-                  borderRadius: theme.radii.pill,
-                },
-              ]}
-            >
-              <Text style={[theme.typography.label, { color: theme.colors.primary }]}>
-                {chip.label}
-              </Text>
-            </Pressable>
+              style={{
+                borderColor: theme.colors.primary,
+                backgroundColor: theme.colors.surfaceElevated,
+              }}
+              textStyle={{ color: theme.colors.primary }}
+            />
           ))}
         </View>
       )}
@@ -130,18 +127,8 @@ export function ConstraintChips({ constraints, onChange }: ConstraintChipsProps)
         animationType="fade"
         onRequestClose={() => setEditingKey(null)}
       >
-        <View style={styles.backdrop}>
-          <View
-            style={[
-              styles.modalCard,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radii.lg,
-                padding: theme.spacing.lg,
-              },
-            ]}
-          >
+        <View style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}>
+          <Card padding="lg" style={styles.modalCard}>
             <Text style={[theme.typography.heading, { color: theme.colors.text }]}>
               {editingKey === 'max_cost_inr'
                 ? t('plan.budgetLabel')
@@ -167,42 +154,23 @@ export function ConstraintChips({ constraints, onChange }: ConstraintChipsProps)
                   color: theme.colors.text,
                   backgroundColor: theme.colors.background,
                   borderColor: theme.colors.border,
-                  borderRadius: theme.radii.md,
+                  borderRadius: theme.radii.card,
                   padding: theme.spacing.md,
-                  marginTop: theme.spacing.md,
+                  marginTop: theme.spacing.sm,
                 },
               ]}
             />
             <View style={[styles.modalActions, { marginTop: theme.spacing.md }]}>
-              <Pressable accessibilityRole="button" onPress={clearEdit} style={styles.btn}>
-                <Text style={[theme.typography.label, { color: theme.colors.danger }]}>
-                  {t('common.clear')}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setEditingKey(null)}
-                style={styles.btn}
-              >
-                <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>
-                  {t('common.cancel')}
-                </Text>
-              </Pressable>
-              <Pressable
+              <SecondaryButton label={t('common.clear')} variant="danger" onPress={clearEdit} />
+              <SecondaryButton label={t('common.cancel')} onPress={() => setEditingKey(null)} />
+              <PrimaryButton
                 testID="constraint-chip-apply"
-                accessibilityRole="button"
+                label={t('common.apply')}
+                size="md"
                 onPress={applyEdit}
-                style={[
-                  styles.btn,
-                  { backgroundColor: theme.colors.primary, borderRadius: theme.radii.md },
-                ]}
-              >
-                <Text style={[theme.typography.label, { color: theme.colors.primaryText }]}>
-                  {t('common.apply')}
-                </Text>
-              </Pressable>
+              />
             </View>
-          </View>
+          </Card>
         </View>
       </Modal>
     </View>
@@ -214,14 +182,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  chip: {
-    borderWidth: 1,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -229,18 +191,15 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    borderWidth: 1,
   },
   input: {
     borderWidth: 1,
+    minHeight: 48,
   },
   modalActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
-    gap: 10,
-  },
-  btn: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    gap: 8,
   },
 });

@@ -31,7 +31,7 @@ export default function TabsLayout() {
           borderTopColor: theme.colors.border,
         },
         tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textMuted,
+        tabBarInactiveTintColor: theme.colors.textSecondary,
         tabBarLabelStyle: {
           fontFamily: theme.typography.label.fontFamily,
         },

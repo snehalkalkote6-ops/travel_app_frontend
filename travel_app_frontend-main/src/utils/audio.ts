@@ -5,7 +5,8 @@ import type {
   PermissionResponse,
   RecordingOptions,
 } from 'expo-audio';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
+import type { Language } from '@/types';
 
 type ExpoAudioModule = typeof import('expo-audio');
 
@@ -24,6 +25,50 @@ export interface SafeAudioRecorder {
 export interface SafeAudioPlayer {
   stop: () => void;
 }
+
+export type WebSpeechErrorCode = 'denied' | 'unavailable' | 'no-speech' | 'error';
+
+export interface WebSpeechController {
+  stop: () => void;
+  abort: () => void;
+}
+
+interface SpeechRecognitionAlternativeLike {
+  transcript?: string;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal?: boolean;
+  length: number;
+  [index: number]: SpeechRecognitionAlternativeLike | undefined;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex?: number;
+  results: {
+    length: number;
+    [index: number]: SpeechRecognitionResultLike | undefined;
+  };
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error?: string;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
 /**
  * Recording preset matching docs/FRONTEND_GUIDE.md section 9:
@@ -56,9 +101,35 @@ export const WAV_16KHZ_MONO_OPTIONS: RecordingOptions = {
   },
 };
 
+export function getSpeechLocale(language: Language): 'en-IN' | 'hi-IN' | 'mr-IN' {
+  if (language === 'hi') return 'hi-IN';
+  if (language === 'mr') return 'mr-IN';
+  return 'en-IN';
+}
+
+function getWebSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
+/**
+ * Returns whether the browser Web Speech API is supported.
+ */
+export function isWebSpeechSupported(): boolean {
+  if (Platform.OS !== 'web') return false;
+  if (typeof window !== 'undefined' && window.isSecureContext === false) {
+    return false;
+  }
+  return getWebSpeechRecognitionConstructor() !== null;
+}
+
 function loadExpoAudio(): ExpoAudioModule | null {
   try {
-    // Load lazily inside functions so missing native ExpoAudio never crashes route evaluation.
+    // Load lazily inside functions so missing native ExpoAudio never crashes Expo Go / route evaluation.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require('expo-audio') as ExpoAudioModule;
     if (!mod || !mod.AudioModule) return null;
@@ -92,16 +163,52 @@ function mapPermissionStatus(response?: Partial<PermissionResponse> | null): Mic
 }
 
 /**
- * Returns whether the expo-audio native module is present and usable.
+ * Safely opens OS app settings on native platforms; returns false on web or if unavailable.
+ */
+export async function openAppSettings(): Promise<boolean> {
+  if (Platform.OS === 'web' || typeof Linking?.openSettings !== 'function') {
+    return false;
+  }
+  try {
+    await Linking.openSettings();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns whether voice input is supported on the current platform.
  */
 export function isAudioAvailable(): boolean {
+  if (Platform.OS === 'web') {
+    return isWebSpeechSupported();
+  }
   return loadExpoAudio() !== null;
 }
 
 /**
- * Reads current microphone permission without throwing if expo-audio native module is unavailable.
+ * Reads current microphone permission without throwing or prompting unexpectedly on web.
  */
 export async function getMicPermissionStatus(): Promise<MicPermissionResult> {
+  if (Platform.OS === 'web') {
+    if (!isWebSpeechSupported()) {
+      return { available: false, status: 'undetermined' };
+    }
+    if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+      try {
+        const res = await navigator.permissions.query({
+          name: 'microphone' as PermissionName,
+        });
+        if (res.state === 'granted') return { available: true, status: 'granted' };
+        if (res.state === 'denied') return { available: true, status: 'denied' };
+      } catch {
+        // Firefox/Safari may reject 'microphone' descriptor; treat as undetermined until tapped.
+      }
+    }
+    return { available: true, status: 'undetermined' };
+  }
+
   const mod = loadExpoAudio();
   if (!mod?.getRecordingPermissionsAsync) {
     return { available: false, status: 'undetermined' };
@@ -111,16 +218,36 @@ export async function getMicPermissionStatus(): Promise<MicPermissionResult> {
     return { available: true, status: mapPermissionStatus(res) };
   } catch {
     return {
-      available: Platform.OS === 'web',
+      available: false,
       status: 'undetermined',
     };
   }
 }
 
 /**
- * Requests microphone permission without throwing if expo-audio native module is unavailable.
+ * Requests microphone permission at runtime without throwing if unavailable or denied.
  */
 export async function requestMicPermissionStatus(): Promise<MicPermissionResult> {
+  if (Platform.OS === 'web') {
+    if (!isWebSpeechSupported()) {
+      return { available: false, status: 'undetermined' };
+    }
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+        return { available: true, status: 'granted' };
+      } catch (err) {
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          return { available: false, status: 'undetermined' };
+        }
+        return { available: true, status: 'denied' };
+      }
+    }
+    return { available: true, status: 'undetermined' };
+  }
+
   const mod = loadExpoAudio();
   if (!mod?.requestRecordingPermissionsAsync) {
     return { available: false, status: 'denied' };
@@ -134,7 +261,111 @@ export async function requestMicPermissionStatus(): Promise<MicPermissionResult>
 }
 
 /**
- * Prepares and starts a 16 kHz mono WAV recording via expo-audio.
+ * Starts browser Web Speech API recognition configured with the current app language.
+ */
+export function startWebSpeechRecognition(options: {
+  language: Language;
+  onInterim?: (text: string) => void;
+  onResult: (text: string) => void;
+  onError: (code: WebSpeechErrorCode) => void;
+  onEnd: () => void;
+}): WebSpeechController | null {
+  const Ctor = getWebSpeechRecognitionConstructor();
+  if (!Ctor) {
+    return null;
+  }
+
+  let recognition: SpeechRecognitionLike;
+  try {
+    recognition = new Ctor();
+  } catch {
+    return null;
+  }
+
+  recognition.lang = getSpeechLocale(options.language);
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  let latestTranscript = '';
+  let deliveredResult = false;
+  let hadError = false;
+  let ended = false;
+  let abortedByCaller = false;
+
+  const finalize = () => {
+    if (ended) return;
+    ended = true;
+    const cleaned = latestTranscript.trim();
+    if (!abortedByCaller && !hadError && cleaned.length > 0 && !deliveredResult) {
+      deliveredResult = true;
+      options.onResult(cleaned);
+    }
+    options.onEnd();
+  };
+
+  recognition.onresult = (event) => {
+    const parts: string[] = [];
+    for (let i = 0; i < event.results.length; i += 1) {
+      const alt = event.results[i]?.[0];
+      if (alt?.transcript) {
+        parts.push(alt.transcript);
+      }
+    }
+    latestTranscript = parts.join(' ').trim();
+    if (latestTranscript) {
+      options.onInterim?.(latestTranscript);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    const code = event?.error ?? '';
+    if (abortedByCaller && code === 'aborted') {
+      return;
+    }
+    hadError = true;
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      options.onError('denied');
+    } else if (code === 'audio-capture' || code === 'language-not-supported') {
+      options.onError('unavailable');
+    } else if (code === 'no-speech') {
+      options.onError('no-speech');
+    } else {
+      options.onError('error');
+    }
+  };
+
+  recognition.onend = () => {
+    finalize();
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    return null;
+  }
+
+  return {
+    stop: () => {
+      try {
+        recognition.stop();
+      } catch {
+        finalize();
+      }
+    },
+    abort: () => {
+      abortedByCaller = true;
+      try {
+        recognition.abort();
+      } catch {
+        finalize();
+      }
+    },
+  };
+}
+
+/**
+ * Prepares and starts a 16 kHz mono WAV recording via expo-audio (native).
  */
 export async function startWavRecording(): Promise<
   | { ok: true; recorder: SafeAudioRecorder }

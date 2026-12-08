@@ -557,7 +557,9 @@ export function adaptBookingDetailResponse(raw: any): BookingDetail {
     booking_id: String(raw?.booking_id ?? ''),
     status: String(raw?.status ?? 'confirmed'),
     is_demo: true,
-    passengers: raw?.passengers ?? 1,
+    ...(raw?.passengers !== undefined && raw?.passengers !== null
+      ? { passengers: Number(raw.passengers) }
+      : {}),
     route_summary: String(
       raw?.route_summary ?? (summaryParts.length > 0 ? summaryParts.join(' → ') : 'Walk trip')
     ),
